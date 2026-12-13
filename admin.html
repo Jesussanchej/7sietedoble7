@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="lenis lenis-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,34 +9,61 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        .admin-layout {
-            max-width: 1400px;
+        .admin-wrapper {
+            max-width: 1500px;
             margin: 120px auto 80px;
-            padding: 0 48px;
-            display: grid;
-            grid-template-columns: 400px 1fr;
-            gap: 40px;
+            padding: 0 56px;
         }
-        .admin-form-card, .admin-inventory-card {
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
             background: var(--bg-surface);
             border: 1px solid var(--border);
-            padding: 32px;
-        }
-        .admin-form-card h2, .admin-inventory-card h2 {
-            font-size: 1.3rem;
-            margin-bottom: 24px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
-        }
-        .form-group {
-            margin-bottom: 20px;
+            padding: 28px;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
+        .stat-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .stat-value {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            gap: 40px;
+        }
+        .admin-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 36px;
+        }
+        .admin-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 28px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
         .form-group label {
             font-size: 0.75rem;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.18em;
             text-transform: uppercase;
             color: var(--text-muted);
         }
@@ -44,21 +71,40 @@
             background: var(--bg);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 12px 16px;
+            padding: 14px 18px;
             font-family: var(--font-sans);
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             outline: none;
             transition: var(--transition);
         }
-        .form-group input:focus, .form-group textarea:focus {
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
             border-color: var(--accent);
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .live-preview-box {
+            background: #030303;
+            border: 1px dashed var(--border);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 24px;
         }
         .inventory-table {
             width: 100%;
             border-collapse: collapse;
         }
         .inventory-table th, .inventory-table td {
-            padding: 16px;
+            padding: 18px;
             text-align: left;
             border-bottom: 1px solid var(--border);
             font-size: 0.9rem;
@@ -66,20 +112,23 @@
         .inventory-table th {
             color: var(--text-muted);
             font-size: 0.75rem;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.15em;
             text-transform: uppercase;
         }
         .inventory-img {
-            width: 48px;
-            height: 58px;
+            width: 50px;
+            height: 60px;
             object-fit: cover;
+            border: 1px solid var(--border);
         }
         .delete-prod-btn {
             background: transparent;
             border: 1px solid #ff4444;
             color: #ff4444;
-            padding: 6px 12px;
+            padding: 8px 16px;
             font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
             cursor: pointer;
             transition: var(--transition);
         }
@@ -87,12 +136,17 @@
             background: #ff4444;
             color: #fff;
         }
-        @media(max-width: 1024px) {
-            .admin-layout { grid-template-columns: 1fr; padding: 0 24px; }
+        @media(max-width: 1200px) {
+            .admin-layout { grid-template-columns: 1fr; }
+            .admin-stats-grid { grid-template-columns: 1fr; }
+            .admin-wrapper { padding: 0 24px; }
         }
     </style>
 </head>
 <body>
+
+    <!-- Custom Magnetic Cursor -->
+    <div class="custom-cursor" id="custom-cursor"></div>
 
     <!-- Cinematic Header -->
     <header>
@@ -102,62 +156,100 @@
             <a href="admin.html" class="active">Panel de Control</a>
         </nav>
         <div class="nav-actions">
-            <span style="font-size:0.8rem; color:var(--text-muted);">MODO ADMINISTRADOR</span>
+            <span style="font-size:0.8rem; color:var(--text-muted); letter-spacing: 0.1em;">SECURE DASHBOARD</span>
         </div>
     </header>
 
-    <div class="admin-layout">
-        <!-- Add Product Form -->
-        <div class="admin-form-card">
-            <h2>Subir Nuevo Modelo</h2>
-            <form id="add-product-form">
-                <div class="form-group">
-                    <label>Nombre del Modelo</label>
-                    <input type="text" id="prod-name" required placeholder="EJ: ABYSS OVERSIZED TEE">
-                </div>
-                <div class="form-group">
-                    <label>Precio ($ USD)</label>
-                    <input type="number" id="prod-price" step="0.01" required placeholder="75.00">
-                </div>
-                <div class="form-group">
-                    <label>Categoría</label>
-                    <select id="prod-category">
-                        <option value="T-Shirts">T-Shirts</option>
-                        <option value="Hoodies">Hoodies</option>
-                        <option value="Shirts">Shirts</option>
-                        <option value="Outerwear">Outerwear</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>URL de Imagen (Unsplash / CDN)</label>
-                    <input type="url" id="prod-image" required placeholder="https://images.unsplash.com/...">
-                </div>
-                <div class="form-group">
-                    <label>Descripción Corta</label>
-                    <textarea id="prod-desc" rows="3" required placeholder="Algodón orgánico 300GSM..."></textarea>
-                </div>
-                <button type="submit" class="btn-primary" style="width: 100%;">Publicar en Tienda</button>
-            </form>
+    <div class="admin-wrapper">
+        <!-- KPI Metrics -->
+        <div class="admin-stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Modelos en Catálogo</span>
+                <span class="stat-value" id="stat-count">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Valor Total Inventario</span>
+                <span class="stat-value" id="stat-value">$0.00</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Estado de Sincronización</span>
+                <span class="stat-value" style="font-size: 1.4rem; color: #4ade80; display:flex; align-items:center; gap:8px;">● ACTIVO (LocalStorage)</span>
+            </div>
         </div>
 
-        <!-- Inventory Management -->
-        <div class="admin-inventory-card">
-            <h2>Inventario Activo (<span id="inventory-count">0</span>)</h2>
-            <div style="overflow-x: auto;">
-                <table class="inventory-table">
-                    <thead>
-                        <tr>
-                            <th>Imagen</th>
-                            <th>Modelo</th>
-                            <th>Categoría</th>
-                            <th>Precio</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="inventory-tbody">
-                        <!-- Dynamic items -->
-                    </tbody>
-                </table>
+        <div class="admin-layout">
+            <!-- Add Product Form -->
+            <div class="admin-card">
+                <h2>Subir Nuevo Modelo</h2>
+                <div class="live-preview-box">
+                    <div style="font-size:0.75rem; letter-spacing:0.15em; color:var(--text-muted); margin-bottom:8px;">VISTA PREVIA EN VIVO</div>
+                    <div id="preview-title-text" style="font-weight: 700; font-size: 1rem; margin-bottom: 4px;">NOMBRE DEL MODELO</div>
+                    <div id="preview-price-text" style="font-family: monospace; color: var(--text-muted);">$0.00</div>
+                </div>
+                <form id="add-product-form">
+                    <div class="form-group">
+                        <label>Nombre del Modelo</label>
+                        <input type="text" id="prod-name" required placeholder="EJ: ABYSS OVERSIZED TEE">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio ($ USD)</label>
+                        <input type="number" id="prod-price" step="0.01" required placeholder="75.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="prod-category">
+                            <option value="T-Shirts">T-Shirts</option>
+                            <option value="Hoodies">Hoodies</option>
+                            <option value="Shirts">Shirts</option>
+                            <option value="Outerwear">Outerwear</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Etiqueta / Badge</label>
+                        <input type="text" id="prod-badge" placeholder="EJ: Limited / New Arrival">
+                    </div>
+                    <div class="form-group">
+                        <label>URL de Imagen (Unsplash / CDN)</label>
+                        <input type="url" id="prod-image" required placeholder="https://images.unsplash.com/...">
+                    </div>
+                    <div class="form-group">
+                        <label>Tallas Disponibles</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label"><input type="checkbox" name="size" value="S" checked> S</label>
+                            <label class="checkbox-label"><input type="checkbox" name="size" value="M" checked> M</label>
+                            <label class="checkbox-label"><input type="checkbox" name="size" value="L" checked> L</label>
+                            <label class="checkbox-label"><input type="checkbox" name="size" value="XL" checked> XL</label>
+                            <label class="checkbox-label"><input type="checkbox" name="size" value="XXL"> XXL</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción del Tejido & Corte</label>
+                        <textarea id="prod-desc" rows="3" required placeholder="Algodón orgánico 300GSM..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Publicar en Tienda</button>
+                </form>
+            </div>
+
+            <!-- Inventory Management -->
+            <div class="admin-card">
+                <h2>Gestión de Inventario</h2>
+                <div style="overflow-x: auto;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Imagen</th>
+                                <th>Modelo</th>
+                                <th>Categoría</th>
+                                <th>Tallas</th>
+                                <th>Precio</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody">
+                            <!-- Dynamic items -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

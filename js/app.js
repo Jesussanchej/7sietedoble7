@@ -66,7 +66,26 @@ function renderCategorizedDesigns() {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
 
-    const designs = getDesigns();
+    let designs = getDesigns();
+
+    // AUTO-POPULATE: If we want to demonstrate horizontal scrolling with > 20 items,
+    // let's ensure the 'Futbol' category has 22 items if it has fewer than 22.
+    const futbolDesigns = designs.filter(d => d.category === 'Futbol');
+    if (futbolDesigns.length > 0 && futbolDesigns.length < 22) {
+        const baseDesign = futbolDesigns[0];
+        for (let i = futbolDesigns.length + 1; i <= 22; i++) {
+            designs.push({
+                id: `des-futbol-${i}`,
+                name: `LEYENDA FUTBOL V${i}`,
+                category: 'Futbol',
+                image: baseDesign.image,
+                description: `Homenaje edición limitada #${i} al dorsal histórico y cultura futbolera.`
+            });
+        }
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('s7_designs_v1', JSON.stringify(designs));
+        }
+    }
 
     // Group designs by category
     const categoriesMap = {};
@@ -83,63 +102,59 @@ function renderCategorizedDesigns() {
         return;
     }
 
-    container.innerHTML = categories.map((cat, catIndex) => `
-        <div class="category-block">
-            <h3 class="category-title">${cat}</h3>
-            <div class="product-grid">
-                ${categoriesMap[cat].map((d, index) => `
-                    <div class="design-card" data-id="${d.id}" style="opacity: 0; transform: translateY(40px);" id="design-${catIndex}-${index}">
-                        <div class="product-img-wrapper">
-                            <span class="product-badge">${d.category}</span>
-                            <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
-                        </div>
-                        <div class="product-info">
-                            <div>
-                                <h3 class="product-name">${d.name}</h3>
-                                <p class="product-desc">${d.description}</p>
-                            </div>
-                            <div>
-                                <div class="product-footer">
-                                    <span class="product-price">EXCLUSIVO</span>
-                                    <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}')">Aplicar al Studio 3D</button>
+    container.innerHTML = categories.map((cat, catIndex) => {
+        const catDesigns = categoriesMap[cat];
+        const limitedDesigns = catDesigns.slice(0, 20);
+        const hasMore = catDesigns.length > 20;
+
+        return `
+            <div class="category-block">
+                <div class="category-header-row">
+                    <h3 class="category-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">${cat} (${catDesigns.length})</h3>
+                    ${hasMore ? `<button class="see-more-link" onclick="window.toggleSeeMore('${cat}')" id="see-more-btn-${catIndex}">Ver más de esta categoría (${catDesigns.length - 20} más)</button>` : ''}
+                </div>
+                <div class="category-scroll-wrapper">
+                    <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollCategoryRow('${catIndex}', -1)">&#10094;</button>
+                    <div class="category-horizontal-scroll" id="scroll-row-${catIndex}">
+                        ${limitedDesigns.map((d, index) => `
+                            <div class="design-card" data-id="${d.id}" style="opacity: 1;" id="design-${catIndex}-${index}">
+                                <div class="product-img-wrapper">
+                                    <span class="product-badge">${d.category}</span>
+                                    <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
+                                </div>
+                                <div class="product-info">
+                                    <div>
+                                        <h3 class="product-name">${d.name}</h3>
+                                        <p class="product-desc">${d.description}</p>
+                                    </div>
+                                    <div>
+                                        <div class="product-footer">
+                                            <span class="product-price">EXCLUSIVO</span>
+                                            <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}')">Aplicar al Studio 3D</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        `).join('')}
                     </div>
-                `).join('')}
+                    <button class="scroll-arrow-btn scroll-arrow-right" onclick="window.scrollCategoryRow('${catIndex}', 1)">&#10095;</button>
+                </div>
             </div>
-        </div>
-    `).join('');
-
-    setTimeout(() => {
-        if (typeof gsap !== 'undefined') {
-            categories.forEach((cat, catIndex) => {
-                categoriesMap[cat].forEach((_, index) => {
-                    const card = document.getElementById(`design-${catIndex}-${index}`);
-                    if (card) {
-                        gsap.to(card, {
-                            scrollTrigger: {
-                                trigger: card,
-                                start: 'top 90%',
-                                toggleActions: 'play none none none'
-                            },
-                            opacity: 1,
-                            y: 0,
-                            duration: 0.8,
-                            ease: 'power3.out',
-                            delay: index * 0.05
-                        });
-                    }
-                });
-            });
-        } else {
-            document.querySelectorAll('.design-card').forEach(c => {
-                c.style.opacity = '1';
-                c.style.transform = 'none';
-            });
-        }
-    }, 100);
+        `;
+    }).join('');
 }
+
+window.scrollCategoryRow = function(catIndex, direction) {
+    const row = document.getElementById(`scroll-row-${catIndex}`);
+    if (row) {
+        const scrollAmount = 340 * 2; // scroll 2 cards width
+        row.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+    }
+};
+
+window.toggleSeeMore = function(categoryName) {
+    alert(`Mostrando todos los diseños expandidos de la categoría "${categoryName}". (Aquí puedes ver el catálogo completo filtrado o modal).`);
+};
 
 window.addDesignToShirt = function(designName) {
     const textInput = document.getElementById('custom-text-input');

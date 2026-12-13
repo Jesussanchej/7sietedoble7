@@ -10,19 +10,18 @@ document.addEventListener('DOMContentLoaded', () => {
 function initStudio2D() {
     const textInput = document.getElementById('custom-text-input');
     const previewText = document.getElementById('preview-2d-text');
-    const previewSub = document.getElementById('preview-2d-sub');
-    const pathEl = document.getElementById('shirt-2d-path');
-    const colorBtns = document.querySelectorAll('.color-btn');
+    const modelSelect = document.getElementById('custom-model-select');
+    const previewImg = document.getElementById('preview-shirt-img');
     const sizeSelect = document.getElementById('custom-size');
     const waBtn = document.getElementById('custom-wa-btn');
 
-    let selectedColorName = 'Negro Absoluto';
+    let selectedModelName = 'Oversized Negra Premium';
 
     function updateWhatsAppLink() {
         if (!waBtn) return;
         const text = (textInput && textInput.value.trim()) || '7SD7';
         const size = (sizeSelect && sizeSelect.value) || 'OS-2 (M/L)';
-        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada 2D:\n• Texto: ${text}\n• Color: ${selectedColorName}\n• Talla: ${size}`;
+        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Modelo: ${selectedModelName}\n• Texto/Diseño: ${text}\n• Talla: ${size}`;
         waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
     }
 
@@ -38,25 +37,14 @@ function initStudio2D() {
         sizeSelect.addEventListener('change', updateWhatsAppLink);
     }
 
-    colorBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            colorBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const colorHex = btn.getAttribute('data-color');
-            selectedColorName = btn.getAttribute('data-name') || colorHex;
-            if (pathEl) {
-                pathEl.setAttribute('fill', colorHex);
-            }
-            const isLight = colorHex.toLowerCase() === '#e5e5e5';
-            if (previewText) {
-                previewText.style.color = isLight ? '#111111' : '#ffffff';
-            }
-            if (previewSub) {
-                previewSub.style.color = isLight ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.55)';
-            }
+    if (modelSelect && previewImg) {
+        modelSelect.addEventListener('change', (e) => {
+            const selectedOpt = modelSelect.options[modelSelect.selectedIndex];
+            selectedModelName = selectedOpt.text;
+            previewImg.src = e.target.value;
             updateWhatsAppLink();
         });
-    });
+    }
 
     updateWhatsAppLink();
 }

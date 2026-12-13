@@ -2,28 +2,8 @@ const STORAGE_KEY = 's7_products_v1';
 const DESIGNS_KEY = 's7_designs_v1';
 const CART_KEY = 's7_cart_v1';
 
-const DEFAULT_PRODUCTS = [
-  {
-    id: 's7-01',
-    name: 'VOID OVERSIZED TEE V1',
-    price: 68.00,
-    category: 'T-Shirts',
-    image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop',
-    description: 'Heavyweight 280GSM organic cotton. Boxy cut with dropped shoulders and raw hem detailing.',
-    sizes: ['S', 'M', 'L', 'XL'],
-    featured: true
-  }
-];
-
-const DEFAULT_DESIGNS = [
-  {
-    id: 'des-01',
-    name: 'DISEÑO EJEMPLO 1',
-    category: 'Futbol',
-    image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1000&auto=format&fit=crop',
-    description: 'Diseño de ejemplo listo para reemplazar desde el panel de administración.'
-  }
-];
+const DEFAULT_PRODUCTS = [];
+const DEFAULT_DESIGNS = [];
 
 const CATEGORIES_KEY = 's7_categories_v1';
 const DEFAULT_CATEGORIES = ['Futbol', 'Series', 'Cantantes', 'Comiquitas', 'Urban'];

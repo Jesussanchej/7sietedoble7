@@ -261,16 +261,7 @@ nav.nav-links a:hover::after, nav.nav-links a.active::after {
 
 .marquee-content {
   display: inline-block;
-  animation: marquee 30s linear infinite;
-}
-
-.marquee-content span {
-  margin-right: 64px;
-}
-
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  /* animation removed to make it static and avoid any performance hit */
 }
 
 /* Sections & Product Grid */

@@ -77,6 +77,8 @@
             font-size: 0.95rem;
             outline: none;
             transition: var(--transition);
+            width: 100%;
+            box-sizing: border-box;
         }
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
             border-color: var(--accent);
@@ -191,7 +193,7 @@
             <div class="admin-card">
                 <h2>Gestión de Camisetas Base (Catálogo)</h2>
                 <p style="color: var::(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">Sube o elimina las camisetas base que aparecen en la tienda principal.</p>
-                <form id="add-product-form" class="admin-product-form" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: flex-end;">
+                <form id="add-product-form" class="admin-product-form" style="display: flex; flex-direction: column; gap: 16px;">
                     <div class="form-group" style="margin-bottom: 0;">
                         <label>Nombre de la Camiseta</label>
                         <input type="text" id="prod-name" required placeholder="EJ: VOID OVERSIZED TEE">

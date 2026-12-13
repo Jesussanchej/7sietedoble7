@@ -148,28 +148,25 @@ nav.nav-links a:hover::after, nav.nav-links a.active::after {
 
 /* Hero Section */
 .hero {
-  height: 100vh;
+  min-height: 85vh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 0 56px 80px;
+  padding: 0;
   position: relative;
   overflow: hidden;
   background: #030303;
 }
 
 .hero-bg-image {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 15%;
-  opacity: 0.65;
-  filter: contrast(108%);
-  transform: scale(1.02);
-  will-change: transform;
+  height: auto;
+  max-height: 85vh;
+  object-fit: contain;
+  object-position: center top;
+  opacity: 0.85;
+  display: block;
+  margin: 0 auto;
 }
 
 .hero::after {

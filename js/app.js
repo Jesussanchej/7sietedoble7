@@ -53,8 +53,18 @@ function initStudio2D() {
 }
 
 window.addDesignToShirt = function(designName, designImage) {
-    if (typeof window.setStudioDesign === 'function') {
-        window.setStudioDesign(designName, designImage);
+    const previewImg = document.getElementById('preview-shirt-img');
+    const customizerSection = document.getElementById('customizer');
+
+    if (previewImg && designImage) {
+        previewImg.src = designImage;
+        if (typeof window.setStudioDesign === 'function') {
+            window.setStudioDesign(designName, designImage);
+        }
+    }
+
+    if (customizerSection) {
+        customizerSection.scrollIntoView({ behavior: 'smooth' });
     }
 };
 

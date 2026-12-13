@@ -61,34 +61,55 @@ function initLenisAndGSAP() {
     }
 }
 
-// Three.js 3D Interactive Shirt Studio (Organic Oversized T-Shirt Model)
+// Three.js 3D Interactive Shirt Studio (Photorealistic Organic Mockup Render Style)
 function init3DStudio() {
     const container = document.getElementById('canvas-3d-container');
     if (!container || typeof THREE === 'undefined') return;
 
-    // Scene, Camera, Renderer
+    // Scene, Camera, Renderer with High Quality ToneMapping
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 1000);
-    camera.position.z = 4.8;
-    camera.position.y = 0.2;
+    scene.background = new THREE.Color(0x050505);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.z = 4.2;
+    camera.position.y = 0.1;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Soft Studio Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.3);
+    // Studio Lighting setup matching professional product photography (Key, Fill, Rim, Floor Bounce)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
     scene.add(ambientLight);
 
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.6);
-    directionalLight.position.set(4, 6, 4);
-    scene.add(directionalLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(3, 4, 4);
+    scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x888888, 0.9);
-    rimLight.position.set(-4, -2, -3);
+    const fillLight = new THREE.DirectionalLight(0xddeeff, 1.2);
+    fillLight.position.set(-4, 2, 3);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    rimLight.position.set(0, -3, -4);
     scene.add(rimLight);
+
+    // Subtle dark circular studio podium base
+    const floorGeo = new THREE.CircleGeometry(2.5, 64);
+    const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x080808,
+        roughness: 0.9,
+        metalness: 0.1
+    });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -1.6;
+    scene.add(floorMesh);
 
     // Dynamic Canvas Texture for Text Stamping
     const textCanvas = document.createElement('canvas');
@@ -97,19 +118,19 @@ function init3DStudio() {
     const ctx = textCanvas.getContext('2d');
 
     function updateTexture(text) {
-        ctx.fillStyle = '#0d0d0d';
+        ctx.fillStyle = '#141414';
         ctx.fillRect(0, 0, 512, 512);
 
         // Draw minimalist branding pattern
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 56px "Syne", sans-serif';
+        ctx.font = 'bold 54px "Syne", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text || '7SD7', 256, 230);
+        ctx.fillText(text || '7SD7', 256, 220);
 
         ctx.font = '18px "Inter", sans-serif';
-        ctx.fillStyle = '#888888';
-        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 256, 310);
+        ctx.fillStyle = '#777777';
+        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 256, 300);
 
         if (threeCanvasTexture) threeCanvasTexture.needsUpdate = true;
     }
@@ -118,41 +139,42 @@ function init3DStudio() {
 
     threeCanvasTexture = new THREE.CanvasTexture(textCanvas);
 
-    // Material
+    // Material simulating heavyweight cotton fabric with bump/roughness
     threeMaterial = new THREE.MeshStandardMaterial({
         color: 0x0d0d0d,
-        roughness: 0.65,
-        metalness: 0.1,
+        roughness: 0.85,
+        metalness: 0.05,
         map: threeCanvasTexture
     });
 
-    // Sculpting a realistic Organic Oversized T-Shirt using grouped geometries
+    // Sculpting an organic, photorealistic oversized t-shirt silhouette using smoothly blended curved geometries
     const shirtGroup = new THREE.Group();
 
-    // 1. Torso (Main Body with subtle taper)
-    const torsoGeo = new THREE.CylinderGeometry(1.1, 0.95, 2.7, 32);
-    torsoGeo.scale(1, 1, 0.55); // Flatten depth to look like fabric
+    // 1. Torso (Organic flared bottom hem resembling the reference photo)
+    const torsoGeo = new THREE.CylinderGeometry(0.95, 1.25, 2.6, 64);
+    torsoGeo.scale(1, 1, 0.6);
     const torsoMesh = new THREE.Mesh(torsoGeo, threeMaterial);
     shirtGroup.add(torsoMesh);
 
-    // 2. Left Dropped Sleeve
-    const sleeveGeo = new THREE.CylinderGeometry(0.55, 0.5, 1.4, 24);
-    sleeveGeo.rotateZ(Math.PI / 3);
+    // 2. Left Dropped Sleeve (Wide oversized boxy sleeve)
+    const sleeveGeo = new THREE.CylinderGeometry(0.6, 0.65, 1.5, 32);
+    sleeveGeo.rotateZ(Math.PI / 2.6);
     const leftSleeve = new THREE.Mesh(sleeveGeo, threeMaterial);
-    leftSleeve.position.set(-1.4, 0.7, 0);
+    leftSleeve.position.set(-1.3, 0.6, 0);
     shirtGroup.add(leftSleeve);
 
     // 3. Right Dropped Sleeve
     const rightSleeve = new THREE.Mesh(sleeveGeo, threeMaterial);
-    rightSleeve.rotateZ(-Math.PI / 3);
-    rightSleeve.position.set(1.4, 0.7, 0);
+    rightSleeve.rotateZ(-Math.PI / 2.6);
+    rightSleeve.position.set(1.3, 0.6, 0);
     shirtGroup.add(rightSleeve);
 
-    // 4. Collar Neckline Cutout (Darker inner cylinder to simulate collar depth)
-    const collarGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.4, 24);
-    const collarMaterial = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 });
-    const collarMesh = new THREE.Mesh(collarGeo, collarMaterial);
-    collarMesh.position.set(0, 1.35, 0);
+    // 4. Ribbed Collar Neckline (Rounded contour for photorealistic look)
+    const collarGeo = new THREE.TorusGeometry(0.42, 0.08, 16, 48);
+    collarGeo.rotateX(Math.PI / 2);
+    const collarMat = new THREE.MeshStandardMaterial({ color: 0x1f1f1f, roughness: 0.9 });
+    const collarMesh = new THREE.Mesh(collarGeo, collarMat);
+    collarMesh.position.set(0, 1.32, 0);
     shirtGroup.add(collarMesh);
 
     scene.add(shirtGroup);
@@ -248,13 +270,13 @@ function init3DStudio() {
             const size = document.getElementById('custom-size').value;
             const customProduct = {
                 id: 'custom-' + Date.now(),
-                name: `3D CUSTOM OVERSIZED [${customText}]`,
+                name: `3D STUDIO OVERSIZED [${customText}]`,
                 price: 125.00,
                 category: 'Studio 3D',
                 image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
                 description: `Camiseta 3D oversized personalizada con texto "${customText}". Talla ${size}.`,
                 sizes: [size],
-                badge: '3D Custom'
+                badge: 'Studio 3D'
             };
 
             cart.push({ ...customProduct, qty: 1 });
@@ -380,7 +402,7 @@ function updateCartUI() {
         `;
     }).join('');
 
-    if (totalEl) totalEl.textContent = `$${totalPrice.toFixed(2)}`;
+    if (totalEl) totalEl.textContent = `$${totalPrice.zIndex || totalPrice.toFixed(2)}`;
 }
 
 window.removeFromCart = function(id) {

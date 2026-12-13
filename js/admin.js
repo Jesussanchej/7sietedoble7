@@ -1,11 +1,94 @@
-import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory } from './store.js';
+import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     renderAdminDesigns();
+    renderAdminProducts();
     renderCategoryDropdowns();
     initAdminDesignForm();
+    initAdminProductForm();
     initCategoryForm();
 });
+
+function renderAdminProducts() {
+    const tbody = document.getElementById('admin-products-tbody');
+    if (!tbody) return;
+
+    const products = getProducts();
+    if (products.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay camisetas base registradas. Sube la primera arriba.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = products.map(p => `
+        <tr>
+            <td><img src="${p.image}" class="inventory-img" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'"></td>
+            <td>
+                <div style="font-weight:700;">${p.name}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${p.id}</div>
+            </td>
+            <td><span style="font-family:monospace; font-weight:700;">$${parseFloat(p.price).toFixed(2)}</span></td>
+            <td>${(p.sizes || ['S', 'M', 'L', 'XL']).join(', ')}</td>
+            <td>
+                <button class="delete-prod-btn" onclick="window.removeAdminProduct('${p.id}')">Eliminar</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function initAdminProductForm() {
+    const form = document.getElementById('add-product-form');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('prod-name').value.trim();
+        const price = parseFloat(document.getElementById('prod-price').value);
+        const fileInput = document.getElementById('prod-file-input');
+
+        if (!name || isNaN(price)) {
+            alert('Por favor ingresa nombre y precio válidos.');
+            return;
+        }
+
+        if (fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(uploadEvent) {
+                const base64Image = uploadEvent.target.result;
+                saveAndFinishProduct(name, price, base64Image, form);
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            // Default placeholder if no file selected
+            const defaultImg = 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop';
+            saveAndFinishProduct(name, price, defaultImg, form);
+        }
+    });
+}
+
+function saveAndFinishProduct(name, price, image, form) {
+    const newProd = {
+        id: 's7-' + Date.now().toString().slice(-4),
+        name,
+        price,
+        category: 'T-Shirts',
+        image,
+        description: 'Camiseta oversized de algodón orgánico pesado.',
+        sizes: ['S', 'M', 'L', 'XL'],
+        featured: true
+    };
+
+    saveProduct(newProd);
+    renderAdminProducts();
+    form.reset();
+    alert('¡Camiseta base añadida con éxito!');
+}
+
+window.removeAdminProduct = function(id) {
+    if (confirm('¿Estás seguro de eliminar esta camiseta base?')) {
+        deleteProduct(id);
+        renderAdminProducts();
+    }
+};
 
 function renderCategoryDropdowns() {
     const select = document.getElementById('design-category');

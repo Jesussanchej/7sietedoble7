@@ -3,11 +3,90 @@ import { getProducts } from './store.js';
 let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
 
 document.addEventListener('DOMContentLoaded', () => {
+    initLenisAndGSAP();
+    initCursor();
     renderProducts();
     updateCartUI();
     initCustomizer();
     initCartDrawer();
 });
+
+// Initialize Lenis Smooth Scroll & GSAP ScrollTrigger
+function initLenisAndGSAP() {
+    if (typeof Lenis !== 'undefined' && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        const lenis = new Lenis({
+            lerp: 0.08,
+            smoothWheel: true,
+        });
+
+        lenis.on('scroll', ScrollTrigger.update);
+
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+
+        gsap.ticker.lagSmoothing(0);
+
+        // Hero Parallax Zoom & Fade
+        gsap.to('#hero-bg', {
+            scrollTrigger: {
+                trigger: '.hero',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true
+            },
+            scale: 1.25,
+            opacity: 0.2,
+            y: 100
+        });
+
+        // Stagger reveal for section titles
+        gsap.utils.toArray('.section-title').forEach(title => {
+            gsap.from(title, {
+                scrollTrigger: {
+                    trigger: title,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                },
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out'
+            });
+        });
+    }
+}
+
+// Custom Magnetic Cursor
+function initCursor() {
+    const cursor = document.getElementById('custom-cursor');
+    if (!cursor) return;
+
+    let mouseX = 0, mouseY = 0;
+    let cursorX = 0, cursorY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+
+    function renderCursor() {
+        cursorX += (mouseX - cursorX) * 0.15;
+        cursorY += (mouseY - cursorY) * 0.15;
+        cursor.style.transform = `translate(${cursorX}px, ${cursorY}px) translate(-50%, -50%)`;
+        requestAnimationFrame(renderCursor);
+    }
+    renderCursor();
+
+    // Hover effects on interactive elements
+    const interactives = document.querySelectorAll('a, button, input, select, .product-card');
+    interactives.forEach(el => {
+        el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+        el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+    });
+}
 
 function renderProducts() {
     const grid = document.getElementById('product-grid');
@@ -20,20 +99,20 @@ function renderProducts() {
         return;
     }
 
-    grid.innerHTML = products.map(p => `
-        <div class="product-card" data-id="${p.id}">
+    grid.innerHTML = products.map((p, index) => `
+        <div class="product-card" data-id="${p.id}" style="opacity: 0; transform: translateY(40px);" id="prod-card-${index}">
             <div class="product-img-wrapper">
+                <span class="product-badge">${p.category || 'Oversized'}</span>
                 <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
             </div>
             <div class="product-info">
                 <div>
-                    <div style="font-size:0.75rem; letter-spacing:0.15em; color:var(--text-muted); margin-bottom:6px;">${p.category || 'Oversized Tee'}</div>
                     <h3 class="product-name">${p.name}</h3>
                     <p class="product-desc">${p.description}</p>
                 </div>
                 <div>
-                    <div style="margin-bottom: 12px; display: flex; gap: 6px;">
-                        ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 8px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
+                    <div style="margin-bottom: 16px; display: flex; gap: 6px;">
+                        ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 10px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
                     </div>
                     <div class="product-footer">
                         <span class="product-price">$${parseFloat(p.price).toFixed(2)}</span>
@@ -43,6 +122,35 @@ function renderProducts() {
             </div>
         </div>
     `).join('');
+
+    // Animate product cards in with GSAP when available
+    setTimeout(() => {
+        if (typeof gsap !== 'undefined') {
+            products.forEach((_, index) => {
+                const card = document.getElementById(`prod-card-${index}`);
+                if (card) {
+                    gsap.to(card, {
+                        scrollTrigger: {
+                            trigger: card,
+                            start: 'top 90%',
+                            toggleActions: 'play none none none'
+                        },
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.8,
+                        ease: 'power3.out',
+                        delay: index * 0.1
+                    });
+                }
+            });
+        } else {
+            // Fallback if GSAP hasn't loaded
+            document.querySelectorAll('.product-card').forEach(c => {
+                c.style.opacity = '1';
+                c.style.transform = 'none';
+            });
+        }
+    }, 100);
 }
 
 window.addToCart = function(id) {
@@ -63,7 +171,6 @@ window.addToCart = function(id) {
 function saveAndNotifyCart() {
     localStorage.setItem('s7_cart_v1', JSON.stringify(cart));
     updateCartUI();
-    // Open drawer automatically on add
     document.getElementById('cart-drawer').classList.add('open');
 }
 
@@ -93,7 +200,7 @@ function updateCartUI() {
                     <div class="cart-item-title">${item.name}</div>
                     <div class="cart-item-price">$${parseFloat(item.price).toFixed(2)} x ${item.qty}</div>
                 </div>
-                <button onclick="window.removeFromCart('${item.id}')" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem;">&times;</button>
+                <button onclick="window.removeFromCart('${item.id}')" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:1.4rem;">&times;</button>
             </div>
         `;
     }).join('');

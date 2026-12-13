@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="lenis lenis-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +8,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <!-- GSAP & Lenis Smooth Scroll CDNs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
 </head>
 <body>
+
+    <!-- Custom Magnetic Cursor -->
+    <div class="custom-cursor" id="custom-cursor"></div>
 
     <!-- Cinematic Header -->
     <header>
@@ -27,11 +34,12 @@
 
     <!-- Hero Section -->
     <section class="hero">
+        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2000&auto=format&fit=crop" alt="7SIETEDOBLE7 Hero" class="hero-bg-image" id="hero-bg">
         <div class="hero-content">
             <div class="hero-subtitle">Edición Limitada / Oversized Fit</div>
-            <h1 class="hero-title">SILUETAS EXTREMAS. NEGRO ABSOLUTO.</h1>
+            <h1 class="hero-title">SILUETAS EXTREMAS.<br>NEGRO ABSOLUTO.</h1>
             <p class="hero-desc">Camisetas oversized de alto gramaje diseñadas con precisión milimétrica y algodón orgánico pesado. Personaliza tu propia identidad.</p>
-            <a href="#catalog" class="btn-primary">Explorar Colección</a>
+            <a href="#catalog" class="btn-primary">Explorar Colección &darr;</a>
         </div>
     </section>
 
@@ -82,9 +90,9 @@
                 <div class="control-group">
                     <label>Color de la prenda base</label>
                     <div class="color-options">
-                        <div class="color-btn active" data-color="#1f1f1f" style="background: #1f1f1f;" title="Negro Absoluto"></div>
-                        <div class="color-btn" data-color="#2a2a2a" style="background: #2a2a2a;" title="Gris Grafito"></div>
-                        <div class="color-btn" data-color="#e5e5e5" style="background: #e5e5e5;" title="Blanco Hueso"></div>
+                        <div class="color-btn active" data-color="#141414" style="background: #141414;" title="Negro Absoluto"></div>
+                        <div class="color-btn" data-color="#222222" style="background: #222222;" title="Gris Grafito"></div>
+                        <div class="color-btn" data-color="#dddddd" style="background: #dddddd;" title="Blanco Hueso"></div>
                     </div>
                 </div>
                 <div class="control-group">
@@ -95,15 +103,15 @@
                         <option value="OS-3">Oversized III (XL/XXL)</option>
                     </select>
                 </div>
-                <button class="btn-primary" id="add-custom-to-cart" style="margin-top: 12px;">Añadir Creación a la Bolsa</button>
+                <button class="btn-primary" id="add-custom-to-cart" style="margin-top: 12px; width: 100%; justify-content: center;">Añadir Creación a la Bolsa</button>
             </div>
         </div>
     </section>
 
     <!-- Brand Manifesto -->
     <section id="brand" style="text-align: center; max-width: 900px; margin: 0 auto;">
-        <div class="hero-subtitle" style="margin-bottom: 24px;">Manifiesto 7SIETEDOBLE7</div>
-        <h2 style="font-size: 2.2rem; line-height: 1.3; font-weight: 700; margin-bottom: 32px;">
+        <div class="hero-subtitle" style="margin-bottom: 24px; justify-content: center;">Manifiesto 7SIETEDOBLE7</div>
+        <h2 style="font-size: clamp(1.8rem, 3.5vw, 2.5rem); line-height: 1.3; font-weight: 700; margin-bottom: 36px;">
             "LA ROPA NO ES SOLO TELA; ES ARQUITECTURA PORTÁTIL QUE DEFINE TU PRESENCIA ANTES DE DECIR UNA SOLA PALABRA."
         </h2>
         <p style="color: var(--text-muted); line-height: 1.8; font-size: 1.05rem;">

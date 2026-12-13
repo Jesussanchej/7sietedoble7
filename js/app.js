@@ -440,7 +440,7 @@ function renderProducts() {
     const remainingCount = products.length - visibleProducts.length;
 
     grid.innerHTML = visibleProducts.map((p, index) => `
-        <div class="product-card" data-id="${p.id}" style="opacity: 0; transform: translateY(40px);" id="prod-card-${index}">
+        <div class="product-card" data-id="${p.id}" style="opacity: 1;" id="prod-card-${index}">
             <div class="product-img-wrapper">
                 <span class="product-badge">${p.badge || p.category || 'Oversized'}</span>
                 <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
@@ -471,33 +471,6 @@ function renderProducts() {
             loadMoreContainer.style.display = 'none';
         }
     }
-
-    setTimeout(() => {
-        if (typeof gsap !== 'undefined') {
-            visibleProducts.forEach((_, index) => {
-                const card = document.getElementById(`prod-card-${index}`);
-                if (card) {
-                    gsap.to(card, {
-                        scrollTrigger: {
-                            trigger: card,
-                            start: 'top 90%',
-                            toggleActions: 'play none none none'
-                        },
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.8,
-                        ease: 'power3.out',
-                        delay: index * 0.05
-                    });
-                }
-            });
-        } else {
-            document.querySelectorAll('.product-card').forEach(c => {
-                c.style.opacity = '1';
-                c.style.transform = 'none';
-            });
-        }
-    }, 100);
 }
 
 window.loadMoreProducts = function() {

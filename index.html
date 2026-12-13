@@ -8,10 +8,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <!-- GSAP & Lenis Smooth Scroll CDNs -->
+    <!-- GSAP, Lenis, Three.js & GLTFLoader CDNs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
 <body>
 
@@ -70,24 +72,23 @@
     <!-- Customizer Studio Section -->
     <section id="customizer" class="customizer-section">
         <div class="section-header">
-            <h2 class="section-title">Studio de Personalización</h2>
-            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">DISEÑA TU CAMISETA OVERSIZED</span>
+            <h2 class="section-title">Studio 3D Pro (GLB Model)</h2>
+            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">GIRA Y PERSONALIZA TU CAMISETA</span>
         </div>
         <div class="customizer-container">
-            <div class="customizer-preview" style="background: #080808; border-radius: 20px; overflow: hidden; position: relative; height: 520px; display: flex; justify-content: center; align-items: center;">
-                <img id="preview-shirt-img" src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop" alt="Mockup Camiseta" style="width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9) contrast(1.1); transition: var(--transition);">
-                <div class="preview-text-overlay" id="preview-custom-text" style="position: absolute; font-family: var(--font-heading); font-weight: 800; font-size: 2rem; letter-spacing: 0.25em; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,0.9); pointer-events: none;">7SD7</div>
+            <div class="customizer-preview" id="canvas-3d-container" style="position: relative;">
+                <div id="loading-3d" style="position: absolute; color: var(--text-muted); font-size: 0.85rem; letter-spacing: 0.15em; text-transform: uppercase;">Cargando Modelo 3D (65MB)...</div>
             </div>
             <div class="customizer-controls">
                 <div class="control-group">
-                    <label>Texto Estampado</label>
+                    <label>Texto Personalizado</label>
                     <input type="text" id="custom-text-input" value="7SD7" maxlength="12" placeholder="Escribe tu texto...">
                 </div>
                 <div class="control-group">
-                    <label>Estilo / Color de Mockup</label>
+                    <label>Color de la Prenda 3D</label>
                     <div class="color-options">
-                        <div class="color-btn active" data-img="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop" style="background: #141414;" title="Negro Absoluto"></div>
-                        <div class="color-btn" data-img="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop" style="background: #e5e5e5;" title="Blanco Hueso"></div>
+                        <div class="color-btn active" data-color="#0d0d0d" style="background: #0d0d0d;" title="Negro Absoluto"></div>
+                        <div class="color-btn" data-color="#e5e5e5" style="background: #e5e5e5;" title="Blanco Hueso"></div>
                     </div>
                 </div>
                 <div class="control-group">
@@ -98,7 +99,7 @@
                         <option value="OS-3">Oversized III (XL/XXL)</option>
                     </select>
                 </div>
-                <button class="btn-primary" id="add-custom-to-cart" style="margin-top: 12px; width: 100%; justify-content: center;">Añadir Creación a la Bolsa</button>
+                <button class="btn-primary" id="add-custom-to-cart" style="margin-top: 12px; width: 100%; justify-content: center;">Añadir Creación 3D a la Bolsa</button>
             </div>
         </div>
     </section>

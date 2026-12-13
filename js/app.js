@@ -1,12 +1,15 @@
 import { getProducts } from './store.js';
 
 let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
+let loadedGLBModel = null;
+let glbMaterials = [];
+let threeCanvasTexture = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     initLenisAndGSAP();
     renderProducts();
     updateCartUI();
-    initCustomizerStudio();
+    init3DStudioGLB();
     initCartDrawer();
 });
 
@@ -58,47 +61,222 @@ function initLenisAndGSAP() {
     }
 }
 
-// Photorealistic Mockup Studio Customizer
-function initCustomizerStudio() {
-    const textInput = document.getElementById('custom-text-input');
-    const previewText = document.getElementById('preview-custom-text');
-    const previewImg = document.getElementById('preview-shirt-img');
-    const colorBtns = document.querySelectorAll('.color-btn');
-    const addCustomBtn = document.getElementById('add-custom-to-cart');
+// Three.js GLB 3D Studio Loader
+function init3DStudioGLB() {
+    const container = document.getElementById('canvas-3d-container');
+    const loadingEl = document.getElementById('loading-3d');
+    if (!container || typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
 
-    if (textInput && previewText) {
+    // Scene, Camera, Renderer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050505);
+
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.set(0, 0, 3.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    container.appendChild(renderer.domElement);
+
+    // Studio Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    keyLight.position.set(5, 5, 5);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xddddff, 1.0);
+    fillLight.position.set(-5, 2, 3);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    rimLight.position.set(0, -3, -5);
+    scene.add(rimLight);
+
+    // Dynamic Canvas Texture for Text Stamping
+    const textCanvas = document.createElement('canvas');
+    textCanvas.width = 512;
+    textCanvas.height = 512;
+    const ctx = textCanvas.getContext('2d');
+
+    function updateTexture(text) {
+        ctx.fillStyle = '#0d0d0d';
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 56px "Syne", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text || '7SD7', 256, 230);
+
+        ctx.font = '18px "Inter", sans-serif';
+        ctx.fillStyle = '#888888';
+        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 256, 310);
+
+        if (threeCanvasTexture) threeCanvasTexture.needsUpdate = true;
+    }
+
+    updateTexture('7SD7');
+    threeCanvasTexture = new THREE.CanvasTexture(textCanvas);
+
+    // Load the .glb file from root directory
+    const glbFileName = '6db7ec134813960aed17ff0ccd5d399f.glb';
+    const loader = new THREE.GLTFLoader();
+
+    loader.load(
+        glbFileName,
+        (gltf) => {
+            if (loadingEl) loadingEl.style.display = 'none';
+            loadedGLBModel = gltf.scene;
+
+            // Compute bounding box to center and scale model properly
+            const box = new THREE.Box3().setFromObject(loadedGLBModel);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const scale = 2.2 / maxDim;
+            loadedGLBModel.scale.set(scale, scale, scale);
+
+            loadedGLBModel.position.sub(center.multiplyScalar(scale));
+            loadedGLBModel.position.y -= 0.1; // Slight vertical centering adjustment
+
+            // Extract and prepare materials
+            glbMaterials = [];
+            loadedGLBModel.traverse((child) => {
+                if (child.isMesh) {
+                    if (child.material) {
+                        child.material.roughness = 0.75;
+                        child.material.metalness = 0.05;
+                        // Apply custom texture map if suitable
+                        child.material.map = threeCanvasTexture;
+                        child.material.needsUpdate = true;
+                        glbMaterials.push(child.material);
+                    }
+                }
+            });
+
+            scene.add(loadedGLBModel);
+        },
+        (xhr) => {
+            if (loadingEl && xhr.total) {
+                const percent = Math.round((xhr.loaded / xhr.total) * 100);
+                loadingEl.textContent = `Cargando Modelo 3D (${percent}%)...`;
+            }
+        },
+        (error) => {
+            console.error('Error loading GLB:', error);
+            if (loadingEl) loadingEl.textContent = 'Error al cargar el archivo 3D.';
+        }
+    );
+
+    // Mouse Drag Orbit Rotation
+    let isDragging = false;
+    let previousMousePosition = { x: 0, y: 0 };
+
+    container.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging || !loadedGLBModel) return;
+        const deltaX = e.clientX - previousMousePosition.x;
+        const deltaY = e.clientY - previousMousePosition.y;
+
+        loadedGLBModel.rotation.y += deltaX * 0.008;
+        loadedGLBModel.rotation.x += deltaY * 0.008;
+
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mouseup', () => {
+        isDragging = false;
+    });
+
+    // Touch support for mobile
+    container.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    });
+
+    window.addEventListener('touchmove', (e) => {
+        if (!isDragging || !loadedGLBModel) return;
+        const deltaX = e.touches[0].clientX - previousMousePosition.x;
+        const deltaY = e.touches[0].clientY - previousMousePosition.y;
+
+        loadedGLBModel.rotation.y += deltaX * 0.008;
+        loadedGLBModel.rotation.x += deltaY * 0.008;
+
+        previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    });
+
+    window.addEventListener('touchend', () => {
+        isDragging = false;
+    });
+
+    // Animation Loop
+    function animate() {
+        requestAnimationFrame(animate);
+        if (loadedGLBModel && !isDragging) {
+            loadedGLBModel.rotation.y += 0.0025; // Gentle idle rotation
+        }
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    // Window Resize
+    window.addEventListener('resize', () => {
+        if (!container) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Bind Controls
+    const textInput = document.getElementById('custom-text-input');
+    if (textInput) {
         textInput.addEventListener('input', (e) => {
-            previewText.textContent = e.target.value || '7SD7';
+            updateTexture(e.target.value || '7SD7');
         });
     }
 
+    const colorBtns = document.querySelectorAll('.color-btn');
     colorBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             colorBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            const imgSrc = btn.getAttribute('data-img');
-            if (previewImg) previewImg.src = imgSrc;
+            const colorHex = btn.getAttribute('data-color');
+            glbMaterials.forEach(mat => {
+                mat.color.set(colorHex);
+            });
         });
     });
 
+    const addCustomBtn = document.getElementById('add-custom-to-cart');
     if (addCustomBtn) {
         addCustomBtn.addEventListener('click', () => {
             const customText = textInput ? textInput.value : '7SD7';
             const size = document.getElementById('custom-size').value;
             const customProduct = {
                 id: 'custom-' + Date.now(),
-                name: `STUDIO MOCKUP OVERSIZED [${customText}]`,
-                price: 115.00,
-                category: 'Studio Mockup',
-                image: previewImg ? previewImg.src : 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
-                description: `Camiseta oversized personalizada con texto "${customText}". Talla ${size}.`,
+                name: `GLB 3D CUSTOM [${customText}]`,
+                price: 135.00,
+                category: 'Studio GLB 3D',
+                image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
+                description: `Camiseta 3D GLB oversized personalizada con texto "${customText}". Talla ${size}.`,
                 sizes: [size],
-                badge: 'Studio Mockup'
+                badge: 'GLB 3D Pro'
             };
 
             cart.push({ ...customProduct, qty: 1 });
             saveAndNotifyCart();
-            alert('¡Tu diseño personalizado ha sido añadido a la bolsa!');
+            alert('¡Tu modelo 3D GLB personalizado ha sido añadido a la bolsa!');
         });
     }
 }
@@ -227,7 +405,7 @@ window.removeFromCart = function(id) {
     saveAndNotifyCart();
 }
 
-function initCartDrawer() {
+(function initCartDrawer() {
     const openBtn = document.getElementById('open-cart');
     const closeBtn = document.getElementById('close-cart');
     const drawer = document.getElementById('cart-drawer');
@@ -251,4 +429,4 @@ function initCartDrawer() {
             drawer.classList.remove('open');
         });
     }
-}
+})();

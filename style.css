@@ -302,6 +302,20 @@ section {
   flex-direction: column;
   overflow: hidden;
   will-change: transform;
+  width: 100%;
+}
+
+.design-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  will-change: transform;
+  width: 100%;
 }
 
 .product-card:hover {
@@ -654,6 +668,7 @@ section {
 .category-horizontal-scroll .design-card {
   min-width: 320px;
   max-width: 320px;
+  width: 320px;
   flex-shrink: 0;
 }
 

@@ -902,4 +902,9 @@ section {
     width: 100%;
     right: -100%;
   }
+  .studio-design-box {
+    width: 90px !important;
+    height: 90px !important;
+    top: 45% !important;
+  }
 }

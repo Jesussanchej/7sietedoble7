@@ -743,6 +743,18 @@ section {
 }
 
 @media(max-width: 968px) {
+  /* Roger Ambassador Section mobile fix */
+  section[style*="max-width: 1400px"] > div {
+    grid-template-columns: 1fr !important;
+  }
+  section[style*="max-width: 1400px"] div[style*="padding: 60px"] {
+    padding: 30px 20px !important;
+  }
+  section[style*="max-width: 1400px"] img {
+    height: 350px !important;
+    min-height: 350px !important;
+  }
+
   header {
     padding: 12px 16px;
     flex-direction: row;

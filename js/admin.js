@@ -1,10 +1,10 @@
 import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     initAdminAuth();
 });
 
-function initAdminAuth() {
+async function initAdminAuth() {
     const overlay = document.getElementById('admin-auth-overlay');
     const content = document.getElementById('admin-dashboard-content');
     const loginForm = document.getElementById('admin-login-form');
@@ -13,22 +13,21 @@ function initAdminAuth() {
     if (isAuthed) {
         if (overlay) overlay.style.display = 'none';
         if (content) content.style.display = 'block';
-        loadDashboard();
+        await loadDashboard();
         return;
     }
 
     if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const passInput = document.getElementById('admin-password-input');
             const pass = passInput ? passInput.value : '';
 
-            // Admin Password: You can change this secret password here or customize it
             if (pass === '7siete2026*') {
                 sessionStorage.setItem('s7_admin_auth', 'true');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
-                loadDashboard();
+                await loadDashboard();
             } else {
                 alert('Contraseña incorrecta. Acceso denegado.');
                 if (passInput) passInput.value = '';
@@ -42,20 +41,20 @@ window.logoutAdmin = function() {
     location.reload();
 };
 
-function loadDashboard() {
-    renderAdminDesigns();
-    renderAdminProducts();
+async function loadDashboard() {
+    await renderAdminDesigns();
+    await renderAdminProducts();
     renderCategoryDropdowns();
     initAdminDesignForm();
     initAdminProductForm();
     initCategoryForm();
 }
 
-function renderAdminProducts() {
+async function renderAdminProducts() {
     const tbody = document.getElementById('admin-products-tbody');
     if (!tbody) return;
 
-    const products = getProducts();
+    const products = await getProducts();
     if (products.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay camisetas base registradas. Sube la primera arriba.</td></tr>`;
         return;
@@ -81,7 +80,7 @@ function initAdminProductForm() {
     const form = document.getElementById('add-product-form');
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('prod-name').value.trim();
         const price = parseFloat(document.getElementById('prod-price').value);
@@ -94,20 +93,19 @@ function initAdminProductForm() {
 
         if (fileInput.files && fileInput.files[0]) {
             const reader = new FileReader();
-            reader.onload = function(uploadEvent) {
+            reader.onload = async function(uploadEvent) {
                 const base64Image = uploadEvent.target.result;
-                saveAndFinishProduct(name, price, base64Image, form);
+                await saveAndFinishProduct(name, price, base64Image, form);
             };
             reader.readAsDataURL(fileInput.files[0]);
         } else {
-            // Default placeholder if no file selected
             const defaultImg = 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop';
-            saveAndFinishProduct(name, price, defaultImg, form);
+            await saveAndFinishProduct(name, price, defaultImg, form);
         }
     });
 }
 
-function saveAndFinishProduct(name, price, image, form) {
+async function saveAndFinishProduct(name, price, image, form) {
     const newProd = {
         id: 's7-' + Date.now().toString().slice(-4),
         name,
@@ -119,16 +117,16 @@ function saveAndFinishProduct(name, price, image, form) {
         featured: true
     };
 
-    saveProduct(newProd);
-    renderAdminProducts();
+    await saveProduct(newProd);
+    await renderAdminProducts();
     form.reset();
-    alert('¡Camiseta base añadida con éxito!');
+    alert('¡Camiseta base añadida con éxito a Supabase!');
 }
 
-window.removeAdminProduct = function(id) {
+window.removeAdminProduct = async function(id) {
     if (confirm('¿Estás seguro de eliminar esta camiseta base?')) {
-        deleteProduct(id);
-        renderAdminProducts();
+        await deleteProduct(id);
+        await renderAdminProducts();
     }
 };
 
@@ -157,12 +155,12 @@ function initCategoryForm() {
     });
 }
 
-function renderAdminDesigns() {
+async function renderAdminDesigns() {
     const tbody = document.getElementById('admin-designs-tbody');
     const countEl = document.getElementById('admin-designs-count');
     if (!tbody) return;
 
-    const designs = getDesigns();
+    const designs = await getDesigns();
     if (countEl) countEl.textContent = designs.length;
 
     if (designs.length === 0) {
@@ -190,7 +188,7 @@ function initAdminDesignForm() {
     const form = document.getElementById('add-design-form');
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const name = document.getElementById('design-name').value.trim();
@@ -206,20 +204,20 @@ function initAdminDesignForm() {
 
         if (fileInput.files && fileInput.files[0]) {
             const reader = new FileReader();
-            reader.onload = function(uploadEvent) {
+            reader.onload = async function(uploadEvent) {
                 const base64Image = uploadEvent.target.result;
-                saveAndFinishDesign(name, category, base64Image, description, form);
+                await saveAndFinishDesign(name, category, base64Image, description, form);
             };
             reader.readAsDataURL(fileInput.files[0]);
         } else if (imageUrlInput) {
-            saveAndFinishDesign(name, category, imageUrlInput, description, form);
+            await saveAndFinishDesign(name, category, imageUrlInput, description, form);
         } else {
             alert('Por favor selecciona una imagen de tu computadora o ingresa una URL.');
         }
     });
 }
 
-function saveAndFinishDesign(name, category, image, description, form) {
+async function saveAndFinishDesign(name, category, image, description, form) {
     const newDesign = {
         id: 'des-' + Date.now().toString().slice(-4),
         name,
@@ -228,16 +226,16 @@ function saveAndFinishDesign(name, category, image, description, form) {
         description
     };
 
-    saveDesign(newDesign);
-    renderAdminDesigns();
+    await saveDesign(newDesign);
+    await renderAdminDesigns();
     form.reset();
     renderCategoryDropdowns();
-    alert('¡Diseño subido exitosamente a la galería!');
+    alert('¡Diseño subido exitosamente a Supabase!');
 }
 
-window.removeAdminDesign = function(id) {
+window.removeAdminDesign = async function(id) {
     if (confirm('¿Estás seguro de eliminar este diseño de la galería?')) {
-        deleteDesign(id);
-        renderAdminDesigns();
+        await deleteDesign(id);
+        await renderAdminDesigns();
     }
-}
+};

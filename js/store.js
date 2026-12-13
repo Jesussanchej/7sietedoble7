@@ -25,7 +25,29 @@ const DEFAULT_DESIGNS = [
   }
 ];
 
-// Simple in-memory fallback for Node test runner if localStorage is absent
+const CATEGORIES_KEY = 's7_categories_v1';
+const DEFAULT_CATEGORIES = ['Futbol', 'Series', 'Cantantes', 'Comiquitas', 'Urban'];
+
+export function getCategories() {
+  const store = getStorage();
+  const data = store.getItem(CATEGORIES_KEY);
+  if (!data) {
+    store.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
+    return DEFAULT_CATEGORIES;
+  }
+  return JSON.parse(data);
+}
+
+export function saveCategory(categoryName) {
+  const categories = getCategories();
+  const trimmed = categoryName.trim();
+  if (trimmed && !categories.includes(trimmed)) {
+    categories.push(trimmed);
+    const store = getStorage();
+    store.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+  }
+  return categories;
+}
 let memoryStore = {};
 
 function getStorage() {

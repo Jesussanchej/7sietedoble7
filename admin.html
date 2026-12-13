@@ -156,7 +156,7 @@
             </div>
         </div>
 
-        <!-- Design Upload Section -->
+        <!-- Design Upload & Categories Section -->
         <div class="admin-layout">
             <div class="admin-card">
                 <h2>Subir Nuevo Diseño a Galería</h2>
@@ -167,17 +167,17 @@
                     </div>
                     <div class="form-group">
                         <label>Categoría</label>
-                        <select id="design-category">
-                            <option value="Futbol">Fútbol</option>
-                            <option value="Series">Series</option>
-                            <option value="Cantantes">Cantantes</option>
-                            <option value="Comiquitas">Comiquitas (Anime/Cartoon)</option>
-                            <option value="Urban">Urban</option>
+                        <select id="design-category" required>
+                            <!-- Dynamic categories -->
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>URL de Imagen (Unsplash / CDN)</label>
-                        <input type="url" id="design-image" required placeholder="https://images.unsplash.com/...">
+                        <label>Seleccionar Imagen desde tu Computadora</label>
+                        <input type="file" id="design-file-input" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>O URL de Imagen (Opcional si subes archivo)</label>
+                        <input type="url" id="design-image" placeholder="https://images.unsplash.com/...">
                     </div>
                     <div class="form-group">
                         <label>Descripción Corta</label>
@@ -185,6 +185,17 @@
                     </div>
                     <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Publicar Diseño en Galería</button>
                 </form>
+
+                <div style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 30px;">
+                    <h2 style="font-size: 1.1rem; margin-bottom: 20px;">Crear Nueva Categoría</h2>
+                    <form id="add-category-form">
+                        <div class="form-group">
+                            <label>Nombre de la Nueva Categoría</label>
+                            <input type="text" id="new-category-name" required placeholder="EJ: Edición Especial">
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; background: transparent; border: 1px solid var(--accent); color: var(--accent);">Añadir Categoría</button>
+                    </form>
+                </div>
             </div>
 
             <!-- Manage Designs Table -->

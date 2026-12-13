@@ -1,9 +1,36 @@
-import { getDesigns, saveDesign, deleteDesign } from './store.js';
+import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory } from './store.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     renderAdminDesigns();
+    renderCategoryDropdowns();
     initAdminDesignForm();
+    initCategoryForm();
 });
+
+function renderCategoryDropdowns() {
+    const select = document.getElementById('design-category');
+    if (!select) return;
+
+    const categories = getCategories();
+    select.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+}
+
+function initCategoryForm() {
+    const form = document.getElementById('add-category-form');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-category-name');
+        const catName = input.value.trim();
+        if (!catName) return;
+
+        saveCategory(catName);
+        renderCategoryDropdowns();
+        input.value = '';
+        alert(`¡Categoría "${catName}" añadida con éxito!`);
+    });
+}
 
 function renderAdminDesigns() {
     const tbody = document.getElementById('admin-designs-tbody');
@@ -43,27 +70,44 @@ function initAdminDesignForm() {
 
         const name = document.getElementById('design-name').value.trim();
         const category = document.getElementById('design-category').value;
-        const image = document.getElementById('design-image').value.trim();
+        const fileInput = document.getElementById('design-file-input');
+        const imageUrlInput = document.getElementById('design-image').value.trim();
         const description = document.getElementById('design-desc').value.trim();
 
-        if (!name || !image || !description) {
-            alert('Por favor completa todos los campos del diseño.');
+        if (!name || !description) {
+            alert('Por favor completa el nombre y la descripción.');
             return;
         }
 
-        const newDesign = {
-            id: 'des-' + Date.now().toString().slice(-4),
-            name,
-            category,
-            image,
-            description
-        };
-
-        saveDesign(newDesign);
-        renderAdminDesigns();
-        form.reset();
-        alert('¡Diseño subido exitosamente a la galería!');
+        if (fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(uploadEvent) {
+                const base64Image = uploadEvent.target.result;
+                saveAndFinishDesign(name, category, base64Image, description, form);
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else if (imageUrlInput) {
+            saveAndFinishDesign(name, category, imageUrlInput, description, form);
+        } else {
+            alert('Por favor selecciona una imagen de tu computadora o ingresa una URL.');
+        }
     });
+}
+
+function saveAndFinishDesign(name, category, image, description, form) {
+    const newDesign = {
+        id: 'des-' + Date.now().toString().slice(-4),
+        name,
+        category,
+        image,
+        description
+    };
+
+    saveDesign(newDesign);
+    renderAdminDesigns();
+    form.reset();
+    renderCategoryDropdowns();
+    alert('¡Diseño subido exitosamente a la galería!');
 }
 
 window.removeAdminDesign = function(id) {

@@ -12,57 +12,16 @@ const DEFAULT_PRODUCTS = [
     description: 'Heavyweight 280GSM organic cotton. Boxy cut with dropped shoulders and raw hem detailing.',
     sizes: ['S', 'M', 'L', 'XL'],
     featured: true
-  },
-  {
-    id: 's7-02',
-    name: 'ECLIPSE HEAVY HOODIE',
-    price: 145.00,
-    category: 'Hoodies',
-    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1000&auto=format&fit=crop',
-    description: 'Custom milled French terry. Double-layered oversized hood with minimal branded metal hardware.',
-    sizes: ['M', 'L', 'XL'],
-    featured: true
-  },
-  {
-    id: 's7-03',
-    name: 'MONOLITH OVERSIZED SHIRT',
-    price: 95.00,
-    category: 'Shirts',
-    image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=1000&auto=format&fit=crop',
-    description: 'Structured Japanese twill oversized button-down with elongated back hem and clean placket.',
-    sizes: ['S', 'M', 'L', 'XL'],
-    featured: true
   }
 ];
 
 const DEFAULT_DESIGNS = [
   {
     id: 'des-01',
-    name: 'GOAT 10 / LEYENDA FÚTBOL',
+    name: 'DISEÑO EJEMPLO 1',
     category: 'Futbol',
     image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1000&auto=format&fit=crop',
-    description: 'Homenaje minimalista al dorsal 10 histórico. Estampado serigráfico de alta durabilidad.'
-  },
-  {
-    id: 'des-02',
-    name: 'CYBERPUNK TOKYO SERIES',
-    category: 'Series',
-    image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1000&auto=format&fit=crop',
-    description: 'Inspirado en la estética neo-noir de series futuristas y distopías urbanas.'
-  },
-  {
-    id: 'des-03',
-    name: 'TRIPOD / ICONO RAP & TRAP',
-    category: 'Cantantes',
-    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1000&auto=format&fit=crop',
-    description: 'Silueta gráfica de leyendas urbanas de la música mundial.'
-  },
-  {
-    id: 'des-04',
-    name: 'NEO MECHA / ANIME COMIQUITA',
-    category: 'Comiquitas',
-    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop',
-    description: 'Diseño exclusivo estilo manga mecha con trazos precisos en alta definición.'
+    description: 'Diseño de ejemplo listo para reemplazar desde el panel de administración.'
   }
 ];
 
@@ -84,24 +43,6 @@ export function getProducts() {
   const store = getStorage();
   const data = store.getItem(STORAGE_KEY);
   let products = data ? JSON.parse(data) : DEFAULT_PRODUCTS;
-
-  // Ensure we have at least 25 products for testing pagination (> 20)
-  if (products.length < 25) {
-    const baseProduct = DEFAULT_PRODUCTS[0];
-    for (let i = products.length + 1; i <= 25; i++) {
-      products.push({
-        id: `s7-${i < 10 ? '0' + i : i}`,
-        name: `VOID OVERSIZED TEE V${i}`,
-        price: 68.00 + (i % 5) * 5,
-        category: i % 2 === 0 ? 'T-Shirts' : 'Hoodies',
-        image: baseProduct.image,
-        description: `Heavyweight 280GSM organic cotton edition #${i}. Boxy cut with dropped shoulders.`,
-        sizes: ['S', 'M', 'L', 'XL'],
-        featured: i <= 3
-      });
-    }
-    store.setItem(STORAGE_KEY, JSON.stringify(products));
-  }
   return products;
 }
 

@@ -68,25 +68,6 @@ function renderCategorizedDesigns() {
 
     let designs = getDesigns();
 
-    // AUTO-POPULATE: If we want to demonstrate horizontal scrolling with > 20 items,
-    // let's ensure the 'Futbol' category has 22 items if it has fewer than 22.
-    const futbolDesigns = designs.filter(d => d.category === 'Futbol');
-    if (futbolDesigns.length > 0 && futbolDesigns.length < 22) {
-        const baseDesign = futbolDesigns[0];
-        for (let i = futbolDesigns.length + 1; i <= 22; i++) {
-            designs.push({
-                id: `des-futbol-${i}`,
-                name: `LEYENDA FUTBOL V${i}`,
-                category: 'Futbol',
-                image: baseDesign.image,
-                description: `Homenaje edición limitada #${i} al dorsal histórico y cultura futbolera.`
-            });
-        }
-        if (typeof localStorage !== 'undefined') {
-            localStorage.setItem('s7_designs_v1', JSON.stringify(designs));
-        }
-    }
-
     // Group designs by category
     const categoriesMap = {};
     designs.forEach(d => {

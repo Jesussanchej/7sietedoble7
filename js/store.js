@@ -83,11 +83,26 @@ function getStorage() {
 export function getProducts() {
   const store = getStorage();
   const data = store.getItem(STORAGE_KEY);
-  if (!data) {
-    store.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PRODUCTS));
-    return DEFAULT_PRODUCTS;
+  let products = data ? JSON.parse(data) : DEFAULT_PRODUCTS;
+
+  // Ensure we have at least 25 products for testing pagination (> 20)
+  if (products.length < 25) {
+    const baseProduct = DEFAULT_PRODUCTS[0];
+    for (let i = products.length + 1; i <= 25; i++) {
+      products.push({
+        id: `s7-${i < 10 ? '0' + i : i}`,
+        name: `VOID OVERSIZED TEE V${i}`,
+        price: 68.00 + (i % 5) * 5,
+        category: i % 2 === 0 ? 'T-Shirts' : 'Hoodies',
+        image: baseProduct.image,
+        description: `Heavyweight 280GSM organic cotton edition #${i}. Boxy cut with dropped shoulders.`,
+        sizes: ['S', 'M', 'L', 'XL'],
+        featured: i <= 3
+      });
+    }
+    store.setItem(STORAGE_KEY, JSON.stringify(products));
   }
-  return JSON.parse(data);
+  return products;
 }
 
 export function saveProduct(product) {

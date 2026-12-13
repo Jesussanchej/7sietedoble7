@@ -420,18 +420,26 @@ function init3DStudioGLB() {
     }
 }
 
+let productDisplayCount = 20;
+
 function renderProducts() {
     const grid = document.getElementById('product-grid');
+    const loadMoreContainer = document.getElementById('catalog-load-more-container');
+    const loadMoreBtn = document.getElementById('load-more-products-btn');
     if (!grid) return;
 
     const products = getProducts();
 
     if (products.length === 0) {
         grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px;">No hay modelos disponibles en este momento.</p>`;
+        if (loadMoreContainer) loadMoreContainer.style.display = 'none';
         return;
     }
 
-    grid.innerHTML = products.map((p, index) => `
+    const visibleProducts = products.slice(0, productDisplayCount);
+    const remainingCount = products.length - visibleProducts.length;
+
+    grid.innerHTML = visibleProducts.map((p, index) => `
         <div class="product-card" data-id="${p.id}" style="opacity: 0; transform: translateY(40px);" id="prod-card-${index}">
             <div class="product-img-wrapper">
                 <span class="product-badge">${p.badge || p.category || 'Oversized'}</span>
@@ -455,9 +463,18 @@ function renderProducts() {
         </div>
     `).join('');
 
+    if (loadMoreContainer && loadMoreBtn) {
+        if (remainingCount > 0) {
+            loadMoreContainer.style.display = 'block';
+            loadMoreBtn.innerHTML = `Ver más camisetas (<span>${remainingCount}</span> restantes)`;
+        } else {
+            loadMoreContainer.style.display = 'none';
+        }
+    }
+
     setTimeout(() => {
         if (typeof gsap !== 'undefined') {
-            products.forEach((_, index) => {
+            visibleProducts.forEach((_, index) => {
                 const card = document.getElementById(`prod-card-${index}`);
                 if (card) {
                     gsap.to(card, {
@@ -470,7 +487,7 @@ function renderProducts() {
                         y: 0,
                         duration: 0.8,
                         ease: 'power3.out',
-                        delay: index * 0.1
+                        delay: index * 0.05
                     });
                 }
             });
@@ -482,6 +499,11 @@ function renderProducts() {
         }
     }, 100);
 }
+
+window.loadMoreProducts = function() {
+    productDisplayCount += 20;
+    renderProducts();
+};
 
 window.addToCart = function(id) {
     const products = getProducts();

@@ -164,11 +164,12 @@ nav.nav-links a:hover::after, nav.nav-links a.active::after {
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  background-color: #030303;
-  object-position: center center;
-  opacity: 0.85;
-  filter: contrast(105%);
+  object-fit: cover;
+  object-position: center 15%;
+  opacity: 0.65;
+  filter: contrast(108%);
+  transform: scale(1.02);
+  will-change: transform;
 }
 
 .hero::after {

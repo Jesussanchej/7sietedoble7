@@ -153,7 +153,6 @@ function init3DStudioGLB() {
                     if (child.material) {
                         child.material.roughness = 0.75;
                         child.material.metalness = 0.05;
-                        // Apply custom texture map if suitable
                         child.material.map = threeCanvasTexture;
                         child.material.needsUpdate = true;
                         glbMaterials.push(child.material);
@@ -405,7 +404,7 @@ window.removeFromCart = function(id) {
     saveAndNotifyCart();
 }
 
-(function initCartDrawer() {
+function initCartDrawer() {
     const openBtn = document.getElementById('open-cart');
     const closeBtn = document.getElementById('close-cart');
     const drawer = document.getElementById('cart-drawer');
@@ -429,4 +428,4 @@ window.removeFromCart = function(id) {
             drawer.classList.remove('open');
         });
     }
-})();
+}

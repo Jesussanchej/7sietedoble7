@@ -652,8 +652,8 @@ section {
 }
 
 .category-horizontal-scroll .design-card {
-  min-width: 300px;
-  max-width: 300px;
+  min-width: 320px;
+  max-width: 320px;
   flex-shrink: 0;
 }
 

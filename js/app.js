@@ -507,6 +507,13 @@ function initCartDrawer() {
                 alert('Tu bolsa está vacía.');
                 return;
             }
+            if (typeof confetti !== 'undefined') {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
             alert('¡Gracias por tu pedido en 7SIETEDOBLE7! Redirigiendo a pasarela de pago segura...');
             cart = [];
             saveAndNotifyCart();

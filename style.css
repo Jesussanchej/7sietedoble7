@@ -677,10 +677,10 @@ section {
 }
 
 .category-horizontal-scroll .design-card {
-  flex: 0 0 calc((100% - 64px) / 3);
-  min-width: 340px;
-  max-width: none;
-  width: auto;
+  flex: 0 0 320px;
+  min-width: 320px;
+  max-width: 320px;
+  width: 320px;
   scroll-snap-align: start;
 }
 

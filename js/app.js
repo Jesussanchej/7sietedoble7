@@ -1,0 +1,176 @@
+import { getProducts } from './store.js';
+
+let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderProducts();
+    updateCartUI();
+    initCustomizer();
+    initCartDrawer();
+});
+
+function renderProducts() {
+    const grid = document.getElementById('product-grid');
+    if (!grid) return;
+
+    const products = getProducts();
+
+    if (products.length === 0) {
+        grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px;">No hay modelos disponibles en este momento. Visita el panel de administración para subir nuevos diseños.</p>`;
+        return;
+    }
+
+    grid.innerHTML = products.map(p => `
+        <div class="product-card" data-id="${p.id}">
+            <div class="product-img-wrapper">
+                <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
+            </div>
+            <div class="product-info">
+                <div>
+                    <div style="font-size:0.75rem; letter-spacing:0.15em; color:var(--text-muted); margin-bottom:6px;">${p.category || 'Oversized Tee'}</div>
+                    <h3 class="product-name">${p.name}</h3>
+                    <p class="product-desc">${p.description}</p>
+                </div>
+                <div>
+                    <div style="margin-bottom: 12px; display: flex; gap: 6px;">
+                        ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 8px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
+                    </div>
+                    <div class="product-footer">
+                        <span class="product-price">$${parseFloat(p.price).toFixed(2)}</span>
+                        <button class="add-to-cart-btn" onclick="window.addToCart('${p.id}')">Añadir a Bolsa</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+window.addToCart = function(id) {
+    const products = getProducts();
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+
+    const existing = cart.find(item => item.id === id);
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        cart.push({ ...product, qty: 1 });
+    }
+
+    saveAndNotifyCart();
+}
+
+function saveAndNotifyCart() {
+    localStorage.setItem('s7_cart_v1', JSON.stringify(cart));
+    updateCartUI();
+    // Open drawer automatically on add
+    document.getElementById('cart-drawer').classList.add('open');
+}
+
+function updateCartUI() {
+    const countEl = document.getElementById('cart-count');
+    const container = document.getElementById('cart-items-container');
+    const totalEl = document.getElementById('cart-total-price');
+
+    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+    if (countEl) countEl.textContent = totalCount;
+
+    if (!container) return;
+
+    if (cart.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Tu bolsa está vacía.</p>`;
+        if (totalEl) totalEl.textContent = '$0.00';
+        return;
+    }
+
+    let totalPrice = 0;
+    container.innerHTML = cart.map(item => {
+        totalPrice += item.price * item.qty;
+        return `
+            <div class="cart-item">
+                <img src="${item.image}" alt="${item.name}">
+                <div class="cart-item-details">
+                    <div class="cart-item-title">${item.name}</div>
+                    <div class="cart-item-price">$${parseFloat(item.price).toFixed(2)} x ${item.qty}</div>
+                </div>
+                <button onclick="window.removeFromCart('${item.id}')" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:1.2rem;">&times;</button>
+            </div>
+        `;
+    }).join('');
+
+    if (totalEl) totalEl.textContent = `$${totalPrice.toFixed(2)}`;
+}
+
+window.removeFromCart = function(id) {
+    cart = cart.filter(item => item.id !== id);
+    saveAndNotifyCart();
+}
+
+function initCartDrawer() {
+    const openBtn = document.getElementById('open-cart');
+    const closeBtn = document.getElementById('close-cart');
+    const drawer = document.getElementById('cart-drawer');
+    const checkoutBtn = document.getElementById('checkout-action');
+
+    if (openBtn && drawer) {
+        openBtn.addEventListener('click', () => drawer.classList.add('open'));
+    }
+    if (closeBtn && drawer) {
+        closeBtn.addEventListener('click', () => drawer.classList.remove('open'));
+    }
+    if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Tu bolsa está vacía.');
+                return;
+            }
+            alert('¡Gracias por tu pedido en 7SIETEDOBLE7! Redirigiendo a pasarela de pago segura...');
+            cart = [];
+            saveAndNotifyCart();
+            drawer.classList.remove('open');
+        });
+    }
+}
+
+function initCustomizer() {
+    const textInput = document.getElementById('custom-text-input');
+    const previewText = document.getElementById('preview-custom-text');
+    const shirtBg = document.getElementById('preview-shirt-bg');
+    const colorBtns = document.querySelectorAll('.color-btn');
+    const addCustomBtn = document.getElementById('add-custom-to-cart');
+
+    if (textInput && previewText) {
+        textInput.addEventListener('input', (e) => {
+            previewText.textContent = e.target.value || '7SD7';
+        });
+    }
+
+    colorBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            colorBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const color = btn.getAttribute('data-color');
+            if (shirtBg) shirtBg.style.background = color;
+        });
+    });
+
+    if (addCustomBtn) {
+        addCustomBtn.addEventListener('click', () => {
+            const customText = textInput ? textInput.value : '7SD7';
+            const size = document.getElementById('custom-size').value;
+            const customProduct = {
+                id: 'custom-' + Date.now(),
+                name: `CUSTOM OVERSIZED [${customText}]`,
+                price: 115.00,
+                category: 'Custom Studio',
+                image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
+                description: `Camiseta oversized personalizada con texto "${customText}". Talla ${size}.`,
+                sizes: [size]
+            };
+
+            cart.push({ ...customProduct, qty: 1 });
+            saveAndNotifyCart();
+            alert('¡Tu diseño personalizado ha sido añadido a la bolsa!');
+        });
+    }
+}

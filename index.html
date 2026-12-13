@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7SIETEDOBLE7 — Luxury Oversized Camisetas & Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Cinematic Header -->
+    <header>
+        <a href="index.html" class="logo">7SIETE<span>DOBLE</span>7</a>
+        <nav class="nav-links">
+            <a href="#catalog" class="active">Colección</a>
+            <a href="#customizer">Studio 3D</a>
+            <a href="#brand">Manifiesto</a>
+        </nav>
+        <div class="nav-actions">
+            <a href="admin.html" class="admin-link-btn" title="Panel de Administración">Admin</a>
+            <button class="cart-btn" id="open-cart">Bolsa (<span id="cart-count">0</span>)</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-subtitle">Edición Limitada / Oversized Fit</div>
+            <h1 class="hero-title">SILUETAS EXTREMAS. NEGRO ABSOLUTO.</h1>
+            <p class="hero-desc">Camisetas oversized de alto gramaje diseñadas con precisión milimétrica y algodón orgánico pesado. Personaliza tu propia identidad.</p>
+            <a href="#catalog" class="btn-primary">Explorar Colección</a>
+        </div>
+    </section>
+
+    <!-- Marquee Ticker -->
+    <div class="marquee">
+        <div class="marquee-content">
+            <span>// 280 GSM HEAVYWEIGHT COTTON</span>
+            <span>// CUSTOM OVERSIZED FIT</span>
+            <span>// ENVÍOS GLOBALES</span>
+            <span>// EDICIÓN LIMITADA 7SIETEDOBLE7</span>
+            <span>// 280 GSM HEAVYWEIGHT COTTON</span>
+            <span>// CUSTOM OVERSIZED FIT</span>
+            <span>// ENVÍOS GLOBALES</span>
+            <span>// EDICIÓN LIMITADA 7SIETEDOBLE7</span>
+        </div>
+    </div>
+
+    <!-- Catalog Section -->
+    <section id="catalog">
+        <div class="section-header">
+            <h2 class="section-title">Modelos Disponibles</h2>
+            <div class="filter-tabs">
+                <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">CATÁLOGO OFICIAL 2026</span>
+            </div>
+        </div>
+        <div class="product-grid" id="product-grid">
+            <!-- Dynamic products loaded from store.js -->
+        </div>
+    </section>
+
+    <!-- Customizer Studio Section -->
+    <section id="customizer" class="customizer-section">
+        <div class="section-header">
+            <h2 class="section-title">Studio de Personalización</h2>
+            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">CREA TU PROPIA CAMISA OVERSIZED</span>
+        </div>
+        <div class="customizer-container">
+            <div class="customizer-preview">
+                <div class="preview-shirt" id="preview-shirt-bg">
+                    <div class="preview-text-overlay" id="preview-custom-text">7SD7</div>
+                </div>
+            </div>
+            <div class="customizer-controls">
+                <div class="control-group">
+                    <label>Texto Personalizado (Espalda/Pecho)</label>
+                    <input type="text" id="custom-text-input" value="7SD7" maxlength="12" placeholder="Escribe tu texto...">
+                </div>
+                <div class="control-group">
+                    <label>Color de la prenda base</label>
+                    <div class="color-options">
+                        <div class="color-btn active" data-color="#1f1f1f" style="background: #1f1f1f;" title="Negro Absoluto"></div>
+                        <div class="color-btn" data-color="#2a2a2a" style="background: #2a2a2a;" title="Gris Grafito"></div>
+                        <div class="color-btn" data-color="#e5e5e5" style="background: #e5e5e5;" title="Blanco Hueso"></div>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Talla Oversized</label>
+                    <select id="custom-size">
+                        <option value="OS-1">Oversized I (S/M)</option>
+                        <option value="OS-2" selected>Oversized II (M/L)</option>
+                        <option value="OS-3">Oversized III (XL/XXL)</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="add-custom-to-cart" style="margin-top: 12px;">Añadir Creación a la Bolsa</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brand Manifesto -->
+    <section id="brand" style="text-align: center; max-width: 900px; margin: 0 auto;">
+        <div class="hero-subtitle" style="margin-bottom: 24px;">Manifiesto 7SIETEDOBLE7</div>
+        <h2 style="font-size: 2.2rem; line-height: 1.3; font-weight: 700; margin-bottom: 32px;">
+            "LA ROPA NO ES SOLO TELA; ES ARQUITECTURA PORTÁTIL QUE DEFINE TU PRESENCIA ANTES DE DECIR UNA SOLA PALABRA."
+        </h2>
+        <p style="color: var(--text-muted); line-height: 1.8; font-size: 1.05rem;">
+            Cada pieza en 7SIETEDOBLE7 está concebida bajo estrictos estándares de diseño minimalista industrial. Algodón de alta densidad, costuras reforzadas y siluetas diseñadas para perdurar en el tiempo y destacar en cualquier entorno urbano.
+        </p>
+    </section>
+
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3 style="font-size: 1.1rem; letter-spacing: 0.1em;">Bolsa de Compras</h3>
+            <button class="cart-close" id="close-cart">&times;</button>
+        </div>
+        <div class="cart-body" id="cart-items-container">
+            <p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Tu bolsa está vacía.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>TOTAL:</span>
+                <span id="cart-total-price">$0.00</span>
+            </div>
+            <button class="checkout-btn" id="checkout-action">Proceder al Pago</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div>&copy; 2026 7SIETEDOBLE7. Todos los derechos reservados.</div>
+        <div class="footer-links">
+            <a href="index.html">Tienda</a>
+            <a href="admin.html">Admin Dashboard</a>
+            <a href="#customizer">Studio</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -13,9 +13,11 @@ function initStudio2D() {
     const previewDesignImg = document.getElementById('preview-design-img');
     const sizeSelect = document.getElementById('custom-size');
     const waBtn = document.getElementById('custom-wa-btn');
+    const priceDisplay = document.getElementById('studio-price-display');
 
     let selectedModelName = 'Oversized Negra Premium';
     let selectedDesignTitle = 'Ninguno';
+    let currentPrice = 18.00;
 
     window.setStudioDesign = function(designName, designImage) {
         selectedDesignTitle = designName;
@@ -36,8 +38,19 @@ function initStudio2D() {
     function updateWhatsAppLink() {
         if (!waBtn) return;
         const size = (sizeSelect && sizeSelect.value) || 'L';
-        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}`;
+        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}\n• Precio Total: $${currentPrice.toFixed(2)}`;
         waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
+    }
+
+    function calculatePrice(modelText) {
+        if (modelText.toLowerCase().includes('oversized')) {
+            currentPrice = 18.00;
+        } else {
+            currentPrice = 15.00;
+        }
+        if (priceDisplay) {
+            priceDisplay.textContent = `$${currentPrice.toFixed(2)}`;
+        }
     }
 
     if (sizeSelect) {
@@ -49,10 +62,12 @@ function initStudio2D() {
             const selectedOpt = modelSelect.options[modelSelect.selectedIndex];
             selectedModelName = selectedOpt.text;
             previewShirtImg.src = e.target.value;
+            calculatePrice(selectedModelName);
             updateWhatsAppLink();
         });
     }
 
+    calculatePrice(selectedModelName);
     updateWhatsAppLink();
 }
 

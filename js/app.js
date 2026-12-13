@@ -61,7 +61,7 @@ function initLenisAndGSAP() {
     }
 }
 
-// Three.js GLB 3D Studio Loader
+// Three.js GLB 3D Studio Loader with Manual Orbit & Precise Text Stamping
 function init3DStudioGLB() {
     const container = document.getElementById('canvas-3d-container');
     const loadingEl = document.getElementById('loading-3d');
@@ -98,25 +98,29 @@ function init3DStudioGLB() {
     rimLight.position.set(0, -3, -5);
     scene.add(rimLight);
 
-    // Dynamic Canvas Texture for Text Stamping
+    // Dynamic Canvas Texture for Centered Text Stamping
     const textCanvas = document.createElement('canvas');
-    textCanvas.width = 512;
-    textCanvas.height = 512;
+    textCanvas.width = 1024;
+    textCanvas.height = 1024;
     const ctx = textCanvas.getContext('2d');
 
     function updateTexture(text) {
         ctx.fillStyle = '#0d0d0d';
-        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillRect(0, 0, 1024, 1024);
 
+        // Precise chest/back center placement
+        ctx.save();
+        ctx.translate(512, 420);
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 56px "Syne", sans-serif';
+        ctx.font = 'bold 96px "Syne", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text || '7SD7', 256, 230);
+        ctx.fillText(text || '7SD7', 0, 0);
 
-        ctx.font = '18px "Inter", sans-serif';
+        ctx.font = '32px "Inter", sans-serif';
         ctx.fillStyle = '#888888';
-        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 256, 310);
+        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 0, 110);
+        ctx.restore();
 
         if (threeCanvasTexture) threeCanvasTexture.needsUpdate = true;
     }
@@ -144,7 +148,7 @@ function init3DStudioGLB() {
             loadedGLBModel.scale.set(scale, scale, scale);
 
             loadedGLBModel.position.sub(center.multiplyScalar(scale));
-            loadedGLBModel.position.y -= 0.1; // Slight vertical centering adjustment
+            loadedGLBModel.position.y -= 0.1;
 
             // Extract and prepare materials
             glbMaterials = [];
@@ -174,7 +178,7 @@ function init3DStudioGLB() {
         }
     );
 
-    // Mouse Drag Orbit Rotation
+    // Manual Mouse & Touch Drag Orbit Rotation (No Auto-Spin)
     let isDragging = false;
     let previousMousePosition = { x: 0, y: 0 };
 
@@ -198,7 +202,6 @@ function init3DStudioGLB() {
         isDragging = false;
     });
 
-    // Touch support for mobile
     container.addEventListener('touchstart', (e) => {
         isDragging = true;
         previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -219,12 +222,9 @@ function init3DStudioGLB() {
         isDragging = false;
     });
 
-    // Animation Loop
+    // Animation Loop (Static unless dragged by user)
     function animate() {
         requestAnimationFrame(animate);
-        if (loadedGLBModel && !isDragging) {
-            loadedGLBModel.rotation.y += 0.0025; // Gentle idle rotation
-        }
         renderer.render(scene, camera);
     }
     animate();

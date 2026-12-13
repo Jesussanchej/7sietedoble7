@@ -19,9 +19,12 @@ function initStudio2D() {
 
     window.setStudioDesign = function(designName, designImage) {
         selectedDesignTitle = designName;
+        const previewDesignImg = document.getElementById('preview-design-img');
+        const previewPlaceholder = document.getElementById('preview-design-placeholder');
         if (previewDesignImg && designImage) {
             previewDesignImg.src = designImage;
             previewDesignImg.style.display = 'block';
+            if (previewPlaceholder) previewPlaceholder.style.display = 'none';
         }
         updateWhatsAppLink();
         const customizerSection = document.getElementById('customizer');

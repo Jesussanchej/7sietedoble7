@@ -1,15 +1,12 @@
 import { getProducts } from './store.js';
 
 let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
-let threeShirtGroup = null;
-let threeMaterial = null;
-let threeCanvasTexture = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     initLenisAndGSAP();
     renderProducts();
     updateCartUI();
-    init3DStudio();
+    initCustomizerStudio();
     initCartDrawer();
 });
 
@@ -61,227 +58,47 @@ function initLenisAndGSAP() {
     }
 }
 
-// Three.js 3D Interactive Shirt Studio (Photorealistic Organic Mockup Render Style)
-function init3DStudio() {
-    const container = document.getElementById('canvas-3d-container');
-    if (!container || typeof THREE === 'undefined') return;
-
-    // Scene, Camera, Renderer with High Quality ToneMapping
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050505);
-
-    const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 1000);
-    camera.position.z = 4.2;
-    camera.position.y = 0.1;
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
-
-    // Studio Lighting setup matching professional product photography (Key, Fill, Rim, Floor Bounce)
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
-    scene.add(ambientLight);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(3, 4, 4);
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight(0xddeeff, 1.2);
-    fillLight.position.set(-4, 2, 3);
-    scene.add(fillLight);
-
-    const rimLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    rimLight.position.set(0, -3, -4);
-    scene.add(rimLight);
-
-    // Subtle dark circular studio podium base
-    const floorGeo = new THREE.CircleGeometry(2.5, 64);
-    const floorMat = new THREE.MeshStandardMaterial({
-        color: 0x080808,
-        roughness: 0.9,
-        metalness: 0.1
-    });
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.y = -1.6;
-    scene.add(floorMesh);
-
-    // Dynamic Canvas Texture for Text Stamping
-    const textCanvas = document.createElement('canvas');
-    textCanvas.width = 512;
-    textCanvas.height = 512;
-    const ctx = textCanvas.getContext('2d');
-
-    function updateTexture(text) {
-        ctx.fillStyle = '#141414';
-        ctx.fillRect(0, 0, 512, 512);
-
-        // Draw minimalist branding pattern
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 54px "Syne", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text || '7SD7', 256, 220);
-
-        ctx.font = '18px "Inter", sans-serif';
-        ctx.fillStyle = '#777777';
-        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 256, 300);
-
-        if (threeCanvasTexture) threeCanvasTexture.needsUpdate = true;
-    }
-
-    updateTexture('7SD7');
-
-    threeCanvasTexture = new THREE.CanvasTexture(textCanvas);
-
-    // Material simulating heavyweight cotton fabric with bump/roughness
-    threeMaterial = new THREE.MeshStandardMaterial({
-        color: 0x0d0d0d,
-        roughness: 0.85,
-        metalness: 0.05,
-        map: threeCanvasTexture
-    });
-
-    // Sculpting an organic, photorealistic oversized t-shirt silhouette using smoothly blended curved geometries
-    const shirtGroup = new THREE.Group();
-
-    // 1. Torso (Organic flared bottom hem resembling the reference photo)
-    const torsoGeo = new THREE.CylinderGeometry(0.95, 1.25, 2.6, 64);
-    torsoGeo.scale(1, 1, 0.6);
-    const torsoMesh = new THREE.Mesh(torsoGeo, threeMaterial);
-    shirtGroup.add(torsoMesh);
-
-    // 2. Left Dropped Sleeve (Wide oversized boxy sleeve)
-    const sleeveGeo = new THREE.CylinderGeometry(0.6, 0.65, 1.5, 32);
-    sleeveGeo.rotateZ(Math.PI / 2.6);
-    const leftSleeve = new THREE.Mesh(sleeveGeo, threeMaterial);
-    leftSleeve.position.set(-1.3, 0.6, 0);
-    shirtGroup.add(leftSleeve);
-
-    // 3. Right Dropped Sleeve
-    const rightSleeve = new THREE.Mesh(sleeveGeo, threeMaterial);
-    rightSleeve.rotateZ(-Math.PI / 2.6);
-    rightSleeve.position.set(1.3, 0.6, 0);
-    shirtGroup.add(rightSleeve);
-
-    // 4. Ribbed Collar Neckline (Rounded contour for photorealistic look)
-    const collarGeo = new THREE.TorusGeometry(0.42, 0.08, 16, 48);
-    collarGeo.rotateX(Math.PI / 2);
-    const collarMat = new THREE.MeshStandardMaterial({ color: 0x1f1f1f, roughness: 0.9 });
-    const collarMesh = new THREE.Mesh(collarGeo, collarMat);
-    collarMesh.position.set(0, 1.32, 0);
-    shirtGroup.add(collarMesh);
-
-    scene.add(shirtGroup);
-    threeShirtGroup = shirtGroup;
-
-    // Mouse Drag Orbit Rotation
-    let isDragging = false;
-    let previousMousePosition = { x: 0, y: 0 };
-
-    container.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        previousMousePosition = { x: e.clientX, y: e.clientY };
-    });
-
-    window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const deltaX = e.clientX - previousMousePosition.x;
-        const deltaY = e.clientY - previousMousePosition.y;
-
-        shirtGroup.rotation.y += deltaX * 0.008;
-        shirtGroup.rotation.x += deltaY * 0.008;
-
-        previousMousePosition = { x: e.clientX, y: e.clientY };
-    });
-
-    window.addEventListener('mouseup', () => {
-        isDragging = false;
-    });
-
-    // Touch support for mobile
-    container.addEventListener('touchstart', (e) => {
-        isDragging = true;
-        previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    });
-
-    window.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
-        const deltaX = e.touches[0].clientX - previousMousePosition.x;
-        const deltaY = e.touches[0].clientY - previousMousePosition.y;
-
-        shirtGroup.rotation.y += deltaX * 0.008;
-        shirtGroup.rotation.x += deltaY * 0.008;
-
-        previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    });
-
-    window.addEventListener('touchend', () => {
-        isDragging = false;
-    });
-
-    // Animation Loop
-    function animate() {
-        requestAnimationFrame(animate);
-        if (!isDragging) {
-            shirtGroup.rotation.y += 0.003; // Gentle idle rotation
-        }
-        renderer.render(scene, camera);
-    }
-    animate();
-
-    // Window Resize
-    window.addEventListener('resize', () => {
-        if (!container) return;
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
-    });
-
-    // Bind Controls
+// Photorealistic Mockup Studio Customizer
+function initCustomizerStudio() {
     const textInput = document.getElementById('custom-text-input');
-    if (textInput) {
+    const previewText = document.getElementById('preview-custom-text');
+    const previewImg = document.getElementById('preview-shirt-img');
+    const colorBtns = document.querySelectorAll('.color-btn');
+    const addCustomBtn = document.getElementById('add-custom-to-cart');
+
+    if (textInput && previewText) {
         textInput.addEventListener('input', (e) => {
-            updateTexture(e.target.value || '7SD7');
+            previewText.textContent = e.target.value || '7SD7';
         });
     }
 
-    const colorBtns = document.querySelectorAll('.color-btn');
     colorBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             colorBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            const colorHex = btn.getAttribute('data-color');
-            if (threeMaterial) {
-                threeMaterial.color.set(colorHex);
-            }
+            const imgSrc = btn.getAttribute('data-img');
+            if (previewImg) previewImg.src = imgSrc;
         });
     });
 
-    const addCustomBtn = document.getElementById('add-custom-to-cart');
     if (addCustomBtn) {
         addCustomBtn.addEventListener('click', () => {
             const customText = textInput ? textInput.value : '7SD7';
             const size = document.getElementById('custom-size').value;
             const customProduct = {
                 id: 'custom-' + Date.now(),
-                name: `3D STUDIO OVERSIZED [${customText}]`,
-                price: 125.00,
-                category: 'Studio 3D',
-                image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
-                description: `Camiseta 3D oversized personalizada con texto "${customText}". Talla ${size}.`,
+                name: `STUDIO MOCKUP OVERSIZED [${customText}]`,
+                price: 115.00,
+                category: 'Studio Mockup',
+                image: previewImg ? previewImg.src : 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
+                description: `Camiseta oversized personalizada con texto "${customText}". Talla ${size}.`,
                 sizes: [size],
-                badge: 'Studio 3D'
+                badge: 'Studio Mockup'
             };
 
             cart.push({ ...customProduct, qty: 1 });
             saveAndNotifyCart();
-            alert('¡Tu creación 3D personalizada ha sido añadida a la bolsa!');
+            alert('¡Tu diseño personalizado ha sido añadido a la bolsa!');
         });
     }
 }
@@ -402,7 +219,7 @@ function updateCartUI() {
         `;
     }).join('');
 
-    if (totalEl) totalEl.textContent = `$${totalPrice.zIndex || totalPrice.toFixed(2)}`;
+    if (totalEl) totalEl.textContent = `$${totalPrice.toFixed(2)}`;
 }
 
 window.removeFromCart = function(id) {

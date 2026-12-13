@@ -86,11 +86,20 @@ function initLenisAndGSAP() {
     }
 }
 
-function renderCategorizedDesigns() {
+function renderCategorizedDesigns(searchQuery = '') {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
 
     let designs = getDesigns();
+
+    const query = searchQuery.toLowerCase().trim();
+    if (query) {
+        designs = designs.filter(d =>
+            (d.name && d.name.toLowerCase().includes(query)) ||
+            (d.category && d.category.toLowerCase().includes(query)) ||
+            (d.description && d.description.toLowerCase().includes(query))
+        );
+    }
 
     // Group designs by category
     const categoriesMap = {};
@@ -103,7 +112,7 @@ function renderCategorizedDesigns() {
     const categories = Object.keys(categoriesMap);
 
     if (categories.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding: 40px;">No hay diseños disponibles en este momento.</p>`;
+        container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding: 40px;">No se encontraron diseños que coincidan con "${searchQuery}".</p>`;
         return;
     }
 
@@ -182,6 +191,10 @@ function renderCategorizedDesigns() {
         `;
     }).join('');
 }
+
+window.filterDesigns = function(query) {
+    renderCategorizedDesigns(query);
+};
 
 window.scrollCategoryRow = function(catIndex, direction) {
     const row = document.getElementById(`scroll-row-${catIndex}`);

@@ -109,7 +109,7 @@ function renderCategorizedDesigns() {
                                     </div>
                                     <div>
                                         <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
-                                            <span class="product-price">EXCLUSIVO</span>
+                                            <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
                                             <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
                                                 <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
                                                 <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
@@ -139,7 +139,7 @@ function renderCategorizedDesigns() {
                                         </div>
                                         <div>
                                             <div class="product-footer">
-                                                <span class="product-price">EXCLUSIVO</span>
+                                                <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
                                                 <div style="display: flex; gap: 8px;">
                                                     <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px;" title="Solicitar por WhatsApp">WhatsApp</a>
                                                     <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px;" title="Solicitar por Instagram">Instagram</a>

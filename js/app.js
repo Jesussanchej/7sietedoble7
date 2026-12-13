@@ -4,12 +4,10 @@ let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
 let loadedGLBModel = null;
 let glbMaterials = [];
 let threeCanvasTexture = null;
-let currentDesignFilter = 'Todos';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLenisAndGSAP();
-    renderDesigns(currentDesignFilter);
-    initDesignFilters();
+    renderCategorizedDesigns();
     renderProducts();
     updateCartUI();
     init3DStudioGLB();
@@ -64,71 +62,75 @@ function initLenisAndGSAP() {
     }
 }
 
-function initDesignFilters() {
-    const filterBtns = document.querySelectorAll('#design-filters .filter-btn');
-    filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            filterBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentDesignFilter = btn.getAttribute('data-category');
-            renderDesigns(currentDesignFilter);
-        });
+function renderCategorizedDesigns() {
+    const container = document.getElementById('designs-categories-container');
+    if (!container) return;
+
+    const designs = getDesigns();
+
+    // Group designs by category
+    const categoriesMap = {};
+    designs.forEach(d => {
+        const cat = d.category || 'General';
+        if (!categoriesMap[cat]) categoriesMap[cat] = [];
+        categoriesMap[cat].push(d);
     });
-}
 
-function renderDesigns(category) {
-    const grid = document.getElementById('designs-grid');
-    if (!grid) return;
+    const categories = Object.keys(categoriesMap);
 
-    let designs = getDesigns();
-    if (category !== 'Todos') {
-        designs = designs.filter(d => d.category.toLowerCase() === category.toLowerCase());
-    }
-
-    if (designs.length === 0) {
-        grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px;">No hay diseños disponibles en esta categoría.</p>`;
+    if (categories.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding: 40px;">No hay diseños disponibles en este momento.</p>`;
         return;
     }
 
-    grid.innerHTML = designs.map((d, index) => `
-        <div class="design-card" data-id="${d.id}" style="opacity: 0; transform: translateY(40px);" id="design-card-${index}">
-            <div class="product-img-wrapper">
-                <span class="product-badge">${d.category}</span>
-                <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
-            </div>
-            <div class="product-info">
-                <div>
-                    <h3 class="product-name">${d.name}</h3>
-                    <p class="product-desc">${d.description}</p>
-                </div>
-                <div>
-                    <div class="product-footer">
-                        <span class="product-price">EXCLUSIVO</span>
-                        <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}')">Aplicar al Studio 3D</button>
+    container.innerHTML = categories.map((cat, catIndex) => `
+        <div class="category-block">
+            <h3 class="category-title">${cat}</h3>
+            <div class="product-grid">
+                ${categoriesMap[cat].map((d, index) => `
+                    <div class="design-card" data-id="${d.id}" style="opacity: 0; transform: translateY(40px);" id="design-${catIndex}-${index}">
+                        <div class="product-img-wrapper">
+                            <span class="product-badge">${d.category}</span>
+                            <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
+                        </div>
+                        <div class="product-info">
+                            <div>
+                                <h3 class="product-name">${d.name}</h3>
+                                <p class="product-desc">${d.description}</p>
+                            </div>
+                            <div>
+                                <div class="product-footer">
+                                    <span class="product-price">EXCLUSIVO</span>
+                                    <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}')">Aplicar al Studio 3D</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                `).join('')}
             </div>
         </div>
     `).join('');
 
     setTimeout(() => {
         if (typeof gsap !== 'undefined') {
-            designs.forEach((_, index) => {
-                const card = document.getElementById(`design-card-${index}`);
-                if (card) {
-                    gsap.to(card, {
-                        scrollTrigger: {
-                            trigger: card,
-                            start: 'top 90%',
-                            toggleActions: 'play none none none'
-                        },
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.8,
-                        ease: 'power3.out',
-                        delay: index * 0.08
-                    });
-                }
+            categories.forEach((cat, catIndex) => {
+                categoriesMap[cat].forEach((_, index) => {
+                    const card = document.getElementById(`design-${catIndex}-${index}`);
+                    if (card) {
+                        gsap.to(card, {
+                            scrollTrigger: {
+                                trigger: card,
+                                start: 'top 90%',
+                                toggleActions: 'play none none none'
+                            },
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.8,
+                            ease: 'power3.out',
+                            delay: index * 0.05
+                        });
+                    }
+                });
             });
         } else {
             document.querySelectorAll('.design-card').forEach(c => {

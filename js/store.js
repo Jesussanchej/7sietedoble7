@@ -1,6 +1,13 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+const SUPABASE_URL = 'https://sxjqqbevafvkncavuttu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5JoGFEoPjY_JazGtdCfKYA_heEwrk0r';
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const STORAGE_KEY = 's7_products_v1';
 const DESIGNS_KEY = 's7_designs_v1';
-const CART_KEY = 's7_cart_v1';
+const CATEGORIES_KEY = 's7_categories_v1';
 
 const DEFAULT_PRODUCTS = [
   {
@@ -44,11 +51,98 @@ const DEFAULT_PRODUCTS = [
     featured: true
   }
 ];
+
+const DEFAULT_CATEGORIES = ['Futbol', 'Series', 'Cantantes', 'Comiquitas', 'Urban'];
 const DEFAULT_DESIGNS = [];
 
-const CATEGORIES_KEY = 's7_categories_v1';
-const DEFAULT_CATEGORIES = ['Futbol', 'Series', 'Cantantes', 'Comiquitas', 'Urban'];
+function getStorage() {
+  if (typeof localStorage !== 'undefined') {
+    return localStorage;
+  }
+  return {
+    getItem: (key) => null,
+    setItem: (key, val) => {},
+    removeItem: (key) => {}
+  };
+}
 
+// --- PRODUCTS (Supabase Cloud Sync) ---
+export function getProducts() {
+  const local = getStorage().getItem(STORAGE_KEY);
+  if (!local) {
+    getStorage().setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PRODUCTS));
+    return DEFAULT_PRODUCTS;
+  }
+  return JSON.parse(local);
+}
+
+export async function saveProduct(product) {
+  const store = getStorage();
+  const products = getProducts();
+  products.unshift(product);
+  store.setItem(STORAGE_KEY, JSON.stringify(products));
+
+  try {
+    await supabase.from('products').upsert([product]);
+  } catch (err) {
+    console.error('Supabase product sync error:', err);
+  }
+  return products;
+}
+
+export async function deleteProduct(id) {
+  const store = getStorage();
+  let products = getProducts();
+  products = products.filter(p => p.id !== id);
+  store.setItem(STORAGE_KEY, JSON.stringify(products));
+
+  try {
+    await supabase.from('products').delete().eq('id', id);
+  } catch (err) {
+    console.error('Supabase product delete error:', err);
+  }
+  return products;
+}
+
+// --- DESIGNS (Supabase Cloud Sync) ---
+export function getDesigns() {
+  const local = getStorage().getItem(DESIGNS_KEY);
+  if (!local) {
+    getStorage().setItem(DESIGNS_KEY, JSON.stringify(DEFAULT_DESIGNS));
+    return DEFAULT_DESIGNS;
+  }
+  return JSON.parse(local);
+}
+
+export async function saveDesign(design) {
+  const store = getStorage();
+  const designs = getDesigns();
+  designs.unshift(design);
+  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+
+  try {
+    await supabase.from('designs').upsert([design]);
+  } catch (err) {
+    console.error('Supabase design sync error:', err);
+  }
+  return designs;
+}
+
+export async function deleteDesign(id) {
+  const store = getStorage();
+  let designs = getDesigns();
+  designs = designs.filter(d => d.id !== id);
+  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+
+  try {
+    await supabase.from('designs').delete().eq('id', id);
+  } catch (err) {
+    console.error('Supabase design delete error:', err);
+  }
+  return designs;
+}
+
+// --- CATEGORIES ---
 export function getCategories() {
   const store = getStorage();
   const data = store.getItem(CATEGORIES_KEY);
@@ -68,65 +162,4 @@ export function saveCategory(categoryName) {
     store.setItem(CATEGORIES_KEY, JSON.stringify(categories));
   }
   return categories;
-}
-let memoryStore = {};
-
-function getStorage() {
-  if (typeof localStorage !== 'undefined') {
-    return localStorage;
-  }
-  return {
-    getItem: (key) => memoryStore[key] || null,
-    setItem: (key, val) => { memoryStore[key] = val; },
-    removeItem: (key) => { delete memoryStore[key]; }
-  };
-}
-
-export function getProducts() {
-  const store = getStorage();
-  const data = store.getItem(STORAGE_KEY);
-  let products = data ? JSON.parse(data) : DEFAULT_PRODUCTS;
-  return products;
-}
-
-export function saveProduct(product) {
-  const products = getProducts();
-  products.unshift(product);
-  const store = getStorage();
-  store.setItem(STORAGE_KEY, JSON.stringify(products));
-  return products;
-}
-
-export function deleteProduct(id) {
-  let products = getProducts();
-  products = products.filter(p => p.id !== id);
-  const store = getStorage();
-  store.setItem(STORAGE_KEY, JSON.stringify(products));
-  return products;
-}
-
-export function getDesigns() {
-  const store = getStorage();
-  const data = store.getItem(DESIGNS_KEY);
-  if (!data) {
-    store.setItem(DESIGNS_KEY, JSON.stringify(DEFAULT_DESIGNS));
-    return DEFAULT_DESIGNS;
-  }
-  return JSON.parse(data);
-}
-
-export function saveDesign(design) {
-  const designs = getDesigns();
-  designs.unshift(design);
-  const store = getStorage();
-  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
-  return designs;
-}
-
-export function deleteDesign(id) {
-  let designs = getDesigns();
-  designs = designs.filter(d => d.id !== id);
-  const store = getStorage();
-  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
-  return designs;
 }

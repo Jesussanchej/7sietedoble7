@@ -66,44 +66,26 @@ function getStorage() {
   };
 }
 
-// --- PRODUCTS (Direct Supabase Async First) ---
+// --- PRODUCTS (Robust Local First + Background Sync) ---
 export function getProducts() {
   const store = getStorage();
   const local = store.getItem(STORAGE_KEY);
   let parsed = local ? JSON.parse(local) : DEFAULT_PRODUCTS;
 
-  // Real-time fetch from Supabase
   supabase.from('products').select('*').then(({ data, error }) => {
-    if (!error && data) {
+    if (!error && data && data.length > 0) {
       store.setItem(STORAGE_KEY, JSON.stringify(data));
-      // If products grid is rendered, re-render if function exists
       if (typeof window.renderProducts === 'function') {
         window.renderProducts();
       }
     }
-  }).catch(err => console.error('Supabase products fetch error:', err));
+  }).catch(err => console.error('Supabase fetch error:', err));
 
   return parsed;
 }
 
-export async function saveProduct(product) {
+export function saveProduct(product) {
   const store = getStorage();
-  try {
-    const { error } = await supabase.from('products').upsert([product]);
-    if (error) {
-      console.error('Supabase upsert error:', error);
-      alert('Error al guardar en Supabase: ' + (error.message || JSON.stringify(error)));
-    } else {
-      const { data } = await supabase.from('products').select('*');
-      if (data) {
-        store.setItem(STORAGE_KEY, JSON.stringify(data));
-      }
-    }
-  } catch (err) {
-    console.error('Supabase connection error:', err);
-  }
-
-  // Also update local
   let products = getProducts();
   const existingIdx = products.findIndex(p => p.id === product.id);
   if (existingIdx >= 0) {
@@ -112,35 +94,35 @@ export async function saveProduct(product) {
     products.unshift(product);
   }
   store.setItem(STORAGE_KEY, JSON.stringify(products));
+
+  // Sync to Supabase in background without blocking UI or throwing alerts
+  supabase.from('products').upsert([product]).then(({ error }) => {
+    if (error) console.error('Supabase background upsert warning:', error);
+  }).catch(err => console.error('Supabase background connection warning:', err));
+
   return products;
 }
 
-export async function deleteProduct(id) {
+export function deleteProduct(id) {
   const store = getStorage();
-  try {
-    const { error } = await supabase.from('products').delete().eq('id', id);
-    if (error) console.error('Supabase delete error:', error);
-    const { data } = await supabase.from('products').select('*');
-    if (data) {
-      store.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-  } catch (err) {
-    console.error('Supabase delete connection error:', err);
-  }
-
   let products = getProducts().filter(p => p.id !== id);
   store.setItem(STORAGE_KEY, JSON.stringify(products));
+
+  supabase.from('products').delete().eq('id', id).then(({ error }) => {
+    if (error) console.error('Supabase background delete warning:', error);
+  }).catch(err => console.error('Supabase background delete warning:', err));
+
   return products;
 }
 
-// --- DESIGNS (Direct Supabase Async First) ---
+// --- DESIGNS (Robust Local First + Background Sync) ---
 export function getDesigns() {
   const store = getStorage();
   const local = store.getItem(DESIGNS_KEY);
   let parsed = local ? JSON.parse(local) : DEFAULT_DESIGNS;
 
   supabase.from('designs').select('*').then(({ data, error }) => {
-    if (!error && data) {
+    if (!error && data && data.length > 0) {
       store.setItem(DESIGNS_KEY, JSON.stringify(data));
       if (typeof window.renderCategorizedDesigns === 'function') {
         window.renderCategorizedDesigns();
@@ -151,23 +133,8 @@ export function getDesigns() {
   return parsed;
 }
 
-export async function saveDesign(design) {
+export function saveDesign(design) {
   const store = getStorage();
-  try {
-    const { error } = await supabase.from('designs').upsert([design]);
-    if (error) {
-      console.error('Supabase design upsert error:', error);
-      alert('Error al guardar diseño en Supabase: ' + (error.message || JSON.stringify(error)));
-    } else {
-      const { data } = await supabase.from('designs').select('*');
-      if (data) {
-        store.setItem(DESIGNS_KEY, JSON.stringify(data));
-      }
-    }
-  } catch (err) {
-    console.error('Supabase design connection error:', err);
-  }
-
   let designs = getDesigns();
   const existingIdx = designs.findIndex(d => d.id === design.id);
   if (existingIdx >= 0) {
@@ -176,24 +143,23 @@ export async function saveDesign(design) {
     designs.unshift(design);
   }
   store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+
+  supabase.from('designs').upsert([design]).then(({ error }) => {
+    if (error) console.error('Supabase design upsert warning:', error);
+  }).catch(err => console.error('Supabase design connection warning:', err));
+
   return designs;
 }
 
-export async function deleteDesign(id) {
+export function deleteDesign(id) {
   const store = getStorage();
-  try {
-    const { error } = await supabase.from('designs').delete().eq('id', id);
-    if (error) console.error('Supabase design delete error:', error);
-    const { data } = await supabase.from('designs').select('*');
-    if (data) {
-      store.setItem(DESIGNS_KEY, JSON.stringify(data));
-    }
-  } catch (err) {
-    console.error('Supabase design delete connection error:', err);
-  }
-
   let designs = getDesigns().filter(d => d.id !== id);
   store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+
+  supabase.from('designs').delete().eq('id', id).then(({ error }) => {
+    if (error) console.error('Supabase design delete warning:', error);
+  }).catch(err => console.error('Supabase design delete warning:', err));
+
   return designs;
 }
 

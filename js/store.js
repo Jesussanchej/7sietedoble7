@@ -1,4 +1,6 @@
 const STORAGE_KEY = 's7_products_v1';
+const DESIGNS_KEY = 's7_designs_v1';
+const CART_KEY = 's7_cart_v1';
 
 const DEFAULT_PRODUCTS = [
   {
@@ -30,6 +32,37 @@ const DEFAULT_PRODUCTS = [
     description: 'Structured Japanese twill oversized button-down with elongated back hem and clean placket.',
     sizes: ['S', 'M', 'L', 'XL'],
     featured: true
+  }
+];
+
+const DEFAULT_DESIGNS = [
+  {
+    id: 'des-01',
+    name: 'GOAT 10 / LEYENDA FÚTBOL',
+    category: 'Futbol',
+    image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1000&auto=format&fit=crop',
+    description: 'Homenaje minimalista al dorsal 10 histórico. Estampado serigráfico de alta durabilidad.'
+  },
+  {
+    id: 'des-02',
+    name: 'CYBERPUNK TOKYO SERIES',
+    category: 'Series',
+    image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1000&auto=format&fit=crop',
+    description: 'Inspirado en la estética neo-noir de series futuristas y distopías urbanas.'
+  },
+  {
+    id: 'des-03',
+    name: 'TRIPOD / ICONO RAP & TRAP',
+    category: 'Cantantes',
+    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1000&auto=format&fit=crop',
+    description: 'Silueta gráfica de leyendas urbanas de la música mundial.'
+  },
+  {
+    id: 'des-04',
+    name: 'NEO MECHA / ANIME COMIQUITA',
+    category: 'Comiquitas',
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000&auto=format&fit=crop',
+    description: 'Diseño exclusivo estilo manga mecha con trazos precisos en alta definición.'
   }
 ];
 
@@ -71,4 +104,30 @@ export function deleteProduct(id) {
   const store = getStorage();
   store.setItem(STORAGE_KEY, JSON.stringify(products));
   return products;
+}
+
+export function getDesigns() {
+  const store = getStorage();
+  const data = store.getItem(DESIGNS_KEY);
+  if (!data) {
+    store.setItem(DESIGNS_KEY, JSON.stringify(DEFAULT_DESIGNS));
+    return DEFAULT_DESIGNS;
+  }
+  return JSON.parse(data);
+}
+
+export function saveDesign(design) {
+  const designs = getDesigns();
+  designs.unshift(design);
+  const store = getStorage();
+  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+  return designs;
+}
+
+export function deleteDesign(id) {
+  let designs = getDesigns();
+  designs = designs.filter(d => d.id !== id);
+  const store = getStorage();
+  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+  return designs;
 }

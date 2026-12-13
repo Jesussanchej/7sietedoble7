@@ -1,111 +1,74 @@
-import { getProducts, saveProduct, deleteProduct } from './store.js';
+import { getDesigns, saveDesign, deleteDesign } from './store.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-    renderInventory();
-    initAdminForm();
-    initLivePreview();
+    renderAdminDesigns();
+    initAdminDesignForm();
 });
 
-function initLivePreview() {
-    const nameInput = document.getElementById('prod-name');
-    const priceInput = document.getElementById('prod-price');
-    const previewTitle = document.getElementById('preview-title-text');
-    const previewPrice = document.getElementById('preview-price-text');
-
-    if (nameInput && previewTitle) {
-        nameInput.addEventListener('input', (e) => {
-            previewTitle.textContent = e.target.value || 'NOMBRE DEL MODELO';
-        });
-    }
-
-    if (priceInput && previewPrice) {
-        priceInput.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            previewPrice.textContent = isNaN(val) ? '$0.00' : `$${val.toFixed(2)}`;
-        });
-    }
-}
-
-function renderInventory() {
-    const tbody = document.getElementById('inventory-tbody');
-    const statCount = document.getElementById('stat-count');
-    const statValue = document.getElementById('stat-value');
+function renderAdminDesigns() {
+    const tbody = document.getElementById('admin-designs-tbody');
+    const countEl = document.getElementById('admin-designs-count');
     if (!tbody) return;
 
-    const products = getProducts();
-    if (statCount) statCount.textContent = products.length;
+    const designs = getDesigns();
+    if (countEl) countEl.textContent = designs.length;
 
-    let totalVal = products.reduce((acc, p) => acc + (parseFloat(p.price) || 0), 0);
-    if (statValue) statValue.textContent = `$${totalVal.toFixed(2)}`;
-
-    if (products.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:40px;">No hay productos registrados en el inventario.</td></tr>`;
+    if (designs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay diseños registrados.</td></tr>`;
         return;
     }
 
-    tbody.innerHTML = products.map(p => `
+    tbody.innerHTML = designs.map(d => `
         <tr>
-            <td><img src="${p.image}" class="inventory-img" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'"></td>
+            <td><img src="${d.image}" class="inventory-img" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'"></td>
             <td>
-                <div style="font-weight:700;">${p.name}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">${p.id}</div>
+                <div style="font-weight:700;">${d.name}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${d.id}</div>
             </td>
-            <td>${p.category || 'T-Shirts'}</td>
-            <td>${(p.sizes || ['S', 'M', 'L', 'XL']).join(', ')}</td>
-            <td style="font-family:monospace;">$${parseFloat(p.price).toFixed(2)}</td>
+            <td><span style="padding: 4px 8px; border: 1px solid var(--border); font-size: 0.75rem;">${d.category}</span></td>
+            <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);">${d.description}</td>
             <td>
-                <button class="delete-prod-btn" onclick="window.removeProduct('${p.id}')">Eliminar</button>
+                <button class="delete-prod-btn" onclick="window.removeAdminDesign('${d.id}')">Eliminar</button>
             </td>
         </tr>
     `).join('');
 }
 
-function initAdminForm() {
-    const form = document.getElementById('add-product-form');
+function initAdminDesignForm() {
+    const form = document.getElementById('add-design-form');
     if (!form) return;
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const name = document.getElementById('prod-name').value.trim();
-        const price = parseFloat(document.getElementById('prod-price').value);
-        const category = document.getElementById('prod-category').value;
-        const badge = document.getElementById('prod-badge').value.trim() || 'Oversized';
-        const image = document.getElementById('prod-image').value.trim();
-        const description = document.getElementById('prod-desc').value.trim();
+        const name = document.getElementById('design-name').value.trim();
+        const category = document.getElementById('design-category').value;
+        const image = document.getElementById('design-image').value.trim();
+        const description = document.getElementById('design-desc').value.trim();
 
-        const sizeCheckboxes = document.querySelectorAll('input[name="size"]:checked');
-        const sizes = Array.from(sizeCheckboxes).map(cb => cb.value);
-
-        if (!name || isNaN(price) || !image || !description || sizes.length === 0) {
-            alert('Por favor completa todos los campos y selecciona al menos una talla.');
+        if (!name || !image || !description) {
+            alert('Por favor completa todos los campos del diseño.');
             return;
         }
 
-        const newProduct = {
-            id: 's7-' + Date.now().toString().slice(-4),
+        const newDesign = {
+            id: 'des-' + Date.now().toString().slice(-4),
             name,
-            price,
             category,
-            badge,
             image,
-            description,
-            sizes,
-            featured: true
+            description
         };
 
-        saveProduct(newProduct);
-        renderInventory();
+        saveDesign(newDesign);
+        renderAdminDesigns();
         form.reset();
-        document.getElementById('preview-title-text').textContent = 'NOMBRE DEL MODELO';
-        document.getElementById('preview-price-text').textContent = '$0.00';
-        alert('¡Modelo subido exitosamente y publicado en la tienda con sincronización instantánea!');
+        alert('¡Diseño subido exitosamente a la galería!');
     });
 }
 
-window.removeProduct = function(id) {
-    if (confirm('¿Estás seguro de eliminar este modelo del inventario global?')) {
-        deleteProduct(id);
-        renderInventory();
+window.removeAdminDesign = function(id) {
+    if (confirm('¿Estás seguro de eliminar este diseño de la galería?')) {
+        deleteDesign(id);
+        renderAdminDesigns();
     }
 }

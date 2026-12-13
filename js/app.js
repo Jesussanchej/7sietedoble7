@@ -1,12 +1,15 @@
-import { getProducts } from './store.js';
+import { getProducts, getDesigns } from './store.js';
 
 let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
 let loadedGLBModel = null;
 let glbMaterials = [];
 let threeCanvasTexture = null;
+let currentDesignFilter = 'Todos';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLenisAndGSAP();
+    renderDesigns(currentDesignFilter);
+    initDesignFilters();
     renderProducts();
     updateCartUI();
     init3DStudioGLB();
@@ -61,6 +64,93 @@ function initLenisAndGSAP() {
     }
 }
 
+function initDesignFilters() {
+    const filterBtns = document.querySelectorAll('#design-filters .filter-btn');
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentDesignFilter = btn.getAttribute('data-category');
+            renderDesigns(currentDesignFilter);
+        });
+    });
+}
+
+function renderDesigns(category) {
+    const grid = document.getElementById('designs-grid');
+    if (!grid) return;
+
+    let designs = getDesigns();
+    if (category !== 'Todos') {
+        designs = designs.filter(d => d.category.toLowerCase() === category.toLowerCase());
+    }
+
+    if (designs.length === 0) {
+        grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px;">No hay diseños disponibles en esta categoría.</p>`;
+        return;
+    }
+
+    grid.innerHTML = designs.map((d, index) => `
+        <div class="design-card" data-id="${d.id}" style="opacity: 0; transform: translateY(40px);" id="design-card-${index}">
+            <div class="product-img-wrapper">
+                <span class="product-badge">${d.category}</span>
+                <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
+            </div>
+            <div class="product-info">
+                <div>
+                    <h3 class="product-name">${d.name}</h3>
+                    <p class="product-desc">${d.description}</p>
+                </div>
+                <div>
+                    <div class="product-footer">
+                        <span class="product-price">EXCLUSIVO</span>
+                        <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}')">Aplicar al Studio 3D</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    setTimeout(() => {
+        if (typeof gsap !== 'undefined') {
+            designs.forEach((_, index) => {
+                const card = document.getElementById(`design-card-${index}`);
+                if (card) {
+                    gsap.to(card, {
+                        scrollTrigger: {
+                            trigger: card,
+                            start: 'top 90%',
+                            toggleActions: 'play none none none'
+                        },
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.8,
+                        ease: 'power3.out',
+                        delay: index * 0.08
+                    });
+                }
+            });
+        } else {
+            document.querySelectorAll('.design-card').forEach(c => {
+                c.style.opacity = '1';
+                c.style.transform = 'none';
+            });
+        }
+    }, 100);
+}
+
+window.addDesignToShirt = function(designName) {
+    const textInput = document.getElementById('custom-text-input');
+    if (textInput) {
+        textInput.value = designName.slice(0, 12);
+        textInput.dispatchEvent(new Event('input'));
+    }
+    const customizerSection = document.getElementById('customizer');
+    if (customizerSection) {
+        customizerSection.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
 // Three.js GLB 3D Studio Loader with Manual Orbit & Precise Text Stamping
 function init3DStudioGLB() {
     const container = document.getElementById('canvas-3d-container');
@@ -108,16 +198,15 @@ function init3DStudioGLB() {
         ctx.fillStyle = '#0d0d0d';
         ctx.fillRect(0, 0, 1024, 1024);
 
-        // Precise chest/back center placement
         ctx.save();
         ctx.translate(512, 420);
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 96px "Syne", sans-serif';
+        ctx.font = 'bold 84px "Syne", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(text || '7SD7', 0, 0);
 
-        ctx.font = '32px "Inter", sans-serif';
+        ctx.font = '28px "Inter", sans-serif';
         ctx.fillStyle = '#888888';
         ctx.fillText('// 7SIETEDOBLE7 STUDIO', 0, 110);
         ctx.restore();
@@ -138,7 +227,6 @@ function init3DStudioGLB() {
             if (loadingEl) loadingEl.style.display = 'none';
             loadedGLBModel = gltf.scene;
 
-            // Compute bounding box to center and scale model properly
             const box = new THREE.Box3().setFromObject(loadedGLBModel);
             const center = box.getCenter(new THREE.Vector3());
             const size = box.getSize(new THREE.Vector3());
@@ -150,7 +238,6 @@ function init3DStudioGLB() {
             loadedGLBModel.position.sub(center.multiplyScalar(scale));
             loadedGLBModel.position.y -= 0.1;
 
-            // Extract and prepare materials
             glbMaterials = [];
             loadedGLBModel.traverse((child) => {
                 if (child.isMesh) {
@@ -222,14 +309,12 @@ function init3DStudioGLB() {
         isDragging = false;
     });
 
-    // Animation Loop (Static unless dragged by user)
     function animate() {
         requestAnimationFrame(animate);
         renderer.render(scene, camera);
     }
     animate();
 
-    // Window Resize
     window.addEventListener('resize', () => {
         if (!container) return;
         camera.aspect = container.clientWidth / container.clientHeight;
@@ -237,7 +322,6 @@ function init3DStudioGLB() {
         renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
-    // Bind Controls
     const textInput = document.getElementById('custom-text-input');
     if (textInput) {
         textInput.addEventListener('input', (e) => {
@@ -287,7 +371,7 @@ function renderProducts() {
     const products = getProducts();
 
     if (products.length === 0) {
-        grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px;">No hay modelos disponibles en este momento. Visita el panel de administración para subir nuevos diseños.</p>`;
+        grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px;">No hay modelos disponibles en este momento.</p>`;
         return;
     }
 
@@ -315,7 +399,6 @@ function renderProducts() {
         </div>
     `).join('');
 
-    // Animate product cards in with GSAP when available
     setTimeout(() => {
         if (typeof gsap !== 'undefined') {
             products.forEach((_, index) => {

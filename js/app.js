@@ -105,13 +105,14 @@ function renderCategorizedDesigns() {
     container.innerHTML = categories.map((cat, catIndex) => {
         const catDesigns = categoriesMap[cat];
         const limitedDesigns = catDesigns.slice(0, 20);
-        const hasMore = catDesigns.length > 20;
+        const extraDesigns = catDesigns.slice(20);
+        const hasMore = extraDesigns.length > 0;
 
         return `
             <div class="category-block">
                 <div class="category-header-row">
                     <h3 class="category-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">${cat} (${catDesigns.length})</h3>
-                    ${hasMore ? `<button class="see-more-link" onclick="window.toggleSeeMore('${cat}')" id="see-more-btn-${catIndex}">Ver más de esta categoría (${catDesigns.length - 20} más)</button>` : ''}
+                    ${hasMore ? `<button class="see-more-link" onclick="window.toggleSeeMore('${cat}', ${catIndex})" id="see-more-btn-${catIndex}">Ver más de esta categoría (${extraDesigns.length} más)</button>` : ''}
                 </div>
                 <div class="category-scroll-wrapper">
                     <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollCategoryRow('${catIndex}', -1)">&#10094;</button>
@@ -139,6 +140,33 @@ function renderCategorizedDesigns() {
                     </div>
                     <button class="scroll-arrow-btn scroll-arrow-right" onclick="window.scrollCategoryRow('${catIndex}', 1)">&#10095;</button>
                 </div>
+                ${hasMore ? `
+                    <div id="extra-row-${catIndex}" style="display: none; margin-top: 24px;">
+                        <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">// Diseños adicionales (${extraDesigns.length})</h4>
+                        <div class="product-grid">
+                            ${extraDesigns.map((d, index) => `
+                                <div class="design-card" data-id="${d.id}" style="opacity: 1;">
+                                    <div class="product-img-wrapper">
+                                        <span class="product-badge">${d.category}</span>
+                                        <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
+                                    </div>
+                                    <div class="product-info">
+                                        <div>
+                                            <h3 class="product-name">${d.name}</h3>
+                                            <p class="product-desc">${d.description}</p>
+                                        </div>
+                                        <div>
+                                            <div class="product-footer">
+                                                <span class="product-price">EXCLUSIVO</span>
+                                                <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}')">Aplicar al Studio 3D</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
             </div>
         `;
     }).join('');
@@ -152,8 +180,19 @@ window.scrollCategoryRow = function(catIndex, direction) {
     }
 };
 
-window.toggleSeeMore = function(categoryName) {
-    alert(`Mostrando todos los diseños expandidos de la categoría "${categoryName}". (Aquí puedes ver el catálogo completo filtrado o modal).`);
+window.toggleSeeMore = function(categoryName, catIndex) {
+    const extraRow = document.getElementById(`extra-row-${catIndex}`);
+    const btn = document.getElementById(`see-more-btn-${catIndex}`);
+    if (extraRow) {
+        if (extraRow.style.display === 'none' || !extraRow.style.display) {
+            extraRow.style.display = 'block';
+            if (btn) btn.textContent = 'Ocultar adicionales';
+            extraRow.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            extraRow.style.display = 'none';
+            if (btn) btn.textContent = `Ver más de esta categoría`;
+        }
+    }
 };
 
 window.addDesignToShirt = function(designName) {

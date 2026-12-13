@@ -1,39 +1,10 @@
 import { getProducts, saveProduct, deleteProduct } from './store.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-    initCursor();
     renderInventory();
     initAdminForm();
     initLivePreview();
 });
-
-// Custom Magnetic Cursor for Admin
-function initCursor() {
-    const cursor = document.getElementById('custom-cursor');
-    if (!cursor) return;
-
-    let mouseX = 0, mouseY = 0;
-    let cursorX = 0, cursorY = 0;
-
-    window.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-
-    function renderCursor() {
-        cursorX += (mouseX - cursorX) * 0.15;
-        cursorY += (mouseY - cursorY) * 0.15;
-        cursor.style.transform = `translate(${cursorX}px, ${cursorY}px) translate(-50%, -50%)`;
-        requestAnimationFrame(renderCursor);
-    }
-    renderCursor();
-
-    const interactives = document.querySelectorAll('a, button, input, select, textarea');
-    interactives.forEach(el => {
-        el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
-        el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
-    });
-}
 
 function initLivePreview() {
     const nameInput = document.getElementById('prod-name');

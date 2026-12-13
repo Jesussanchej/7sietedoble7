@@ -4,7 +4,6 @@ let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
 
 document.addEventListener('DOMContentLoaded', () => {
     initLenisAndGSAP();
-    initCursor();
     renderProducts();
     updateCartUI();
     initCustomizer();
@@ -59,35 +58,6 @@ function initLenisAndGSAP() {
     }
 }
 
-// Custom Magnetic Cursor
-function initCursor() {
-    const cursor = document.getElementById('custom-cursor');
-    if (!cursor) return;
-
-    let mouseX = 0, mouseY = 0;
-    let cursorX = 0, cursorY = 0;
-
-    window.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-
-    function renderCursor() {
-        cursorX += (mouseX - cursorX) * 0.15;
-        cursorY += (mouseY - cursorY) * 0.15;
-        cursor.style.transform = `translate(${cursorX}px, ${cursorY}px) translate(-50%, -50%)`;
-        requestAnimationFrame(renderCursor);
-    }
-    renderCursor();
-
-    // Hover effects on interactive elements
-    const interactives = document.querySelectorAll('a, button, input, select, .product-card');
-    interactives.forEach(el => {
-        el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
-        el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
-    });
-}
-
 function renderProducts() {
     const grid = document.getElementById('product-grid');
     if (!grid) return;
@@ -102,7 +72,7 @@ function renderProducts() {
     grid.innerHTML = products.map((p, index) => `
         <div class="product-card" data-id="${p.id}" style="opacity: 0; transform: translateY(40px);" id="prod-card-${index}">
             <div class="product-img-wrapper">
-                <span class="product-badge">${p.category || 'Oversized'}</span>
+                <span class="product-badge">${p.badge || p.category || 'Oversized'}</span>
                 <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
             </div>
             <div class="product-info">
@@ -144,7 +114,6 @@ function renderProducts() {
                 }
             });
         } else {
-            // Fallback if GSAP hasn't loaded
             document.querySelectorAll('.product-card').forEach(c => {
                 c.style.opacity = '1';
                 c.style.transform = 'none';

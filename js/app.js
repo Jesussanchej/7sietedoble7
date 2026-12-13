@@ -9,7 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initStudio2D() {
     const modelSelect = document.getElementById('custom-model-select');
-    const previewImg = document.getElementById('preview-shirt-img');
+    const previewShirtImg = document.getElementById('preview-shirt-img');
+    const previewDesignImg = document.getElementById('preview-design-img');
     const sizeSelect = document.getElementById('custom-size');
     const waBtn = document.getElementById('custom-wa-btn');
 
@@ -18,9 +19,9 @@ function initStudio2D() {
 
     window.setStudioDesign = function(designName, designImage) {
         selectedDesignTitle = designName;
-        selectedModelName = `${selectedModelName} con diseño (${designName})`;
-        if (previewImg && designImage) {
-            previewImg.src = designImage;
+        if (previewDesignImg && designImage) {
+            previewDesignImg.src = designImage;
+            previewDesignImg.style.display = 'block';
         }
         updateWhatsAppLink();
         const customizerSection = document.getElementById('customizer');
@@ -32,7 +33,7 @@ function initStudio2D() {
     function updateWhatsAppLink() {
         if (!waBtn) return;
         const size = (sizeSelect && sizeSelect.value) || 'L';
-        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Estilo/Camiseta: ${selectedModelName}\n• Diseño elegido: ${selectedDesignTitle}\n• Talla: ${size}`;
+        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}`;
         waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
     }
 
@@ -40,11 +41,11 @@ function initStudio2D() {
         sizeSelect.addEventListener('change', updateWhatsAppLink);
     }
 
-    if (modelSelect && previewImg) {
+    if (modelSelect && previewShirtImg) {
         modelSelect.addEventListener('change', (e) => {
             const selectedOpt = modelSelect.options[modelSelect.selectedIndex];
             selectedModelName = selectedOpt.text;
-            previewImg.src = e.target.value;
+            previewShirtImg.src = e.target.value;
             updateWhatsAppLink();
         });
     }
@@ -53,18 +54,8 @@ function initStudio2D() {
 }
 
 window.addDesignToShirt = function(designName, designImage) {
-    const previewImg = document.getElementById('preview-shirt-img');
-    const customizerSection = document.getElementById('customizer');
-
-    if (previewImg && designImage) {
-        previewImg.src = designImage;
-        if (typeof window.setStudioDesign === 'function') {
-            window.setStudioDesign(designName, designImage);
-        }
-    }
-
-    if (customizerSection) {
-        customizerSection.scrollIntoView({ behavior: 'smooth' });
+    if (typeof window.setStudioDesign === 'function') {
+        window.setStudioDesign(designName, designImage);
     }
 };
 

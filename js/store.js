@@ -2,7 +2,48 @@ const STORAGE_KEY = 's7_products_v1';
 const DESIGNS_KEY = 's7_designs_v1';
 const CART_KEY = 's7_cart_v1';
 
-const DEFAULT_PRODUCTS = [];
+const DEFAULT_PRODUCTS = [
+  {
+    id: 's7-01',
+    name: 'OVERSIZED HEAVYWEIGHT TEE - BLANCO',
+    price: 65.00,
+    category: 'T-Shirts',
+    image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
+    description: 'Algodón pesado 280GSM. Corte caja (*boxy fit*) con hombros caídos y tacto ultra suave.',
+    sizes: ['S', 'M', 'L', 'XL'],
+    featured: true
+  },
+  {
+    id: 's7-02',
+    name: 'OVERSIZED HEAVYWEIGHT TEE - NEGRO',
+    price: 65.00,
+    category: 'T-Shirts',
+    image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop',
+    description: 'Negro absoluto 280GSM. Algodón premium pre-encogido de alta densidad.',
+    sizes: ['S', 'M', 'L', 'XL'],
+    featured: true
+  },
+  {
+    id: 's7-03',
+    name: 'BOXING OVERSIZED TEE - GRIS',
+    price: 70.00,
+    category: 'T-Shirts',
+    image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop',
+    description: 'Gris melange estilo vintage de alto gramaje con cuello reforzado de 3cm.',
+    sizes: ['M', 'L', 'XL'],
+    featured: true
+  },
+  {
+    id: 's7-04',
+    name: 'URBAN HEAVYWEIGHT TEE - VERDE',
+    price: 70.00,
+    category: 'T-Shirts',
+    image: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?q=80&w=1000&auto=format&fit=crop',
+    description: 'Tono oliva lavado a la piedra, silueta ancha y moderna.',
+    sizes: ['S', 'M', 'L', 'XL'],
+    featured: true
+  }
+];
 const DEFAULT_DESIGNS = [];
 
 const CATEGORIES_KEY = 's7_categories_v1';

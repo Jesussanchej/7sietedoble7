@@ -192,8 +192,23 @@ function renderCategorizedDesigns(searchQuery = '') {
     }).join('');
 }
 
-window.filterDesigns = function(query) {
-    renderCategorizedDesigns(query);
+window.globalSearch = function(query) {
+    const q = query.toLowerCase().trim();
+
+    // Filter product grid
+    const productCards = document.querySelectorAll('.product-card');
+    productCards.forEach(card => {
+        const name = card.querySelector('.product-name')?.textContent.toLowerCase() || '';
+        const desc = card.querySelector('.product-desc')?.textContent.toLowerCase() || '';
+        if (!q || name.includes(q) || desc.includes(q)) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    // Filter categorized designs
+    renderCategorizedDesigns(q);
 };
 
 window.scrollCategoryRow = function(catIndex, direction) {

@@ -768,7 +768,14 @@ section {
     letter-spacing: 0.14em;
   }
   .nav-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    order: 2;
     gap: 8px !important;
+  }
+  #global-search-input {
+    width: 100% !important;
   }
   .cart-btn, .admin-link-btn {
     padding: 6px 12px;

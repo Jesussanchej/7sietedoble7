@@ -108,11 +108,11 @@ function renderCategorizedDesigns() {
                                         <p class="product-desc">${d.description}</p>
                                     </div>
                                     <div>
-                                        <div class="product-footer">
+                                        <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
                                             <span class="product-price">EXCLUSIVO</span>
-                                            <div style="display: flex; gap: 8px;">
-                                                <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px;" title="Solicitar por WhatsApp">WhatsApp</a>
-                                                <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px;" title="Solicitar por Instagram">Instagram</a>
+                                            <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
+                                                <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
+                                                <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
                                             </div>
                                         </div>
                                     </div>
@@ -439,11 +439,11 @@ function renderProducts() {
                     <div style="margin-bottom: 16px; display: flex; gap: 6px;">
                         ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 10px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
                     </div>
-                    <div class="product-footer">
+                    <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
                         <span class="product-price">$${parseFloat(p.price).toFixed(2)}</span>
-                        <div style="display: flex; gap: 8px;">
-                            <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px;" title="Solicitar por WhatsApp">WhatsApp</a>
-                            <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px;" title="Solicitar por Instagram">Instagram</a>
+                        <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
+                            <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
+                            <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
                         </div>
                     </div>
                 </div>

@@ -56,7 +56,7 @@ const DEFAULT_DESIGNS = [];
 // --- PRODUCTS (100% Supabase Pure Cloud Direct) ---
 export async function getProducts() {
   try {
-    const { data, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('products').select('*');
     if (error || !data || data.length === 0) {
       return DEFAULT_PRODUCTS;
     }
@@ -97,7 +97,7 @@ export async function deleteProduct(id) {
 // --- DESIGNS (100% Supabase Pure Cloud Direct) ---
 export async function getDesigns() {
   try {
-    const { data, error } = await supabase.from('designs').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('designs').select('*');
     if (error || !data) {
       console.error('Error fetching designs from Supabase:', error);
       return DEFAULT_DESIGNS;

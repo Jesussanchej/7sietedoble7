@@ -260,17 +260,8 @@ window.toggleSeeMore = function(categoryName, catIndex) {
 };
 
 window.addDesignToShirt = function(designName, designImage) {
-    const previewImg = document.getElementById('preview-shirt-img');
-    const customizerSection = document.getElementById('customizer');
-
-    if (previewImg && designImage) {
-        previewImg.src = designImage;
-        selectedDesignName = designName;
-        updateWhatsAppLink();
-    }
-
-    if (customizerSection) {
-        customizerSection.scrollIntoView({ behavior: 'smooth' });
+    if (typeof window.setStudioDesign === 'function') {
+        window.setStudioDesign(designName, designImage);
     }
 };
 

@@ -1,9 +1,9 @@
-import { getProducts, getDesigns } from './store.js';
+import { getProducts, getDesigns, saveProduct, deleteProduct, saveDesign, deleteDesign } from './store.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     initLenisAndGSAP();
-    renderCategorizedDesigns();
-    renderProducts();
+    await renderCategorizedDesigns();
+    await renderProducts();
     initStudio2D();
 });
 
@@ -71,12 +71,6 @@ function initStudio2D() {
     updateWhatsAppLink();
 }
 
-window.addDesignToShirt = function(designName, designImage) {
-    if (typeof window.setStudioDesign === 'function') {
-        window.setStudioDesign(designName, designImage);
-    }
-};
-
 // Initialize Lenis Smooth Scroll & GSAP ScrollTrigger
 function initLenisAndGSAP() {
     if (typeof Lenis !== 'undefined' && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -125,11 +119,11 @@ function initLenisAndGSAP() {
     }
 }
 
-function renderCategorizedDesigns(searchQuery = '') {
+export async function renderCategorizedDesigns(searchQuery = '') {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
 
-    let designs = getDesigns();
+    let designs = await getDesigns();
 
     const query = searchQuery.toLowerCase().trim();
     if (query) {
@@ -182,14 +176,14 @@ function renderCategorizedDesigns(searchQuery = '') {
                                         <p class="product-desc">${d.description}</p>
                                     </div>
                                     <div>
-                                            <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
-                                                <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}', '${d.image}')" style="width: 100%; justify-content: center; margin-bottom: 8px; border-color: var(--accent); color: var(--accent);">Ver en Studio 2D</button>
-                                                <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
-                                                <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
-                                                    <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
-                                                    <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
-                                                </div>
+                                        <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
+                                            <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}', '${d.image}')" style="width: 100%; justify-content: center; margin-bottom: 8px; border-color: var(--accent); color: var(--accent);">Ver en Studio 2D</button>
+                                            <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
+                                            <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
+                                                <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
+                                                <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
                                             </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -232,7 +226,7 @@ function renderCategorizedDesigns(searchQuery = '') {
     }).join('');
 }
 
-window.globalSearch = function(query) {
+window.globalSearch = async function(query) {
     const q = query.toLowerCase().trim();
 
     // Filter product grid
@@ -248,7 +242,7 @@ window.globalSearch = function(query) {
     });
 
     // Filter categorized designs
-    renderCategorizedDesigns(q);
+    await renderCategorizedDesigns(q);
 };
 
 window.scrollCategoryRow = function(catIndex, direction) {
@@ -282,13 +276,13 @@ window.addDesignToShirt = function(designName, designImage) {
 
 let productDisplayCount = 20;
 
-function renderProducts() {
+export async function renderProducts() {
     const grid = document.getElementById('product-grid');
     const loadMoreContainer = document.getElementById('catalog-load-more-container');
     const loadMoreBtn = document.getElementById('load-more-products-btn');
     if (!grid) return;
 
-    const products = getProducts();
+    const products = await getProducts();
 
     if (products.length === 0) {
         grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px;">No hay modelos disponibles en este momento.</p>`;
@@ -340,96 +334,3 @@ window.loadMoreProducts = function() {
     productDisplayCount += 20;
     renderProducts();
 };
-
-window.addToCart = function(id) {
-    const products = getProducts();
-    const product = products.find(p => p.id === id);
-    if (!product) return;
-
-    const existing = cart.find(item => item.id === id);
-    if (existing) {
-        existing.qty += 1;
-    } else {
-        cart.push({ ...product, qty: 1 });
-    }
-
-    saveAndNotifyCart();
-}
-
-function saveAndNotifyCart() {
-    localStorage.setItem('s7_cart_v1', JSON.stringify(cart));
-    updateCartUI();
-    document.getElementById('cart-drawer').classList.add('open');
-}
-
-function updateCartUI() {
-    const countEl = document.getElementById('cart-count');
-    const container = document.getElementById('cart-items-container');
-    const totalEl = document.getElementById('cart-total-price');
-
-    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
-    if (countEl) countEl.textContent = totalCount;
-
-    if (!container) return;
-
-    if (cart.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 40px;">Tu bolsa está vacía.</p>`;
-        if (totalEl) totalEl.textContent = '$0.00';
-        return;
-    }
-
-    let totalPrice = 0;
-    container.innerHTML = cart.map(item => {
-        totalPrice += item.price * item.qty;
-        return `
-            <div class="cart-item">
-                <img src="${item.image}" alt="${item.name}">
-                <div class="cart-item-details">
-                    <div class="cart-item-title">${item.name}</div>
-                    <div class="cart-item-price">$${parseFloat(item.price).toFixed(2)} x ${item.qty}</div>
-                </div>
-                <button onclick="window.removeFromCart('${item.id}')" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:1.4rem;">&times;</button>
-            </div>
-        `;
-    }).join('');
-
-    if (totalEl) totalEl.textContent = `$${totalPrice.toFixed(2)}`;
-}
-
-window.removeFromCart = function(id) {
-    cart = cart.filter(item => item.id !== id);
-    saveAndNotifyCart();
-}
-
-function initCartDrawer() {
-    const openBtn = document.getElementById('open-cart');
-    const closeBtn = document.getElementById('close-cart');
-    const drawer = document.getElementById('cart-drawer');
-    const checkoutBtn = document.getElementById('checkout-action');
-
-    if (openBtn && drawer) {
-        openBtn.addEventListener('click', () => drawer.classList.add('open'));
-    }
-    if (closeBtn && drawer) {
-        closeBtn.addEventListener('click', () => drawer.classList.remove('open'));
-    }
-    if (checkoutBtn) {
-        checkoutBtn.addEventListener('click', () => {
-            if (cart.length === 0) {
-                alert('Tu bolsa está vacía.');
-                return;
-            }
-            if (typeof confetti !== 'undefined') {
-                confetti({
-                    particleCount: 120,
-                    spread: 80,
-                    origin: { y: 0.6 }
-                });
-            }
-            alert('¡Gracias por tu pedido en 7SIETEDOBLE7! Redirigiendo a pasarela de pago segura...');
-            cart = [];
-            saveAndNotifyCart();
-            drawer.classList.remove('open');
-        });
-    }
-}

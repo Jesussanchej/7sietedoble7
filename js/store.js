@@ -5,173 +5,100 @@ const SUPABASE_KEY = 'sb_publishable_5JoGFEoPjY_JazGtdCfKYA_heEwrk0r';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const STORAGE_KEY = 's7_products_v1';
-const DESIGNS_KEY = 's7_designs_v1';
 const CATEGORIES_KEY = 's7_categories_v1';
-
-const DEFAULT_PRODUCTS = [
-  {
-    id: 's7-01',
-    name: 'OVERSIZED HEAVYWEIGHT TEE - BLANCO',
-    price: 65.00,
-    category: 'T-Shirts',
-    image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop',
-    description: 'Algodón pesado 280GSM. Corte caja (*boxy fit*) con hombros caídos y tacto ultra suave.',
-    sizes: ['S', 'M', 'L', 'XL'],
-    featured: true
-  },
-  {
-    id: 's7-02',
-    name: 'OVERSIZED HEAVYWEIGHT TEE - NEGRO',
-    price: 65.00,
-    category: 'T-Shirts',
-    image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop',
-    description: 'Negro absoluto 280GSM. Algodón premium pre-encogido de alta densidad.',
-    sizes: ['S', 'M', 'L', 'XL'],
-    featured: true
-  },
-  {
-    id: 's7-03',
-    name: 'BOXING OVERSIZED TEE - GRIS',
-    price: 70.00,
-    category: 'T-Shirts',
-    image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop',
-    description: 'Gris melange estilo vintage de alto gramaje con cuello reforzado de 3cm.',
-    sizes: ['M', 'L', 'XL'],
-    featured: true
-  },
-  {
-    id: 's7-04',
-    name: 'URBAN HEAVYWEIGHT TEE - VERDE',
-    price: 70.00,
-    category: 'T-Shirts',
-    image: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?q=80&w=1000&auto=format&fit=crop',
-    description: 'Tono oliva lavado a la piedra, silueta ancha y moderna.',
-    sizes: ['S', 'M', 'L', 'XL'],
-    featured: true
-  }
-];
-
 const DEFAULT_CATEGORIES = ['Futbol', 'Series', 'Cantantes', 'Comiquitas', 'Urban'];
-const DEFAULT_DESIGNS = [];
 
-function getStorage() {
-  if (typeof localStorage !== 'undefined') {
-    return localStorage;
-  }
-  return {
-    getItem: (key) => null,
-    setItem: (key, val) => {},
-    removeItem: (key) => {}
-  };
-}
-
-// --- PRODUCTS (Robust Local First + Background Sync) ---
-export function getProducts() {
-  const store = getStorage();
-  const local = store.getItem(STORAGE_KEY);
-  let parsed = local ? JSON.parse(local) : DEFAULT_PRODUCTS;
-
-  supabase.from('products').select('*').then(({ data, error }) => {
-    if (!error && data && data.length > 0) {
-      store.setItem(STORAGE_KEY, JSON.stringify(data));
-      if (typeof window.renderProducts === 'function') {
-        window.renderProducts();
-      }
+// --- PRODUCTS (100% Supabase Pure Cloud) ---
+export async function getProducts() {
+  try {
+    const { data, error } = await supabase.from('products').select('*');
+    if (error || !data) {
+      console.error('Error fetching products from Supabase:', error);
+      return [];
     }
-  }).catch(err => console.error('Supabase fetch error:', err));
-
-  return parsed;
-}
-
-export function saveProduct(product) {
-  const store = getStorage();
-  let products = getProducts();
-  const existingIdx = products.findIndex(p => p.id === product.id);
-  if (existingIdx >= 0) {
-    products[existingIdx] = product;
-  } else {
-    products.unshift(product);
+    return data;
+  } catch (err) {
+    console.error('Supabase connection exception:', err);
+    return [];
   }
-  store.setItem(STORAGE_KEY, JSON.stringify(products));
-
-  // Sync to Supabase in background without blocking UI or throwing alerts
-  supabase.from('products').upsert([product]).then(({ error }) => {
-    if (error) console.error('Supabase background upsert warning:', error);
-  }).catch(err => console.error('Supabase background connection warning:', err));
-
-  return products;
 }
 
-export function deleteProduct(id) {
-  const store = getStorage();
-  let products = getProducts().filter(p => p.id !== id);
-  store.setItem(STORAGE_KEY, JSON.stringify(products));
-
-  supabase.from('products').delete().eq('id', id).then(({ error }) => {
-    if (error) console.error('Supabase background delete warning:', error);
-  }).catch(err => console.error('Supabase background delete warning:', err));
-
-  return products;
-}
-
-// --- DESIGNS (Robust Local First + Background Sync) ---
-export function getDesigns() {
-  const store = getStorage();
-  const local = store.getItem(DESIGNS_KEY);
-  let parsed = local ? JSON.parse(local) : DEFAULT_DESIGNS;
-
-  supabase.from('designs').select('*').then(({ data, error }) => {
-    if (!error && data && data.length > 0) {
-      store.setItem(DESIGNS_KEY, JSON.stringify(data));
-      if (typeof window.renderCategorizedDesigns === 'function') {
-        window.renderCategorizedDesigns();
-      }
+export async function saveProduct(product) {
+  try {
+    const { error } = await supabase.from('products').upsert([product]);
+    if (error) {
+      console.error('Supabase save product error:', error);
+      alert('Error al guardar en Supabase: ' + (error.message || JSON.stringify(error)));
     }
-  }).catch(err => console.error('Supabase designs fetch error:', err));
-
-  return parsed;
-}
-
-export function saveDesign(design) {
-  const store = getStorage();
-  let designs = getDesigns();
-  const existingIdx = designs.findIndex(d => d.id === design.id);
-  if (existingIdx >= 0) {
-    designs[existingIdx] = design;
-  } else {
-    designs.unshift(design);
+  } catch (err) {
+    console.error('Supabase save exception:', err);
   }
-  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
-
-  supabase.from('designs').upsert([design]).then(({ error }) => {
-    if (error) console.error('Supabase design upsert warning:', error);
-  }).catch(err => console.error('Supabase design connection warning:', err));
-
-  return designs;
+  return await getProducts();
 }
 
-export function deleteDesign(id) {
-  const store = getStorage();
-  let designs = getDesigns().filter(d => d.id !== id);
-  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+export async function deleteProduct(id) {
+  try {
+    const { error } = await supabase.from('products').delete().eq('id', id);
+    if (error) {
+      console.error('Supabase delete product error:', error);
+    }
+  } catch (err) {
+    console.error('Supabase delete exception:', err);
+  }
+  return await getProducts();
+}
 
-  supabase.from('designs').delete().eq('id', id).then(({ error }) => {
-    if (error) console.error('Supabase design delete warning:', error);
-  }).catch(err => console.error('Supabase design delete warning:', err));
+// --- DESIGNS (100% Supabase Pure Cloud) ---
+export async function getDesigns() {
+  try {
+    const { data, error } = await supabase.from('designs').select('*');
+    if (error || !data) {
+      console.error('Error fetching designs from Supabase:', error);
+      return [];
+    }
+    return data;
+  } catch (err) {
+    console.error('Supabase designs exception:', err);
+    return [];
+  }
+}
 
-  return designs;
+export async function saveDesign(design) {
+  try {
+    const { error } = await supabase.from('designs').upsert([design]);
+    if (error) {
+      console.error('Supabase save design error:', error);
+      alert('Error al guardar diseño en Supabase: ' + (error.message || JSON.stringify(error)));
+    }
+  } catch (err) {
+    console.error('Supabase design exception:', err);
+  }
+  return await getDesigns();
+}
+
+export async function deleteDesign(id) {
+  try {
+    const { error } = await supabase.from('designs').delete().eq('id', id);
+    if (error) {
+      console.error('Supabase delete design error:', error);
+    }
+  } catch (err) {
+    console.error('Supabase design delete exception:', err);
+  }
+  return await getDesigns();
 }
 
 // --- CATEGORIES ---
 export function getCategories() {
-  const store = getStorage();
-  const data = store.getItem(CATEGORIES_KEY);
-  if (!data) {
-    store.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
-    return DEFAULT_CATEGORIES;
+  if (typeof localStorage !== 'undefined') {
+    const data = localStorage.getItem(CATEGORIES_KEY);
+    if (!data) {
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
+      return DEFAULT_CATEGORIES;
+    }
+    return JSON.parse(data);
   }
-  return JSON.parse(data);
+  return DEFAULT_CATEGORIES;
 }
 
 export function saveCategory(categoryName) {
@@ -179,8 +106,9 @@ export function saveCategory(categoryName) {
   const trimmed = categoryName.trim();
   if (trimmed && !categories.includes(trimmed)) {
     categories.push(trimmed);
-    const store = getStorage();
-    store.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+    }
   }
   return categories;
 }

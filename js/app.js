@@ -1,7 +1,7 @@
 import { getProducts } from './store.js';
 
 let cart = JSON.parse(localStorage.getItem('s7_cart_v1')) || [];
-let threeShirtMesh = null;
+let threeShirtGroup = null;
 let threeMaterial = null;
 let threeCanvasTexture = null;
 
@@ -61,15 +61,16 @@ function initLenisAndGSAP() {
     }
 }
 
-// Three.js 3D Interactive Shirt Studio
+// Three.js 3D Interactive Shirt Studio (Organic Oversized T-Shirt Model)
 function init3DStudio() {
     const container = document.getElementById('canvas-3d-container');
     if (!container || typeof THREE === 'undefined') return;
 
     // Scene, Camera, Renderer
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-    camera.position.z = 5.2;
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.z = 4.8;
+    camera.position.y = 0.2;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -78,16 +79,16 @@ function init3DStudio() {
     container.appendChild(renderer.domElement);
 
     // Soft Studio Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.3);
     scene.add(ambientLight);
 
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    directionalLight.position.set(5, 5, 5);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    directionalLight.position.set(4, 6, 4);
     scene.add(directionalLight);
 
-    const backLight = new THREE.DirectionalLight(0xaaaaaa, 0.8);
-    backLight.position.set(-5, -5, -5);
-    scene.add(backLight);
+    const rimLight = new THREE.DirectionalLight(0x888888, 0.9);
+    rimLight.position.set(-4, -2, -3);
+    scene.add(rimLight);
 
     // Dynamic Canvas Texture for Text Stamping
     const textCanvas = document.createElement('canvas');
@@ -96,19 +97,19 @@ function init3DStudio() {
     const ctx = textCanvas.getContext('2d');
 
     function updateTexture(text) {
-        ctx.fillStyle = '#141414';
+        ctx.fillStyle = '#0d0d0d';
         ctx.fillRect(0, 0, 512, 512);
 
         // Draw minimalist branding pattern
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 54px "Syne", sans-serif';
+        ctx.font = 'bold 56px "Syne", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text || '7SD7', 256, 220);
+        ctx.fillText(text || '7SD7', 256, 230);
 
-        ctx.font = '20px "Inter", sans-serif';
-        ctx.fillStyle = '#777777';
-        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 256, 300);
+        ctx.font = '18px "Inter", sans-serif';
+        ctx.fillStyle = '#888888';
+        ctx.fillText('// 7SIETEDOBLE7 STUDIO', 256, 310);
 
         if (threeCanvasTexture) threeCanvasTexture.needsUpdate = true;
     }
@@ -117,35 +118,45 @@ function init3DStudio() {
 
     threeCanvasTexture = new THREE.CanvasTexture(textCanvas);
 
-    // Custom Oversized Shirt Geometry (Boxy torso with dropped sleeves)
-    const shirtGroup = new THREE.Group();
-
-    const torsoGeo = new THREE.BoxGeometry(2.2, 2.8, 0.6, 32, 32, 32);
+    // Material
     threeMaterial = new THREE.MeshStandardMaterial({
         color: 0x0d0d0d,
-        roughness: 0.7,
+        roughness: 0.65,
         metalness: 0.1,
         map: threeCanvasTexture
     });
 
+    // Sculpting a realistic Organic Oversized T-Shirt using grouped geometries
+    const shirtGroup = new THREE.Group();
+
+    // 1. Torso (Main Body with subtle taper)
+    const torsoGeo = new THREE.CylinderGeometry(1.1, 0.95, 2.7, 32);
+    torsoGeo.scale(1, 1, 0.55); // Flatten depth to look like fabric
     const torsoMesh = new THREE.Mesh(torsoGeo, threeMaterial);
     shirtGroup.add(torsoMesh);
 
-    // Left Sleeve
-    const sleeveGeo = new THREE.BoxGeometry(1.2, 0.8, 0.5);
+    // 2. Left Dropped Sleeve
+    const sleeveGeo = new THREE.CylinderGeometry(0.55, 0.5, 1.4, 24);
+    sleeveGeo.rotateZ(Math.PI / 3);
     const leftSleeve = new THREE.Mesh(sleeveGeo, threeMaterial);
-    leftSleeve.position.set(-1.6, 0.9, 0);
-    leftSleeve.rotation.z = 0.2;
+    leftSleeve.position.set(-1.4, 0.7, 0);
     shirtGroup.add(leftSleeve);
 
-    // Right Sleeve
+    // 3. Right Dropped Sleeve
     const rightSleeve = new THREE.Mesh(sleeveGeo, threeMaterial);
-    rightSleeve.position.set(1.6, 0.9, 0);
-    rightSleeve.rotation.z = -0.2;
+    rightSleeve.rotateZ(-Math.PI / 3);
+    rightSleeve.position.set(1.4, 0.7, 0);
     shirtGroup.add(rightSleeve);
 
+    // 4. Collar Neckline Cutout (Darker inner cylinder to simulate collar depth)
+    const collarGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.4, 24);
+    const collarMaterial = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 });
+    const collarMesh = new THREE.Mesh(collarGeo, collarMaterial);
+    collarMesh.position.set(0, 1.35, 0);
+    shirtGroup.add(collarMesh);
+
     scene.add(shirtGroup);
-    threeShirtMesh = shirtGroup;
+    threeShirtGroup = shirtGroup;
 
     // Mouse Drag Orbit Rotation
     let isDragging = false;

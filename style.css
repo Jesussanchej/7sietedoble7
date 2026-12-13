@@ -903,8 +903,8 @@ section {
     right: -100%;
   }
   .studio-design-box {
-    width: 100px !important;
-    height: 100px !important;
+    width: 80px !important;
+    height: 80px !important;
     top: 52% !important;
   }
 }

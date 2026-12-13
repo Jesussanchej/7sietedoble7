@@ -724,9 +724,17 @@ section {
 
 /* Responsive */
 @media(max-width: 968px) {
-  header { padding: 20px 24px; }
-  .hero { padding: 0 24px 60px; }
-  section { padding: 80px 24px; }
-  .customizer-container { grid-template-columns: 1fr; }
-  .cart-drawer { width: 100%; right: -100%; }
+  header { padding: 16px 16px; flex-direction: column; gap: 12px; }
+  .hero { padding: 0 16px 40px; height: 90vh; }
+  .hero-title { font-size: 2.5rem; }
+  section { padding: 60px 16px; }
+  .customizer-container { grid-template-columns: 1fr; gap: 30px; }
+  .customizer-preview { height: 350px; }
+  .product-grid { grid-template-columns: 1fr; }
+  .category-horizontal-scroll .design-card {
+    min-width: 280px;
+    max-width: 280px;
+    width: 280px;
+  }
+  .scroll-arrow-btn { display: none; } /* Hide desktop scroll arrows on mobile, use swipe */
 }

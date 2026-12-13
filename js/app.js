@@ -14,11 +14,25 @@ function initStudio2D() {
     const waBtn = document.getElementById('custom-wa-btn');
 
     let selectedModelName = 'Oversized Negra Premium';
+    let selectedDesignTitle = 'Ninguno';
+
+    window.setStudioDesign = function(designName, designImage) {
+        selectedDesignTitle = designName;
+        selectedModelName = `${selectedModelName} con diseño (${designName})`;
+        if (previewImg && designImage) {
+            previewImg.src = designImage;
+        }
+        updateWhatsAppLink();
+        const customizerSection = document.getElementById('customizer');
+        if (customizerSection) {
+            customizerSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
 
     function updateWhatsAppLink() {
         if (!waBtn) return;
         const size = (sizeSelect && sizeSelect.value) || 'L';
-        const msg = `Hola 7DOBLESIETE7, quiero solicitar este modelo de camiseta:\n• Modelo: ${selectedModelName}\n• Talla: ${size}`;
+        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Estilo/Camiseta: ${selectedModelName}\n• Diseño elegido: ${selectedDesignTitle}\n• Talla: ${size}`;
         waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
     }
 
@@ -37,6 +51,12 @@ function initStudio2D() {
 
     updateWhatsAppLink();
 }
+
+window.addDesignToShirt = function(designName, designImage) {
+    if (typeof window.setStudioDesign === 'function') {
+        window.setStudioDesign(designName, designImage);
+    }
+};
 
 // Initialize Lenis Smooth Scroll & GSAP ScrollTrigger
 function initLenisAndGSAP() {
@@ -143,13 +163,14 @@ function renderCategorizedDesigns(searchQuery = '') {
                                         <p class="product-desc">${d.description}</p>
                                     </div>
                                     <div>
-                                        <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
-                                            <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
-                                            <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
-                                                <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
-                                                <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
+                                            <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
+                                                <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}', '${d.image}')" style="width: 100%; justify-content: center; margin-bottom: 8px; border-color: var(--accent); color: var(--accent);">Ver en Studio 2D</button>
+                                                <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
+                                                <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
+                                                    <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
+                                                    <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
+                                                </div>
                                             </div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -234,17 +255,20 @@ window.toggleSeeMore = function(categoryName, catIndex) {
     }
 };
 
-window.addDesignToShirt = function(designName) {
-    const textInput = document.getElementById('custom-text-input');
-    if (textInput) {
-        textInput.value = designName.slice(0, 12);
-        textInput.dispatchEvent(new Event('input'));
-    }
+window.addDesignToShirt = function(designName, designImage) {
+    const previewImg = document.getElementById('preview-shirt-img');
     const customizerSection = document.getElementById('customizer');
+
+    if (previewImg && designImage) {
+        previewImg.src = designImage;
+        selectedDesignName = designName;
+        updateWhatsAppLink();
+    }
+
     if (customizerSection) {
         customizerSection.scrollIntoView({ behavior: 'smooth' });
     }
-}
+};
 
 let productDisplayCount = 20;
 

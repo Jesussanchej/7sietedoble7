@@ -9,9 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initLenisAndGSAP();
     renderCategorizedDesigns();
     renderProducts();
-    updateCartUI();
     init3DStudioGLB();
-    initCartDrawer();
 });
 
 // Initialize Lenis Smooth Scroll & GSAP ScrollTrigger
@@ -112,7 +110,10 @@ function renderCategorizedDesigns() {
                                     <div>
                                         <div class="product-footer">
                                             <span class="product-price">EXCLUSIVO</span>
-                                            <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}')">Aplicar al Studio 3D</button>
+                                            <div style="display: flex; gap: 8px;">
+                                                <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola, quiero solicitar información/comprar el diseño: ' + d.name)}" target="_blank" class="add-to-cart-btn" style="background: #25d366; color: #fff; border-color: #25d366; padding: 10px 14px;" title="Solicitar por WhatsApp">WhatsApp</a>
+                                                <a href="https://instagram.com/7doblesiete7" target="_blank" class="add-to-cart-btn" style="background: #e1306c; color: #fff; border-color: #e1306c; padding: 10px 14px;" title="Solicitar por Instagram">Instagram</a>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -437,7 +438,10 @@ function renderProducts() {
                     </div>
                     <div class="product-footer">
                         <span class="product-price">$${parseFloat(p.price).toFixed(2)}</span>
-                        <button class="add-to-cart-btn" onclick="window.addToCart('${p.id}')">Añadir a Bolsa</button>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola, quiero solicitar información/comprar la camiseta base: ' + p.name)}" target="_blank" class="add-to-cart-btn" style="background: #25d366; color: #fff; border-color: #25d366; padding: 10px 14px;" title="Solicitar por WhatsApp">WhatsApp</a>
+                            <a href="https://instagram.com/7doblesiete7" target="_blank" class="add-to-cart-btn" style="background: #e1306c; color: #fff; border-color: #e1306c; padding: 10px 14px;" title="Solicitar por Instagram">Instagram</a>
+                        </div>
                     </div>
                 </div>
             </div>

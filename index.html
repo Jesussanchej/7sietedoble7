@@ -149,20 +149,17 @@
     <section id="customizer" class="customizer-section">
         <div class="section-header">
             <h2 class="section-title">Studio 2D Pro</h2>
-            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">ELIGE TU MODELO, COLOR Y TEXTO</span>
+            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">ELIGE TU MODELO Y TALLA DISPONIBLE</span>
         </div>
         <div class="customizer-container">
             <div class="customizer-preview" id="preview-2d-container" style="background: #080808; padding: 20px;">
                 <div class="preview-shirt-2d" id="preview-2d-shirt" style="position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
                     <img id="preview-shirt-img" src="overzise_negra.jpeg" alt="Camiseta Base" style="max-height: 420px; max-width: 100%; object-fit: contain; border-radius: 12px; filter: drop-shadow(0 20px 30px rgba(0,0,0,0.7));" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
-                    <div id="preview-2d-text-box" style="position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); text-align: center; width: 45%; pointer-events: none;">
-                        <div id="preview-2d-text" style="font-family: var(--font-heading); font-weight: 800; font-size: 1.4rem; letter-spacing: 0.12em; color: #ffffff; word-break: break-word; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,0,0,0.9);">7SD7</div>
-                    </div>
                 </div>
             </div>
             <div class="customizer-controls">
                 <div class="control-group">
-                    <label>Modelo de Camiseta Base</label>
+                    <label>Modelo de Camiseta</label>
                     <select id="custom-model-select">
                         <option value="overzise_negra.jpeg">Oversized Negra Premium</option>
                         <option value="overzise_blaca.jpeg">Oversized Blanca Premium</option>
@@ -171,21 +168,19 @@
                     </select>
                 </div>
                 <div class="control-group">
-                    <label>Texto Personalizado</label>
-                    <input type="text" id="custom-text-input" value="7SD7" maxlength="15" placeholder="Escribe tu texto...">
-                </div>
-                <div class="control-group">
-                    <label>Talla Oversized</label>
+                    <label>Seleccionar Talla</label>
                     <select id="custom-size">
-                        <option value="OS-1 (S/M)">Oversized I (S/M)</option>
-                        <option value="OS-2 (M/L)" selected>Oversized II (M/L)</option>
-                        <option value="OS-3 (XL/XXL)">Oversized III (XL/XXL)</option>
+                        <option value="S">Talla S</option>
+                        <option value="M">Talla M</option>
+                        <option value="L" selected>Talla L</option>
+                        <option value="XL">Talla XL</option>
+                        <option value="XXL">Talla XXL</option>
                     </select>
                 </div>
                 <div style="margin-top: 12px;">
-                    <span style="display: block; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase;">SOLICITAR CREACIÓN VÍA:</span>
+                    <span style="display: block; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase;">SOLICITAR PEDIDO VÍA:</span>
                     <div style="display: flex; gap: 10px;">
-                        <a href="https://wa.me/573222907384?text=Hola%207DOBLESIETE7%2C%20quiero%20solicitar%20una%20camiseta%20personalizada" target="_blank" id="custom-wa-btn" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 12px 16px; flex: 1; text-align: center;">WhatsApp</a>
+                        <a href="https://wa.me/573222907384?text=Hola%207DOBLESIETE7%2C%20quiero%20solicitar%20este%20modelo" target="_blank" id="custom-wa-btn" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 12px 16px; flex: 1; text-align: center;">WhatsApp</a>
                         <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 12px 16px; flex: 1; text-align: center;">Instagram</a>
                     </div>
                 </div>

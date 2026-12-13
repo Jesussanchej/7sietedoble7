@@ -8,8 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initStudio2D() {
-    const textInput = document.getElementById('custom-text-input');
-    const previewText = document.getElementById('preview-2d-text');
     const modelSelect = document.getElementById('custom-model-select');
     const previewImg = document.getElementById('preview-shirt-img');
     const sizeSelect = document.getElementById('custom-size');
@@ -19,18 +17,9 @@ function initStudio2D() {
 
     function updateWhatsAppLink() {
         if (!waBtn) return;
-        const text = (textInput && textInput.value.trim()) || '7SD7';
-        const size = (sizeSelect && sizeSelect.value) || 'OS-2 (M/L)';
-        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Modelo: ${selectedModelName}\n• Texto/Diseño: ${text}\n• Talla: ${size}`;
+        const size = (sizeSelect && sizeSelect.value) || 'L';
+        const msg = `Hola 7DOBLESIETE7, quiero solicitar este modelo de camiseta:\n• Modelo: ${selectedModelName}\n• Talla: ${size}`;
         waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
-    }
-
-    if (textInput && previewText) {
-        textInput.addEventListener('input', (e) => {
-            const val = e.target.value.trim() || '7SD7';
-            previewText.textContent = val;
-            updateWhatsAppLink();
-        });
     }
 
     if (sizeSelect) {

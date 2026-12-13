@@ -287,7 +287,7 @@ section {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 32px;
 }
 
@@ -666,9 +666,9 @@ section {
 }
 
 .category-horizontal-scroll .design-card {
-  min-width: 320px;
-  max-width: 320px;
-  width: 320px;
+  min-width: 360px;
+  max-width: 360px;
+  width: 360px;
   flex-shrink: 0;
 }
 

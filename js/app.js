@@ -38,7 +38,9 @@ function initStudio2D() {
     function updateWhatsAppLink() {
         if (!waBtn) return;
         const size = (sizeSelect && sizeSelect.value) || 'L';
-        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}\n• Precio Total: $${currentPrice.toFixed(2)}`;
+        const copPrice = currentPrice * 4200; // Tasa estimada COP
+        const formattedCop = copPrice.toLocaleString('es-CO');
+        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}\n• Precio: $${currentPrice.toFixed(2)} USD ($${formattedCop} COP)`;
         waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
     }
 
@@ -49,7 +51,9 @@ function initStudio2D() {
             currentPrice = 15.00;
         }
         if (priceDisplay) {
-            priceDisplay.textContent = `$${currentPrice.toFixed(2)}`;
+            const copPrice = currentPrice * 4200;
+            const formattedCop = copPrice.toLocaleString('es-CO');
+            priceDisplay.textContent = `$${currentPrice.toFixed(2)} USD / $${formattedCop} COP`;
         }
     }
 
@@ -293,7 +297,11 @@ export async function renderProducts() {
     const visibleProducts = products.slice(0, productDisplayCount);
     const remainingCount = products.length - visibleProducts.length;
 
-    grid.innerHTML = visibleProducts.map((p, index) => `
+    grid.innerHTML = visibleProducts.map((p, index) => {
+        const usdPrice = parseFloat(p.price) || 0;
+        const copPrice = usdPrice * 4200;
+        const formattedCop = copPrice.toLocaleString('es-CO');
+        return `
         <div class="product-card" data-id="${p.id}" style="opacity: 1;" id="prod-card-${index}">
             <div class="product-img-wrapper">
                 <span class="product-badge">${p.badge || p.category || 'Oversized'}</span>
@@ -309,16 +317,17 @@ export async function renderProducts() {
                         ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 10px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
                     </div>
                     <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
-                        <span class="product-price">$${parseFloat(p.price).toFixed(2)}</span>
+                        <span class="product-price" style="font-size: 0.95rem;">$${usdPrice.toFixed(2)} USD <small style="display:block; font-size:0.75rem; color:var(--text-muted); font-family:var(--font-sans);">$${formattedCop} COP</small></span>
                         <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
-                            <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
+                            <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name + ' ($' + usdPrice.toFixed(2) + ' USD / $' + formattedCop + ' COP)')}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
                             <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    `).join('');
+    `;
+    }).join('');
 
     if (loadMoreContainer && loadMoreBtn) {
         if (remainingCount > 0) {

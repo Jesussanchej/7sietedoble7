@@ -73,7 +73,7 @@ async function renderAdminProducts() {
                 <button class="delete-prod-btn" onclick="window.removeAdminProduct('${p.id}')">Eliminar</button>
             </td>
         </tr>
-    `).join('');
+    `).join('');PUEDES HACER 
 }
 
 function initAdminProductForm() {

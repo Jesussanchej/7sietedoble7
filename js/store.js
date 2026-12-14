@@ -1,12 +1,6 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
-const SUPABASE_URL = 'https://sxjqqbevafvkncavuttu.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_5JoGFEoPjY_JazGtdCfKYA_heEwrk0r';
-
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const CATEGORIES_KEY = 's7_categories_v1';
-const DEFAULT_CATEGORIES = ['Futbol', 'Series', 'Cantantes', 'Comiquitas', 'Urban'];
+const STORAGE_KEY = 's7_products_v1';
+const DESIGNS_KEY = 's7_designs_v1';
+const CART_KEY = 's7_cart_v1';
 
 const DEFAULT_PRODUCTS = [
   {
@@ -51,102 +45,97 @@ const DEFAULT_PRODUCTS = [
   }
 ];
 
-const DEFAULT_DESIGNS = [];
+const DEFAULT_DESIGNS = [
+  {
+    id: 'des-01',
+    name: 'GOAT 10 / LEYENDA FÚTBOL',
+    category: 'Futbol',
+    image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1000&auto=format&fit=crop',
+    description: 'Homenaje minimalista al dorsal 10 histórico. Estampado serigráfico de alta durabilidad.'
+  },
+  {
+    id: 'des-02',
+    name: 'CYBERPUNK TOKYO SERIES',
+    category: 'Series',
+    image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1000&auto=format&fit=crop',
+    description: 'Inspirado en la estética neo-noir de series futuristas y distopías urbanas.'
+  }
+];
 
-// --- PRODUCTS (100% Supabase Pure Cloud Direct) ---
-export async function getProducts() {
-  try {
-    const { data, error } = await supabase.from('products').select('*');
-    if (error || !data || data.length === 0) {
-      return DEFAULT_PRODUCTS;
-    }
-    return data;
-  } catch (err) {
-    console.error('Supabase products fetch exception:', err);
+const CATEGORIES_KEY = 's7_categories_v1';
+const DEFAULT_CATEGORIES = ['Futbol', 'Series', 'Cantantes', 'Comiquitas', 'Urban'];
+
+function getStorage() {
+  if (typeof localStorage !== 'undefined') {
+    return localStorage;
+  }
+  return {
+    getItem: (key) => null,
+    setItem: (key, val) => {},
+    removeItem: (key) => {}
+  };
+}
+
+export function getProducts() {
+  const store = getStorage();
+  const data = store.getItem(STORAGE_KEY);
+  if (!data) {
+    store.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PRODUCTS));
     return DEFAULT_PRODUCTS;
   }
+  return JSON.parse(data);
 }
 
-export async function saveProduct(product) {
-  try {
-    const { error } = await supabase.from('products').upsert([product]);
-    if (error) {
-      console.error('Supabase save product error:', error);
-      alert('Error en Supabase: ' + (error.message || JSON.stringify(error)));
-    }
-  } catch (err) {
-    console.error('Supabase save exception:', err);
-    alert('Excepción de conexión con Supabase.');
-  }
-  return await getProducts();
+export function saveProduct(product) {
+  const products = getProducts();
+  products.unshift(product);
+  const store = getStorage();
+  store.setItem(STORAGE_KEY, JSON.stringify(products));
+  return products;
 }
 
-export async function deleteProduct(id) {
-  try {
-    const { error } = await supabase.from('products').delete().eq('id', id);
-    if (error) {
-      console.error('Supabase delete product error:', error);
-      alert('Error al eliminar en Supabase: ' + (error.message || JSON.stringify(error)));
-    }
-  } catch (err) {
-    console.error('Supabase delete exception:', err);
-  }
-  return await getProducts();
+export function deleteProduct(id) {
+  let products = getProducts();
+  products = products.filter(p => p.id !== id);
+  const store = getStorage();
+  store.setItem(STORAGE_KEY, JSON.stringify(products));
+  return products;
 }
 
-// --- DESIGNS (100% Supabase Pure Cloud Direct) ---
-export async function getDesigns() {
-  try {
-    const { data, error } = await supabase.from('designs').select('*');
-    if (error || !data) {
-      console.error('Error fetching designs from Supabase:', error);
-      return DEFAULT_DESIGNS;
-    }
-    return data;
-  } catch (err) {
-    console.error('Supabase designs exception:', err);
+export function getDesigns() {
+  const store = getStorage();
+  const data = store.getItem(DESIGNS_KEY);
+  if (!data) {
+    store.setItem(DESIGNS_KEY, JSON.stringify(DEFAULT_DESIGNS));
     return DEFAULT_DESIGNS;
   }
+  return JSON.parse(data);
 }
 
-export async function saveDesign(design) {
-  try {
-    const { error } = await supabase.from('designs').upsert([design]);
-    if (error) {
-      console.error('Supabase save design error:', error);
-      alert('Error al guardar diseño en Supabase: ' + (error.message || JSON.stringify(error)));
-    }
-  } catch (err) {
-    console.error('Supabase design exception:', err);
-    alert('Excepción de conexión con Supabase.');
-  }
-  return await getDesigns();
+export function saveDesign(design) {
+  const designs = getDesigns();
+  designs.unshift(design);
+  const store = getStorage();
+  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+  return designs;
 }
 
-export async function deleteDesign(id) {
-  try {
-    const { error } = await supabase.from('designs').delete().eq('id', id);
-    if (error) {
-      console.error('Supabase delete design error:', error);
-      alert('Error al eliminar diseño en Supabase: ' + (error.message || JSON.stringify(error)));
-    }
-  } catch (err) {
-    console.error('Supabase design delete exception:', err);
-  }
-  return await getDesigns();
+export function deleteDesign(id) {
+  let designs = getDesigns();
+  designs = designs.filter(d => d.id !== id);
+  const store = getStorage();
+  store.setItem(DESIGNS_KEY, JSON.stringify(designs));
+  return designs;
 }
 
-// --- CATEGORIES ---
 export function getCategories() {
-  if (typeof localStorage !== 'undefined') {
-    const data = localStorage.getItem(CATEGORIES_KEY);
-    if (!data) {
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
-      return DEFAULT_CATEGORIES;
-    }
-    return JSON.parse(data);
+  const store = getStorage();
+  const data = store.getItem(CATEGORIES_KEY);
+  if (!data) {
+    store.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
+    return DEFAULT_CATEGORIES;
   }
-  return DEFAULT_CATEGORIES;
+  return JSON.parse(data);
 }
 
 export function saveCategory(categoryName) {
@@ -154,9 +143,8 @@ export function saveCategory(categoryName) {
   const trimmed = categoryName.trim();
   if (trimmed && !categories.includes(trimmed)) {
     categories.push(trimmed);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
-    }
+    const store = getStorage();
+    store.setItem(CATEGORIES_KEY, JSON.stringify(categories));
   }
   return categories;
 }

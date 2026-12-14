@@ -120,7 +120,7 @@ async function saveAndFinishProduct(name, price, image, form) {
     await saveProduct(newProd);
     await renderAdminProducts();
     form.reset();
-    alert('¡Camiseta base añadida con éxito a Supabase!');
+    alert('¡Camiseta base añadida con éxito!');
 }
 
 window.removeAdminProduct = async function(id) {
@@ -230,7 +230,7 @@ async function saveAndFinishDesign(name, category, image, description, form) {
     await renderAdminDesigns();
     form.reset();
     renderCategoryDropdowns();
-    alert('¡Diseño subido exitosamente a Supabase!');
+    alert('¡Diseño subido exitosamente!');
 }
 
 window.removeAdminDesign = async function(id) {

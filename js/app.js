@@ -169,7 +169,7 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                     <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollCategoryRow('${catIndex}', -1)">&#10094;</button>
                     <div class="category-horizontal-scroll" id="scroll-row-${catIndex}">
                         ${limitedDesigns.map((d, index) => `
-                            <div class="design-card" data-id="${d.id}" style="opacity: 1;" id="design-${catIndex}-${index}">
+                            <div class="design-card ${index === 0 ? 'coverflow-center' : ''}" data-id="${d.id}" id="design-${catIndex}-${index}">
                                 <div class="product-img-wrapper">
                                     <span class="product-badge">${d.category}</span>
                                     <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
@@ -228,6 +228,32 @@ export async function renderCategorizedDesigns(searchQuery = '') {
             </div>
         `;
     }).join('');
+
+    setTimeout(() => {
+        document.querySelectorAll('.category-horizontal-scroll').forEach(scrollRow => {
+            const cards = scrollRow.querySelectorAll('.design-card');
+
+            const updateCoverflow = () => {
+                const rowRect = scrollRow.getBoundingClientRect();
+                const rowCenter = rowRect.left + rowRect.width / 2;
+
+                cards.forEach(card => {
+                    const cardRect = card.getBoundingClientRect();
+                    const cardCenter = cardRect.left + cardRect.width / 2;
+                    const distance = Math.abs(rowCenter - cardCenter);
+
+                    if (distance < cardRect.width * 0.5) {
+                        card.classList.add('coverflow-center');
+                    } else {
+                        card.classList.remove('coverflow-center');
+                    }
+                });
+            };
+
+            scrollRow.addEventListener('scroll', updateCoverflow);
+            updateCoverflow();
+        });
+    }, 100);
 }
 
 window.globalSearch = async function(query) {

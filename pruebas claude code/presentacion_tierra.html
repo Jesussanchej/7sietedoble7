@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planeta Tierra // Experiencia Cinemática</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030712;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --gold: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --glass: rgba(15, 23, 42, 0.72);
+      --glass-border: rgba(56, 189, 248, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    /* 3D WebGL Canvas Layer */
+    #webgl-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Atmospheric & Vignette Overlays */
+    .cinematic-vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 35%, rgba(3, 7, 18, 0.75) 85%, rgba(3, 7, 18, 0.95) 100%),
+                  linear-gradient(to bottom, rgba(3,7,18,0.7) 0%, transparent 15%, transparent 85%, rgba(3,7,18,0.85) 100%);
+    }
+
+    .film-grain {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Header HUD */
+    header.hud-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      padding: 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      font-family: 'Space Grotesk', sans-serif;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(3,7,18,0.8) 0%, transparent 100%);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-hud {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-hud .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.4); opacity: 0.4; }
+    }
+
+    .brand-hud .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .brand-hud .coord {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--muted);
+      border-left: 1px solid rgba(255, 255, 255, 0.15);
+      padding-left: 12px;
+    }
+
+    .controls-hud {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-hud {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-hud:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-hud.active {
+      background: var(--cyan);
+      color: #030712;
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
+    }
+
+    /* Slides Container */
+    #slides-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 100px 60px 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96) translateY(20px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Slide Content Components */
+    .slide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      width: fit-content;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .slide-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(38px, 5.5vw, 68px);
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: 20px;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .slide-title span.glow {
+      background: linear-gradient(135deg, #fff 30%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-desc {
+      font-size: clamp(16px, 1.8vw, 20px);
+      color: var(--muted);
+      max-width: 650px;
+      line-height: 1.6;
+      margin-bottom: 35px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Grid & Card Layouts */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      max-width: 1050px;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 25px 50px rgba(56, 189, 248, 0.15);
+    }
+
+    .glass-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .card-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .card-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Photographic cinematic split cards */
+    .cinematic-split {
+      display: flex;
+      gap: 40px;
+      max-width: 1100px;
+      align-items: center;
+    }
+
+    .cinematic-photo-box {
+      flex: 1;
+      height: 380px;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .cinematic-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.05);
+      animation: kenBurns 20s infinite alternate ease-in-out;
+    }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1.03) translate(0, 0); }
+      100% { transform: scale(1.15) translate(-10px, -8px); }
+    }
+
+    .photo-badge-overlay {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(3, 7, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--cyan);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Footer Navigation HUD */
+    footer.hud-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 80px;
+      padding: 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(0deg, rgba(3,7,18,0.85) 0%, transparent 100%);
+      backdrop-filter: blur(8px);
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      max-width: 320px;
+      margin: 0 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 14.28%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      box-shadow: 0 0 10px var(--cyan);
+      transition: width 0.5s ease;
+    }
+
+    .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-circle:hover {
+      background: var(--cyan);
+      color: #030712;
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px var(--cyan);
+      transform: scale(1.08);
+    }
+
+    .slide-counter {
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .slide-counter span.current {
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* Sagan Quote Presentation */
+    .quote-box {
+      max-width: 820px;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    .quote-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(20px, 2.5vw, 30px);
+      line-height: 1.45;
+      font-weight: 400;
+      color: #f1f5f9;
+      margin-bottom: 25px;
+      font-style: italic;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .quote-author {
+      font-size: 14px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* Sound visualizer wave */
+    .sound-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 14px;
+    }
+
+    .sound-bar {
+      width: 2px;
+      background: var(--cyan);
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.2s;
+    }
+
+    .btn-hud.active .sound-bar:nth-child(1) { animation: soundWave 0.8s infinite ease-in-out alternate; }
+    .btn-hud.active .sound-bar:nth-child(2) { animation: soundWave 0.5s infinite ease-in-out alternate 0.2s; }
+    .btn-hud.active .sound-bar:nth-child(3) { animation: soundWave 0.9s infinite ease-in-out alternate 0.4s; }
+
+    @keyframes soundWave {
+      0% { height: 3px; }
+      100% { height: 14px; }
+    }
+
+    @media (max-width: 850px) {
+      .cinematic-split { flex-direction: column; }
+      .cinematic-photo-box { height: 200px; width: 100%; }
+      header.hud-header { padding: 0 20px; }
+      footer.hud-footer { padding: 0 20px; }
+      .slide { padding: 80px 24px 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Three.js Canvas -->
+  <div id="webgl-canvas"></div>
+  <div class="cinematic-vignette"></div>
+  <div class="film-grain"></div>
+
+  <!-- Top HUD -->
+  <header class="hud-header">
+    <div class="brand-hud">
+      <div class="pulse-dot"></div>
+      <div class="title">PLANETA TIERRA</div>
+      <div class="coord">ORBITAL EXPEDITION // 2026</div>
+    </div>
+    <div class="controls-hud">
+      <button class="btn-hud" id="audio-toggle" title="Activar/Desactivar Sonido Cósmico">
+        <div class="sound-bars">
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+          <div class="sound-bar"></div>
+        </div>
+        <span id="audio-label">SONIDO: OFF</span>
+      </button>
+      <button class="btn-hud" id="autoplay-toggle" title="Modo Cine Automático">
+        <span>▶ CINE MODE</span>
+      </button>
+      <button class="btn-hud" id="fullscreen-toggle" title="Pantalla Completa (F)">
+        <span>⛶ PANTALLA</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Slide Decks -->
+  <main id="slides-container">
+
+    <!-- SLIDE 1: PORTADA -->
+    <section class="slide active" data-cam-x="0" data-cam-y="0" data-cam-z="2.8" data-rot-y="0">
+      <div class="slide-badge">01 // MISIÓN PLANETARIA</div>
+      <h1 class="slide-title">PLANETA<br><span class="glow">TIERRA</span></h1>
+      <p class="slide-desc">Nuestro hogar en la vastedad del cosmos. Un santuario de agua líquida, atmósfera vital y conciencia en el Sistema Solar.</p>
+      <div class="card-grid" style="max-width: 650px;">
+        <div class="glass-card">
+          <div class="card-num" data-target="1">3º</div>
+          <div class="card-label">POSICIÓN SOLAR</div>
+          <div class="card-text">Ubicación precisa en la zona de habitabilidad cósmica.</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-num" data-target="149600000" data-format="km">149.6M km</div>
+          <div class="card-label">DISTANCIA AL SOL</div>
+          <div class="card-text">La luz tarda exactamente 8 minutos y 20 segundos en llegar.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: DATOS ORBITALES -->
+    <section class="slide" data-cam-x="0.6" data-cam-y="0.3" data-cam-z="2.4" data-rot-y="1.2">
+      <div class="slide-badge">02 // ASTRONOMÍA Y FÍSICA</div>
+      <h2 class="slide-title">El Oasis <span class="glow">Cósmico</span></h2>
+      <p class="slide-desc">Un sistema geodinámico extraordinario con campo magnético activo y tectónica de placas en constante renovación.</p>
+      <div class="card-grid">
+        <div class="glass-card">
+          <div class="card-num">4,543 M</div>
+          <div class="card-label">AÑOS DE EDAD</div>
+          <div class="card-text">Nacida del disco protoplanetario solar primitivo.</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-num">12,742 km</div>
+          <div class="card-label">DIÁMETRO MEDIO</div>
+          <div class="card-text">El mayor de los cuatro planetas rocosos del sistema.</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-num">29.78 km/s</div>
+          <div class="card-label">VELOCIDAD ORBITAL</div>
+          <div class="card-text">Viajamos a 107,000 km/h alrededor del Sol en el espacio.</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-num">1.000 G</div>
+          <div class="card-label">GRAVEDAD EXACTA</div>
+          <div class="card-text">9.8 m/s² retiene nuestra atmósfera sin aplastarnos.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: LA ATMÓSFERA -->
+    <section class="slide" data-cam-x="-0.7" data-cam-y="0.5" data-cam-z="2.1" data-rot-y="2.5">
+      <div class="slide-badge">03 // GEOCIENCIA</div>
+      <h2 class="slide-title">El Escudo <span class="glow">Atmosférico</span></h2>
+      <p class="slide-desc">Una fina capa de gases sostenida por la gravedad que filtra radiaciones letales y modula la temperatura global.</p>
+      <div class="cinematic-split">
+        <div class="cinematic-photo-box">
+          <img src="img_slides/atmosphere_aurora.jpg" alt="Atmósfera y Auroras">
+          <div class="photo-badge-overlay">AURORA BOREAL // CAMPO MAGNÉTICO</div>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+          <div class="glass-card">
+            <div class="card-label" style="color: var(--cyan);">78% NITRÓGENO / 21% OXÍGENO</div>
+            <div class="card-text">La mezcla exacta que hace posible la combustión, respiración celular y estabilidad de los océanos.</div>
+          </div>
+          <div class="glass-card">
+            <div class="card-label" style="color: var(--emerald);">CAPA DE OZONO (ESTRATOSFERA)</div>
+            <div class="card-text">Detiene el 99% de la radiación ultravioleta perjudicial del Sol mediante reacciones fotoquímicas continuas.</div>
+          </div>
+          <div class="glass-card">
+            <div class="card-label" style="color: var(--gold);">MAGNETOSFERA DEFENSIVA</div>
+            <div class="card-text">El núcleo de hierro líquido genera un escudo que desvía el violento viento solar interplanetario.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: OCÉANOS -->
+    <section class="slide" data-cam-x="0.8" data-cam-y="-0.4" data-cam-z="2.3" data-rot-y="3.8">
+      <div class="slide-badge">04 // OCEANOGRAFÍA</div>
+      <h2 class="slide-title">El Gran <span class="glow">Océano Azul</span></h2>
+      <p class="slide-desc">1,332 millones de km³ de agua líquida regulando el clima y produciendo la mayor parte del aire respirable.</p>
+      <div class="cinematic-split">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+          <div class="glass-card">
+            <div class="card-num" style="color: var(--blue);">71%</div>
+            <div class="card-label">SUPERFICIE CUBIERTA DE AGUA</div>
+            <div class="card-text">Visto desde el espacio profundo, nuestro mundo es primordialmente una esfera acuática.</div>
+          </div>
+          <div class="glass-card">
+            <div class="card-num" style="color: var(--cyan);">+50%</div>
+            <div class="card-label">DEL OXÍGENO MUNDIAL</div>
+            <div class="card-text">Producido por el fitoplancton microscópico y algas marinas en las capas fóticas del océano.</div>
+          </div>
+        </div>
+        <div class="cinematic-photo-box">
+          <img src="img_slides/ocean_waves.jpg" alt="Océanos">
+          <div class="photo-badge-overlay">CIRCULACIÓN TERMOHALINA GLOBAL</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: BIÓSFERA -->
+    <section class="slide" data-cam-x="-0.5" data-cam-y="-0.2" data-cam-z="2.2" data-rot-y="4.9">
+      <div class="slide-badge">05 // BIODIVERSIDAD</div>
+      <h2 class="slide-title">El Pulmón <span class="glow">Viviente</span></h2>
+      <p class="slide-desc">Una densa red biológica que convierte la radiación estelar en árboles, animales y conciencia reflexiva.</p>
+      <div class="cinematic-split">
+        <div class="cinematic-photo-box">
+          <img src="img_slides/rainforest.jpg" alt="Selvas y Bosques">
+          <div class="photo-badge-overlay">BIOMA TROPICAL // RÍOS VOLADORES</div>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+          <div class="glass-card">
+            <div class="card-label" style="color: var(--emerald);">8.7 MILLONES DE ESPECIES</div>
+            <div class="card-text">Una diversidad biológica sin precedentes que equilibra las cadenas tróficas globales.</div>
+          </div>
+          <div class="glass-card">
+            <div class="card-label" style="color: var(--cyan);">RÍOS VOLADORES CONTINENTALES</div>
+            <div class="card-text">Los árboles de la Amazonía bombean agua a la atmósfera generando su propia lluvia continental.</div>
+          </div>
+          <div class="glass-card">
+            <div class="card-label" style="color: var(--gold);">SUMIDEROS DE CARBONO</div>
+            <div class="card-text">Turberas, manglares y bosques capturan gigatoneladas de carbono garantizando la estabilidad térmica.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CRISIS Y ACCIÓN -->
+    <section class="slide" data-cam-x="0" data-cam-y="0.8" data-cam-z="2.6" data-rot-y="5.7">
+      <div class="slide-badge" style="border-color: var(--rose); color: var(--rose);">06 // ANTROPOCENO</div>
+      <h2 class="slide-title">Fragilidad & <span class="glow" style="background: linear-gradient(135deg, #fff, var(--rose)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Futuro</span></h2>
+      <p class="slide-desc">El punto de inflexión planetario: la evidencia climática exige una rápida transición regenerativa.</p>
+      <div class="cinematic-split">
+        <div class="cinematic-photo-box">
+          <img src="img_slides/glacier.jpg" alt="Glaciares y Cambio Climático">
+          <div class="photo-badge-overlay" style="color: var(--rose);">CRIOSFERA EN REGRESIÓN</div>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+          <div class="glass-card" style="border-color: rgba(244, 63, 94, 0.3);">
+            <div class="card-num" style="color: var(--rose);">+1.15 °C</div>
+            <div class="card-label">CALENTAMIENTO GLOBAL</div>
+            <div class="card-text">Récord histórico de CO₂ (420+ ppm) impulsando eventos meteorológicos extremos y deshielo polar.</div>
+          </div>
+          <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.3);">
+            <div class="card-label" style="color: var(--emerald);">META 30x30 & ENERGÍA RENOVABLE</div>
+            <div class="card-text">Proteger el 30% de la superficie para 2030 y acelerar la descarbonización energética global.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: EPÍLOGO // PÁLIDO PUNTO AZUL -->
+    <section class="slide" data-cam-x="0" data-cam-y="0" data-cam-z="5.5" data-rot-y="7.0">
+      <div class="quote-box">
+        <div class="slide-badge" style="margin: 0 auto 24px;">07 // CARL SAGAN</div>
+        <p class="quote-text">"Mira ese punto. Eso es aquí. Eso es nuestro hogar. Eso somos nosotros. La Tierra es el único mundo conocido hasta ahora que alberga vida. No hay ningún otro lugar al que nuestra especie pueda migrar. Cuidar este pálido punto azul es nuestra mayor responsabilidad."</p>
+        <div class="quote-author">Carl Sagan // Pale Blue Dot</div>
+        <div style="margin-top: 35px; display: flex; justify-content: center; gap: 16px;">
+          <div class="slide-badge" style="margin: 0; border-color: var(--cyan);">CONSERVAR</div>
+          <div class="slide-badge" style="margin: 0; border-color: var(--emerald); color: var(--emerald);">COMPRENDER</div>
+          <div class="slide-badge" style="margin: 0; border-color: var(--gold); color: var(--gold);">PROTEGER</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom HUD Footer -->
+  <footer class="hud-footer">
+    <div class="slide-counter">
+      SECUENCIA <span class="current" id="current-slide-num">01</span> / 07
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-circle" id="prev-btn" title="Anterior (Flecha Izquierda)">❮</button>
+      <button class="btn-circle" id="next-btn" title="Siguiente (Flecha Derecha / Espacio)">❯</button>
+    </div>
+  </footer>
+
+  <!-- Three.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    // --- THREE.JS CINEMATIC 3D EARTH SCENE ---
+    const canvasContainer = document.getElementById('webgl-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 2.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    canvasContainer.appendChild(renderer.domElement);
+
+    // Starfield Background
+    const starsCount = 1800;
+    const starGeometry = new THREE.BufferGeometry();
+    const starPositions = new Float32Array(starsCount * 3);
+    for (let i = 0; i < starsCount * 3; i += 3) {
+      starPositions[i] = (Math.random() - 0.5) * 60;
+      starPositions[i+1] = (Math.random() - 0.5) * 60;
+      starPositions[i+2] = (Math.random() - 0.5) * 60;
+    }
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMaterial = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.08, transparent: true, opacity: 0.8 });
+    const starField = new THREE.Points(starGeometry, starMaterial);
+    scene.add(starField);
+
+    // Earth Sphere Group
+    const earthGroup = new THREE.Group();
+    scene.add(earthGroup);
+
+    // Procedural Earth Textures using Canvas
+    function createEarthTexture() {
+      const c = document.createElement('canvas');
+      c.width = 2048;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+      // Ocean deep blue
+      const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+      grad.addColorStop(0, '#0a192f');
+      grad.addColorStop(0.5, '#0b3c5d');
+      grad.addColorStop(1, '#0a192f');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Continents painterly shapes
+      ctx.fillStyle = '#1e392a';
+      // Africa / Europe
+      ctx.beginPath();
+      ctx.ellipse(1050, 480, 180, 260, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(1120, 260, 140, 120, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Americas
+      ctx.fillStyle = '#2d5a3f';
+      ctx.beginPath();
+      ctx.ellipse(450, 320, 160, 190, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(620, 680, 120, 200, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Asia & Australia
+      ctx.fillStyle = '#224a35';
+      ctx.beginPath();
+      ctx.ellipse(1450, 340, 280, 180, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(1550, 720, 110, 90, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Polar Caps
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.ellipse(c.width / 2, 40, c.width, 50, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(c.width / 2, c.height - 30, c.width, 60, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Clouds Texture
+    function createCloudTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(0,0,0,0)';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      for (let i = 0; i < 40; i++) {
+        const x = Math.random() * c.width;
+        const y = 80 + Math.random() * (c.height - 160);
+        const rx = 40 + Math.random() * 120;
+        const ry = 15 + Math.random() * 40;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, Math.random() * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Earth Sphere
+    const earthGeo = new THREE.SphereGeometry(1, 64, 64);
+    const earthMat = new THREE.MeshPhongMaterial({
+      map: createEarthTexture(),
+      shininess: 25,
+      specular: new THREE.Color(0x38bdf8),
+    });
+    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+    earthGroup.add(earthMesh);
+
+    // Cloud Sphere
+    const cloudGeo = new THREE.SphereGeometry(1.015, 64, 64);
+    const cloudMat = new THREE.MeshStandardMaterial({
+      map: createCloudTexture(),
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending
+    });
+    const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+    earthGroup.add(cloudMesh);
+
+    // Atmospheric Glow Halo
+    const atmosphereGeo = new THREE.SphereGeometry(1.15, 64, 64);
+    const atmosphereMat = new THREE.ShaderMaterial({
+      vertexShader: `
+        varying vec3 vNormal;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal;
+        void main() {
+          float intensity = pow(0.65 - dot(vNormal, vec3(0, 0, 1.0)), 2.0);
+          gl_FragColor = vec4(0.22, 0.74, 0.97, 1.0) * intensity * 1.5;
+        }
+      `,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      transparent: true
+    });
+    const atmosphereMesh = new THREE.Mesh(atmosphereGeo, atmosphereMat);
+    earthGroup.add(atmosphereMesh);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0x0f172a, 1.5);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    sunLight.position.set(5, 3, 5);
+    scene.add(sunLight);
+
+    // Target Camera Positions for Cinematic Travel
+    let targetCam = { x: 0, y: 0, z: 2.8 };
+    let targetEarthRotY = 0;
+
+    // Animation Loop
+    let clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+
+      // Earth Idle Rotation
+      earthMesh.rotation.y += 0.05 * delta;
+      cloudMesh.rotation.y += 0.07 * delta;
+      starField.rotation.y += 0.005 * delta;
+
+      // Smooth Camera & Earth Group Interpolation (Cinematic Lerp)
+      camera.position.x += (targetCam.x - camera.position.x) * 0.05;
+      camera.position.y += (targetCam.y - camera.position.y) * 0.05;
+      camera.position.z += (targetCam.z - camera.position.z) * 0.05;
+      camera.lookAt(0, 0, 0);
+
+      earthGroup.rotation.y += (targetEarthRotY - earthGroup.rotation.y) * 0.05;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- PROCEDURAL CINEMATIC WEB AUDIO SYNTHESIZER ---
+    let audioCtx = null;
+    let isAudioPlaying = false;
+    let synthNodes = [];
+
+    function startCinematicAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      // Celestial ambient chord (C minor 9 / space drone: C2, G2, Eb3, Bb3, D4)
+      const freqs = [65.41, 98.00, 155.56, 233.08, 293.66];
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 3);
+      masterGain.connect(audioCtx.destination);
+
+      synthNodes.push(masterGain);
+
+      freqs.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(450 + idx * 80, audioCtx.currentTime);
+
+        // LFO for subtle celestial breathing
+        const lfo = audioCtx.createOscillator();
+        lfo.frequency.setValueAtTime(0.15 + idx * 0.05, audioCtx.currentTime);
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        lfo.connect(lfoGain);
+        lfoGain.connect(oscGain.gain);
+        lfo.start();
+
+        oscGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+
+        osc.connect(filter);
+        filter.connect(oscGain);
+        oscGain.connect(masterGain);
+
+        osc.start();
+        synthNodes.push(osc, lfo);
+      });
+
+      isAudioPlaying = true;
+    }
+
+    function stopCinematicAudio() {
+      if (synthNodes.length > 0 && audioCtx) {
+        synthNodes.forEach(node => {
+          try { node.stop ? node.stop() : node.disconnect(); } catch (e) {}
+        });
+        synthNodes = [];
+      }
+      isAudioPlaying = false;
+    }
+
+    function playWhooshSound() {
+      if (!isAudioPlaying || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.6);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(600, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.65);
+      } catch (e) {}
+    }
+
+    // --- SLIDES NAVIGATION SYSTEM ---
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+    let autoplayInterval = null;
+
+    const currentSlideNumEl = document.getElementById('current-slide-num');
+    const progressBar = document.getElementById('progress-bar');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= totalSlides) index = totalSlides - 1;
+
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      const targetSlideEl = slides[currentSlide];
+      targetSlideEl.classList.add('active');
+
+      // Update 3D Camera & Rotation from data-attributes
+      targetCam.x = parseFloat(targetSlideEl.dataset.camX || 0);
+      targetCam.y = parseFloat(targetSlideEl.dataset.camY || 0);
+      targetCam.z = parseFloat(targetSlideEl.dataset.camZ || 2.8);
+      targetEarthRotY = parseFloat(targetSlideEl.dataset.rotY || 0);
+
+      // UI HUD Updates
+      currentSlideNumEl.textContent = String(currentSlide + 1).padStart(2, '0');
+      progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      playWhooshSound();
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        goToSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        goToSlide(currentSlide - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    // Audio Toggle
+    const audioToggleBtn = document.getElementById('audio-toggle');
+    const audioLabel = document.getElementById('audio-label');
+    audioToggleBtn.addEventListener('click', () => {
+      if (!isAudioPlaying) {
+        startCinematicAudio();
+        audioToggleBtn.classList.add('active');
+        audioLabel.textContent = 'SONIDO: ON';
+      } else {
+        stopCinematicAudio();
+        audioToggleBtn.classList.remove('active');
+        audioLabel.textContent = 'SONIDO: OFF';
+      }
+    });
+
+    // Autoplay (Cine Mode)
+    const autoplayToggleBtn = document.getElementById('autoplay-toggle');
+    autoplayToggleBtn.addEventListener('click', () => {
+      if (autoplayInterval) {
+        clearInterval(autoplayInterval);
+        autoplayInterval = null;
+        autoplayToggleBtn.classList.remove('active');
+        autoplayToggleBtn.innerHTML = '<span>▶ CINE MODE</span>';
+      } else {
+        if (!isAudioPlaying) {
+          startCinematicAudio();
+          audioToggleBtn.classList.add('active');
+          audioLabel.textContent = 'SONIDO: ON';
+        }
+        autoplayToggleBtn.classList.add('active');
+        autoplayToggleBtn.innerHTML = '<span>⏸ PAUSAR</span>';
+        autoplayInterval = setInterval(() => {
+          const next = (currentSlide + 1) % totalSlides;
+          goToSlide(next);
+        }, 8000);
+      }
+    });
+
+    // Fullscreen Toggle
+    const fullscreenToggleBtn = document.getElementById('fullscreen-toggle');
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+    fullscreenToggleBtn.addEventListener('click', toggleFullscreen);
+
+    // Initial state
+    goToSlide(0);
+  </script>
+</body>
+</html>

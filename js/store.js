@@ -1,4 +1,4 @@
-// Supabase client and data store configuration (Refreshed)
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 
 const SUPABASE_URL = 'https://ltvyeacznltoyduetrha.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_o-RRQzPpu4tg-0AMLUK2ug_LLMONMIw';

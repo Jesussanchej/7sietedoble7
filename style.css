@@ -207,11 +207,13 @@ nav.nav-links a:hover::after, nav.nav-links a.active::after {
 }
 
 .hero-title {
-  font-size: clamp(3rem, 7vw, 6.5rem);
-  line-height: 0.92;
+  font-size: clamp(2.5rem, 5.5vw, 5.2rem);
+  line-height: 0.95;
   font-weight: 800;
   margin-bottom: 24px;
   letter-spacing: -0.04em;
+  max-width: 100%;
+  word-break: normal;
 }
 
 .hero-desc {
@@ -659,26 +661,17 @@ section {
   align-items: center;
 }
 
-/* Coverflow 3D Carousel / Slider en Perspectiva */
-.category-scroll-wrapper {
-  perspective: 1200px;
-  overflow: visible;
-  padding: 40px 0;
-}
-
 .category-horizontal-scroll {
   display: flex;
-  gap: 28px;
+  gap: 32px;
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 30px 50px;
+  padding-bottom: 16px;
   width: 100%;
-  transform-style: preserve-3d;
-  align-items: center;
 }
 
 .category-horizontal-scroll::-webkit-scrollbar {
@@ -690,21 +683,7 @@ section {
   min-width: 320px;
   max-width: 320px;
   width: 320px;
-  scroll-snap-align: center;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease, filter 0.5s ease, box-shadow 0.5s ease;
-  transform: scale(0.82) translateZ(-80px) rotateY(18deg);
-  opacity: 0.5;
-  filter: brightness(60%) blur(0.5px);
-  box-shadow: 0 15px 35px rgba(0,0,0,0.8);
-}
-
-.category-horizontal-scroll .design-card.coverflow-center {
-  transform: scale(1.05) translateZ(0px) rotateY(0deg);
-  opacity: 1;
-  filter: brightness(100%) blur(0px);
-  z-index: 10;
-  box-shadow: 0 30px 60px rgba(0,0,0,0.95), 0 0 35px rgba(255,255,255,0.18);
-  border-color: rgba(255,255,255,0.5);
+  scroll-snap-align: start;
 }
 
 .scroll-arrow-btn {
@@ -759,11 +738,25 @@ section {
 
 /* Responsive */
 @media(max-width: 968px) {
+  .category-horizontal-scroll {
+    gap: 12px !important;
+    padding: 20px calc(50% - 130px) !important;
+    scroll-snap-type: x mandatory !important;
+  }
   .category-horizontal-scroll .design-card {
-    flex: 0 0 320px !important;
-    min-width: 320px !important;
-    max-width: 320px !important;
-    width: 320px !important;
+    flex: 0 0 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    width: 260px !important;
+    transform: scale(0.85) !important;
+    opacity: 0.65 !important;
+    filter: brightness(75%) !important;
+    transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease !important;
+  }
+  .category-horizontal-scroll .design-card.coverflow-center {
+    transform: scale(1) !important;
+    opacity: 1 !important;
+    filter: brightness(100%) !important;
   }
 
 @media(max-width: 968px) {
@@ -932,13 +925,24 @@ section {
     padding: 18px;
   }
   .category-horizontal-scroll {
-    gap: 20px;
+    gap: 12px !important;
+    padding: 20px calc(50% - 130px) !important;
+    scroll-snap-type: x mandatory !important;
   }
   .category-horizontal-scroll .design-card {
-    flex: 0 0 280px !important;
-    min-width: 280px !important;
-    max-width: 280px !important;
-    width: 280px !important;
+    flex: 0 0 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    width: 260px !important;
+    transform: scale(0.85) !important;
+    opacity: 0.65 !important;
+    filter: brightness(75%) !important;
+    transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease !important;
+  }
+  .category-horizontal-scroll .design-card.coverflow-center {
+    transform: scale(1) !important;
+    opacity: 1 !important;
+    filter: brightness(100%) !important;
   }
   .scroll-arrow-btn {
     display: none;

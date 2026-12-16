@@ -41,7 +41,7 @@ function initStudio2D() {
         const copPrice = Math.round(currentPrice * 3490.17);
         const formattedCop = copPrice.toLocaleString('es-CO');
         const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}\n• Precio: $${currentPrice.toFixed(2)} USD ($${formattedCop} COP)`;
-        waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
+        waBtn.href = `https://wa.me/573124205188?text=${encodeURIComponent(msg)}`;
     }
 
     function calculatePrice(modelText) {
@@ -181,12 +181,7 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                                     </div>
                                     <div>
                                         <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
-                                            <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}', '${d.image}')" style="width: 100%; justify-content: center; margin-bottom: 8px; border-color: var(--accent); color: var(--accent);">Ver en Studio 2D</button>
-                                            <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
-                                            <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
-                                                <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
-                                                <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
-                                            </div>
+                                            <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}', '${d.image}')" style="width: 100%; justify-content: center; border-color: var(--accent); color: var(--accent); padding: 12px; font-weight: 700;">Ver en Studio 2D &rarr;</button>
                                         </div>
                                     </div>
                                 </div>
@@ -212,12 +207,8 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                                         </div>
                                         <div>
                                             <div class="product-footer">
-                                                <span class="product-price" style="font-size: 0.8rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: var(--font-sans);">SOLICITAR VÍA:</span>
-                                                <div style="display: flex; gap: 8px;">
-                                                    <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de este diseño: ' + d.name)}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px;" title="Solicitar por WhatsApp">WhatsApp</a>
-                                                    <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px;" title="Solicitar por Instagram">Instagram</a>
-                                                </div>
-                                            </div>
+                                            <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${d.name}', '${d.image}')" style="width: 100%; justify-content: center; border-color: var(--accent); color: var(--accent); padding: 12px; font-weight: 700;">Ver en Studio 2D &rarr;</button>
+                                        </div>
                                         </div>
                                     </div>
                                 </div>
@@ -345,7 +336,7 @@ export async function renderProducts() {
                     <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
                         <span class="product-price" style="font-size: 0.95rem;">$${usdPrice.toFixed(2)} USD <small style="display:block; font-size:0.75rem; color:var(--text-muted); font-family:var(--font-sans);">$${formattedCop} COP</small></span>
                         <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
-                            <a href="https://wa.me/573222907384?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name + ' ($' + usdPrice.toFixed(2) + ' USD / $' + formattedCop + ' COP)')}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
+                            <a href="https://wa.me/573124205188?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name + ' ($' + usdPrice.toFixed(2) + ' USD / $' + formattedCop + ' COP)')}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por WhatsApp">WhatsApp</a>
                             <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 10px 14px; flex: 1; text-align: center;" title="Solicitar por Instagram">Instagram</a>
                         </div>
                     </div>

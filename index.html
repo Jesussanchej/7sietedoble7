@@ -25,10 +25,28 @@
             transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
             width: 100%;
         }
-        .design-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-8px) scale(1.015);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        .design-card .product-img-wrapper {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #242424 0%, #0c0c0c 65%, #020202 100%);
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .design-card .product-img-wrapper img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 30px rgba(255, 255, 255, 0.18)) contrast(115%);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .design-card:hover .product-img-wrapper img {
+            transform: scale(1.08);
+            filter: drop-shadow(0 20px 35px rgba(255, 255, 255, 0.28)) contrast(120%);
         }
         /* Glassmorphism & Advanced UI Glow Effects */
         .glass-panel {
@@ -95,7 +113,7 @@
         </nav>
         <div class="nav-actions">
             <input type="text" id="desktop-search-input" class="desktop-search" placeholder="Buscar en la tienda..." oninput="window.globalSearch(this.value)">
-            <a href="https://wa.me/573222907384" target="_blank" class="admin-link-btn header-wa-btn" title="WhatsApp Oficial">WhatsApp</a>
+            <a href="https://wa.me/573124205188" target="_blank" class="admin-link-btn header-wa-btn" title="WhatsApp Oficial">WhatsApp</a>
             <a href="https://instagram.com/7doblesiete7" target="_blank" class="admin-link-btn header-ig-btn" title="Instagram Oficial">Instagram</a>
         </div>
     </header>
@@ -117,10 +135,10 @@
         <img src="maria.jpeg" alt="7SIETEDOBLE7 Hero" class="hero-bg-image" id="hero-bg">
         <div class="hero-content">
             <div class="hero-subtitle">Edición Limitada / Oversized Fit</div>
-            <h1 class="hero-title">SILUETAS EXTREMAS.<br>NEGRO ABSOLUTO.</h1>
+            <h1 class="hero-title">TU CAMISETA SOÑADA.<br>HECHA REALIDAD.</h1>
             <p class="hero-desc">Camisetas oversized de alto gramaje diseñadas con precisión milimétrica y algodón orgánico pesado. Explora nuestros diseños y personaliza tu identidad.</p>
             <a href="#catalog" class="btn-primary">Explorar Colección &darr;</a>
-        </div>
+            </div>
     </section>
 
     <!-- Marquee Ticker -->

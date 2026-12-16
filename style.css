@@ -919,13 +919,13 @@ section {
   }
   .product-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 14px !important;
   }
   .product-img-wrapper {
-    height: 280px;
+    height: 240px !important;
   }
   .product-info {
-    padding: 18px;
+    padding: 14px !important;
   }
   .category-horizontal-scroll {
     gap: 12px !important;

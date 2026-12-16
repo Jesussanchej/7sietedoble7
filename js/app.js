@@ -39,22 +39,21 @@ function initStudio2D() {
     function updateWhatsAppLink() {
         if (!waBtn) return;
         const size = (sizeSelect && sizeSelect.value) || 'L';
-        const copPrice = Math.round(currentPrice * 3490.17);
-        const formattedCop = copPrice.toLocaleString('es-CO');
-        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}\n• Precio: $${currentPrice.toFixed(2)} USD ($${formattedCop} COP)`;
+        const formattedCop = currentPrice.toLocaleString('es-CO');
+        const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}\n• Precio: $${formattedCop} COP`;
         waBtn.href = `https://wa.me/573124205188?text=${encodeURIComponent(msg)}`;
     }
 
     function calculatePrice(modelText) {
         if (modelText.toLowerCase().includes('oversized')) {
-            currentPrice = 18.00;
+            currentPrice = 50000;
         } else {
-            currentPrice = 15.00;
+            currentPrice = 40000;
         }
         if (priceDisplay) {
-            const copPrice = Math.round(currentPrice * 3490.17);
-            const formattedCop = copPrice.toLocaleString('es-CO');
-            priceDisplay.textContent = `$${currentPrice.toFixed(2)} USD / $${formattedCop} COP`;
+            const formattedCop = currentPrice.toLocaleString('es-CO');
+            const usdApprox = (currentPrice / 4000).toFixed(2);
+            priceDisplay.textContent = `$${formattedCop} COP (~$${usdApprox} USD)`;
         }
     }
 

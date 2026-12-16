@@ -9,7 +9,7 @@
   --border-hover: rgba(255, 255, 255, 0.4);
   --font-heading: 'Syne', -apple-system, sans-serif;
   --font-sans: 'Inter', -apple-system, sans-serif;
-  --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {

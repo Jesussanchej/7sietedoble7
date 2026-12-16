@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 function initStudio2D() {
+    // Studio 2D Interactive Customizer Module (Refreshed)
     const modelSelect = document.getElementById('custom-model-select');
     const previewShirtImg = document.getElementById('preview-shirt-img');
     const previewDesignImg = document.getElementById('preview-design-img');

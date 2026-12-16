@@ -38,7 +38,7 @@ function initStudio2D() {
     function updateWhatsAppLink() {
         if (!waBtn) return;
         const size = (sizeSelect && sizeSelect.value) || 'L';
-        const copPrice = currentPrice * 4200; // Tasa estimada COP
+        const copPrice = Math.round(currentPrice * 3490.17);
         const formattedCop = copPrice.toLocaleString('es-CO');
         const msg = `Hola 7DOBLESIETE7, quiero solicitar una camiseta personalizada:\n• Camiseta Base: ${selectedModelName}\n• Diseño Estampado: ${selectedDesignTitle}\n• Talla: ${size}\n• Precio: $${currentPrice.toFixed(2)} USD ($${formattedCop} COP)`;
         waBtn.href = `https://wa.me/573222907384?text=${encodeURIComponent(msg)}`;
@@ -51,7 +51,7 @@ function initStudio2D() {
             currentPrice = 15.00;
         }
         if (priceDisplay) {
-            const copPrice = currentPrice * 4200;
+            const copPrice = Math.round(currentPrice * 3490.17);
             const formattedCop = copPrice.toLocaleString('es-CO');
             priceDisplay.textContent = `$${currentPrice.toFixed(2)} USD / $${formattedCop} COP`;
         }
@@ -106,8 +106,8 @@ function initLenisAndGSAP() {
             y: 100
         });
 
-        // Stagger reveal for section titles
-        gsap.utils.toArray('.section-title').forEach(title => {
+        // Stagger reveal for section titles and category titles
+        gsap.utils.toArray('.section-title, .category-title').forEach(title => {
             gsap.from(title, {
                 scrollTrigger: {
                     trigger: title,
@@ -155,8 +155,8 @@ export async function renderCategorizedDesigns(searchQuery = '') {
 
     container.innerHTML = categories.map((cat, catIndex) => {
         const catDesigns = categoriesMap[cat];
-        const limitedDesigns = catDesigns.slice(0, 20);
-        const extraDesigns = catDesigns.slice(20);
+        const limitedDesigns = catDesigns.slice(0, 15);
+        const extraDesigns = catDesigns.slice(15);
         const hasMore = extraDesigns.length > 0;
 
         return `
@@ -299,7 +299,7 @@ export async function renderProducts() {
 
     grid.innerHTML = visibleProducts.map((p, index) => {
         const usdPrice = parseFloat(p.price) || 0;
-        const copPrice = usdPrice * 4200;
+        const copPrice = Math.round(usdPrice * 3490.17);
         const formattedCop = copPrice.toLocaleString('es-CO');
         return `
         <div class="product-card" data-id="${p.id}" style="opacity: 1;" id="prod-card-${index}">

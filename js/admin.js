@@ -44,7 +44,7 @@ window.logoutAdmin = function() {
 async function loadDashboard() {
     await renderAdminDesigns();
     await renderAdminProducts();
-    renderCategoryDropdowns();
+    await renderCategoryDropdowns();
     initAdminDesignForm();
     initAdminProductForm();
     initCategoryForm();
@@ -108,11 +108,11 @@ function initAdminProductForm() {
 async function saveAndFinishProduct(name, price, image, form) {
     const newProd = {
         id: 's7-' + Date.now().toString().slice(-4),
-        name,
+        name: name.toUpperCase(),
         price,
         category: 'T-Shirts',
         image,
-        description: 'Camiseta oversized de algodón orgánico pesado.',
+        description: 'CAMISETA OVERSIZED DE ALGODÓN ORGÁNICO PESADO.',
         sizes: ['S', 'M', 'L', 'XL'],
         featured: true
     };
@@ -120,7 +120,7 @@ async function saveAndFinishProduct(name, price, image, form) {
     await saveProduct(newProd);
     await renderAdminProducts();
     form.reset();
-    alert('¡Camiseta base añadida con éxito!');
+    alert('¡CAMISETA BASE AÑADIDA CON ÉXITO!');
 }
 
 window.removeAdminProduct = async function(id) {
@@ -130,11 +130,11 @@ window.removeAdminProduct = async function(id) {
     }
 };
 
-function renderCategoryDropdowns() {
+async function renderCategoryDropdowns() {
     const select = document.getElementById('design-category');
     if (!select) return;
 
-    const categories = getCategories();
+    const categories = await getCategories();
     select.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
 }
 
@@ -142,16 +142,16 @@ function initCategoryForm() {
     const form = document.getElementById('add-category-form');
     if (!form) return;
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('new-category-name');
-        const catName = input.value.trim();
+        const catName = input.value.trim().toUpperCase();
         if (!catName) return;
 
-        saveCategory(catName);
-        renderCategoryDropdowns();
+        await saveCategory(catName);
+        await renderCategoryDropdowns();
         input.value = '';
-        alert(`¡Categoría "${catName}" añadida con éxito!`);
+        alert(`¡Categoría "${catName}" añadida y lista para usarse!`);
     });
 }
 
@@ -220,17 +220,17 @@ function initAdminDesignForm() {
 async function saveAndFinishDesign(name, category, image, description, form) {
     const newDesign = {
         id: 'des-' + Date.now().toString().slice(-4),
-        name,
-        category,
+        name: name.toUpperCase(),
+        category: category.toUpperCase(),
         image,
-        description
+        description: description.toUpperCase()
     };
 
     await saveDesign(newDesign);
     await renderAdminDesigns();
     form.reset();
-    renderCategoryDropdowns();
-    alert('¡Diseño subido exitosamente!');
+    await renderCategoryDropdowns();
+    alert('¡DISEÑO SUBIDO EXITOSAMENTE!');
 }
 
 window.removeAdminDesign = async function(id) {

@@ -52,21 +52,30 @@
         .category-block {
             margin-bottom: 80px;
         }
-        .category-title {
-            font-size: 1.5rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
+        .category-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
             margin-bottom: 28px;
-            padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+        .category-title {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
+            text-transform: uppercase;
         }
         .category-title::before {
             content: '';
-            width: 8px;
-            height: 8px;
+            width: 10px;
+            height: 10px;
             background: var(--accent);
             border-radius: 50%;
         }
@@ -75,19 +84,33 @@
 <body>
 
     <!-- Cinematic Header -->
-    <header>
-        <a href="index.html" class="logo">7SIETE<span>DOBLE</span>7</a>
+    <header class="site-header">
+        <div class="logo-row" style="display: contents;">
+            <a href="index.html" class="logo">7SIETE<span>DOBLE</span>7</a>
+        </div>
         <nav class="nav-links">
             <a href="#catalog" class="active">Colección</a>
             <a href="#designs">Galería de Diseños</a>
             <a href="#customizer">Studio 2D</a>
         </nav>
-        <div class="nav-actions" style="display: flex; gap: 14px; align-items: center;">
-            <input type="text" id="global-search-input" placeholder="Buscar en la tienda..." style="background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 12px 20px; font-family: var(--font-sans); font-size: 0.95rem; border-radius: 10px; outline: none; width: 300px; transition: var(--transition);" oninput="window.globalSearch(this.value)">
-            <a href="https://wa.me/573222907384" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366;" title="WhatsApp Oficial">WhatsApp</a>
-            <a href="https://instagram.com/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c;" title="Instagram Oficial">Instagram</a>
+        <div class="nav-actions">
+            <input type="text" id="desktop-search-input" class="desktop-search" placeholder="Buscar en la tienda..." oninput="window.globalSearch(this.value)">
+            <a href="https://wa.me/573222907384" target="_blank" class="admin-link-btn header-wa-btn" title="WhatsApp Oficial">WhatsApp</a>
+            <a href="https://instagram.com/7doblesiete7" target="_blank" class="admin-link-btn header-ig-btn" title="Instagram Oficial">Instagram</a>
         </div>
     </header>
+
+    <!-- Mobile Search & Navigation Bar (Below Header on Mobile) -->
+    <div class="mobile-nav-bar">
+        <div class="mobile-search-wrapper">
+            <input type="text" id="mobile-search-input" placeholder="Buscar en la tienda..." oninput="window.globalSearch(this.value)">
+        </div>
+        <div class="mobile-nav-links">
+            <a href="#catalog">Colección</a>
+            <a href="#designs">Galería</a>
+            <a href="#customizer">Studio 2D</a>
+        </div>
+    </div>
 
     <!-- Hero Section with Maria as Model -->
     <section class="hero">

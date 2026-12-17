@@ -45,22 +45,7 @@ export async function deleteProduct(id) {
   return await getProducts();
 }
 
-const DEFAULT_DESIGNS = [
-  {
-    id: 'des-01',
-    name: 'GOAT 10 / LEYENDA FÚTBOL',
-    category: 'Futbol',
-    image: 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?q=80&w=1000&auto=format&fit=crop',
-    description: 'Homenaje minimalista al dorsal 10 histórico. Estampado serigráfico de alta durabilidad.'
-  },
-  {
-    id: 'des-02',
-    name: 'CYBERPUNK TOKYO SERIES',
-    category: 'Series',
-    image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1000&auto=format&fit=crop',
-    description: 'Inspirado en la estética neo-noir de series futuristas y distopías urbanas.'
-  }
-];
+const DEFAULT_DESIGNS = [];
 
 export async function getDesigns() {
   const { data, error } = await supabase.from('diseños_de_tablas').select('*');

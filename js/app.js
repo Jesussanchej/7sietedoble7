@@ -45,15 +45,17 @@ function initStudio2D() {
     }
 
     function calculatePrice(modelText) {
+        let copVal = 40000;
+        let usdVal = '15$';
         if (modelText.toLowerCase().includes('oversized')) {
-            currentPrice = 50000;
-        } else {
-            currentPrice = 40000;
+            copVal = 50000;
+            usdVal = '18$';
         }
+        currentPrice = copVal;
         if (priceDisplay) {
-            const formattedCop = currentPrice.toLocaleString('es-CO');
-            const usdApprox = (currentPrice / 4000).toFixed(2);
-            priceDisplay.textContent = `$${formattedCop} COP (~$${usdApprox} USD)`;
+            const formattedCop = copVal.toLocaleString('es-CO');
+            priceDisplay.textContent = `${formattedCop} COP / ${usdVal}`;
+            priceDisplay.style.fontSize = '1.25rem';
         }
     }
 

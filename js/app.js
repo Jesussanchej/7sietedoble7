@@ -174,7 +174,7 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                             <div class="design-card ${index === 0 ? 'coverflow-center' : ''}" data-id="${d.id}" id="design-${catIndex}-${index}">
                                 <div class="product-img-wrapper">
                                     <span class="product-badge">${d.category}</span>
-                                    <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
+                                    <img src="${d.image}" alt="${d.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
                                 </div>
                                 <div class="product-info">
                                     <div>
@@ -200,7 +200,7 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                                 <div class="design-card" data-id="${d.id}" style="opacity: 1;">
                                     <div class="product-img-wrapper">
                                         <span class="product-badge">${d.category}</span>
-                                        <img src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
+                                        <img src="${d.image}" alt="${d.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
                                     </div>
                                     <div class="product-info">
                                         <div>
@@ -324,7 +324,7 @@ export async function renderProducts() {
         <div class="product-card" data-id="${p.id}" style="opacity: 1;" id="prod-card-${index}">
             <div class="product-img-wrapper">
                 <span class="product-badge">${p.badge || p.category || 'Oversized'}</span>
-                <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
+                <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
             </div>
             <div class="product-info">
                 <div>

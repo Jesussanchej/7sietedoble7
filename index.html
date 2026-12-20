@@ -1,21 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es" class="lenis lenis-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>7SIETEDOBLE7 (7 Siete Doble 7) — Camisetas Oversized & Studio 2D</title>
-    <meta name="description" content="Tienda oficial de 7SIETEDOBLE7 (7 Siete Doble 7). Venta de camisetas oversized de alto gramaje (280 GSM), diseños exclusivos de fútbol, series, cantantes y Studio 2D para personalización urbana.">
-    <meta name="keywords" content="7SIETEDOBLE7, 7 siete doble 7, camisetas oversized, streetwear, ropa personalizada, estudio 2d, camisetas de algodon pesado, 7doblesiete7">
-    <meta name="author" content="7SIETEDOBLE7">
+  <head>
+    <meta
+      name="google-site-verification"
+      content="j8na8ut787yiMTcbYCc1rHqFC3YPWLy9rMre940vA_o"
+    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      7SIETEDOBLE7 (7 Siete Doble 7) — Camisetas Oversized & Studio 2D
+    </title>
+    <meta
+      name="description"
+      content="Tienda oficial de 7SIETEDOBLE7 (7 Siete Doble 7). Venta de camisetas oversized de alto gramaje (280 GSM), diseños exclusivos de fútbol, series, cantantes y Studio 2D para personalización urbana."
+    />
+    <meta
+      name="keywords"
+      content="7SIETEDOBLE7, 7 siete doble 7, camisetas oversized, streetwear, ropa personalizada, estudio 2d, camisetas de algodon pesado, 7doblesiete7"
+    />
+    <meta name="author" content="7SIETEDOBLE7" />
     <!-- Open Graph / Social Media Meta Tags -->
-    <meta property="og:title" content="7SIETEDOBLE7 — Camisetas Oversized & Studio 2D">
-    <meta property="og:description" content="Tu camiseta soñada hecha realidad. Algodón pesado de alta densidad y diseños exclusivos para personalizar tu identidad urbana.">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="maria.jpeg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <meta
+      property="og:title"
+      content="7SIETEDOBLE7 — Camisetas Oversized & Studio 2D"
+    />
+    <meta
+      property="og:description"
+      content="Tu camiseta soñada hecha realidad. Algodón pesado de alta densidad y diseños exclusivos para personalizar tu identidad urbana."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="maria.jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
     <!-- GSAP, Lenis, Lucide Icons & Canvas Confetti CDNs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
@@ -23,348 +44,895 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
-        .design-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
-            width: 100%;
-        }
-        .design-card .product-img-wrapper {
-            position: relative;
-            width: 100%;
-            height: 380px;
-            overflow: hidden;
-            background: radial-gradient(circle at center, #242424 0%, #0c0c0c 65%, #020202 100%);
-            border-top-left-radius: 16px;
-            border-top-right-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .design-card .product-img-wrapper img {
-            width: 85%;
-            height: 85%;
-            object-fit: contain;
-            filter: drop-shadow(0 15px 30px rgba(255, 255, 255, 0.18)) contrast(115%);
-            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .design-card:hover .product-img-wrapper img {
-            transform: scale(1.08);
-            filter: drop-shadow(0 20px 35px rgba(255, 255, 255, 0.28)) contrast(120%);
-        }
-        /* Glassmorphism & Advanced UI Glow Effects */
-        .glass-panel {
-            background: rgba(8, 8, 8, 0.75);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .glow-effect {
-            position: relative;
-        }
-        .glow-effect::after {
-            content: '';
-            position: absolute;
-            inset: -1px;
-            background: linear-gradient(45deg, rgba(255,255,255,0.2), transparent, rgba(255,255,255,0.1));
-            border-radius: inherit;
-            z-index: -1;
-            pointer-events: none;
-        }
-        .category-block {
-            margin-bottom: 80px;
-        }
-        .category-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 28px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 20px;
-        }
-        .category-title {
-            font-size: clamp(1.6rem, 3vw, 2.2rem);
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            text-transform: uppercase;
-        }
-        .category-title::before {
-            content: '';
-            width: 10px;
-            height: 10px;
-            background: var(--accent);
-            border-radius: 50%;
-        }
+      .design-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition:
+          transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 0.3s ease;
+        width: 100%;
+      }
+      .design-card .product-img-wrapper {
+        position: relative;
+        width: 100%;
+        height: 380px;
+        overflow: hidden;
+        background: radial-gradient(
+          circle at center,
+          #242424 0%,
+          #0c0c0c 65%,
+          #020202 100%
+        );
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .design-card .product-img-wrapper img {
+        width: 85%;
+        height: 85%;
+        object-fit: contain;
+        filter: drop-shadow(0 15px 30px rgba(255, 255, 255, 0.18))
+          contrast(115%);
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .design-card:hover .product-img-wrapper img {
+        transform: scale(1.08);
+        filter: drop-shadow(0 20px 35px rgba(255, 255, 255, 0.28))
+          contrast(120%);
+      }
+      /* Glassmorphism & Advanced UI Glow Effects */
+      .glass-panel {
+        background: rgba(8, 8, 8, 0.75);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .glow-effect {
+        position: relative;
+      }
+      .glow-effect::after {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        background: linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.2),
+          transparent,
+          rgba(255, 255, 255, 0.1)
+        );
+        border-radius: inherit;
+        z-index: -1;
+        pointer-events: none;
+      }
+      .category-block {
+        margin-bottom: 80px;
+      }
+      .category-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 28px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+      }
+      .category-title {
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-transform: uppercase;
+      }
+      .category-title::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        background: var(--accent);
+        border-radius: 50%;
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <!-- Cinematic Header -->
     <header class="site-header">
-        <div class="logo-row" style="display: contents;">
-            <a href="index.html" class="logo">7SIETE<span>DOBLE</span>7</a>
-        </div>
-        <nav class="nav-links">
-            <a href="#catalog" class="active">Colección</a>
-            <a href="#designs">Galería de Diseños</a>
-            <a href="#customizer">Studio 2D</a>
-        </nav>
-        <div class="nav-actions">
-            <input type="text" id="desktop-search-input" class="desktop-search" placeholder="Buscar en la tienda..." oninput="window.globalSearch(this.value)">
-            <button id="wishlist-toggle-btn" class="admin-link-btn" onclick="window.toggleWishlistDrawer()" title="Favoritos Guardados" style="position: relative;">❤️ Favoritos <span id="wishlist-count" style="background: var(--accent); color: var(--bg); border-radius: 50%; padding: 1px 6px; font-size: 0.65rem; font-weight: 700; margin-left: 4px;">0</span></button>
-            <a href="https://wa.me/573124205188" target="_blank" class="admin-link-btn header-wa-btn" title="WhatsApp Oficial">WhatsApp</a>
-            <a href="https://instagram.com/7doblesiete7" target="_blank" class="admin-link-btn header-ig-btn" title="Instagram Oficial">Instagram</a>
-            <button class="mobile-menu-toggle" onclick="window.toggleMobileMenu()">☰ Menú</button>
-        </div>
-        <!-- Mobile Dropdown Menu Container -->
-        <div id="mobile-dropdown-menu" class="mobile-dropdown-menu">
-            <button onclick="window.toggleWishlistDrawer(); window.toggleMobileMenu();" class="admin-link-btn" style="width: 100%; text-align: center; justify-content: center; display: flex; align-items: center; gap: 8px;">❤️ Favoritos (<span id="mobile-wishlist-count">0</span>)</button>
-            <a href="https://wa.me/573124205188" target="_blank" class="admin-link-btn" style="width: 100%; text-align: center; border-color: #25d366; color: #25d366;">WhatsApp Oficial</a>
-            <a href="https://instagram.com/7doblesiete7" target="_blank" class="admin-link-btn" style="width: 100%; text-align: center; border-color: #e1306c; color: #e1306c;">Instagram Oficial</a>
-            <button onclick="window.openModal('care-modal'); window.toggleMobileMenu();" class="admin-link-btn" style="width: 100%; text-align: center; justify-content: center;">🧼 Guía de Cuidado</button>
-            <button onclick="window.openModal('faq-modal'); window.toggleMobileMenu();" class="admin-link-btn" style="width: 100%; text-align: center; justify-content: center;">❓ Preguntas Frecuentes</button>
-        </div>
+      <div class="logo-row" style="display: contents">
+        <a href="index.html" class="logo">7SIETE<span>DOBLE</span>7</a>
+      </div>
+      <nav class="nav-links">
+        <a href="#catalog" class="active">Colección</a>
+        <a href="#designs">Galería de Diseños</a>
+        <a href="#customizer">Studio 2D</a>
+      </nav>
+      <div class="nav-actions">
+        <input
+          type="text"
+          id="desktop-search-input"
+          class="desktop-search"
+          placeholder="Buscar en la tienda..."
+          oninput="window.globalSearch(this.value)"
+        />
+        <button
+          id="wishlist-toggle-btn"
+          class="admin-link-btn"
+          onclick="window.toggleWishlistDrawer()"
+          title="Favoritos Guardados"
+          style="position: relative"
+        >
+          ❤️ Favoritos
+          <span
+            id="wishlist-count"
+            style="
+              background: var(--accent);
+              color: var(--bg);
+              border-radius: 50%;
+              padding: 1px 6px;
+              font-size: 0.65rem;
+              font-weight: 700;
+              margin-left: 4px;
+            "
+            >0</span
+          >
+        </button>
+        <a
+          href="https://wa.me/573124205188"
+          target="_blank"
+          class="admin-link-btn header-wa-btn"
+          title="WhatsApp Oficial"
+          >WhatsApp</a
+        >
+        <a
+          href="https://instagram.com/7doblesiete7"
+          target="_blank"
+          class="admin-link-btn header-ig-btn"
+          title="Instagram Oficial"
+          >Instagram</a
+        >
+        <button class="mobile-menu-toggle" onclick="window.toggleMobileMenu()">
+          ☰ Menú
+        </button>
+      </div>
+      <!-- Mobile Dropdown Menu Container -->
+      <div id="mobile-dropdown-menu" class="mobile-dropdown-menu">
+        <button
+          onclick="
+            window.toggleWishlistDrawer();
+            window.toggleMobileMenu();
+          "
+          class="admin-link-btn"
+          style="
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+          "
+        >
+          ❤️ Favoritos (<span id="mobile-wishlist-count">0</span>)
+        </button>
+        <a
+          href="https://wa.me/573124205188"
+          target="_blank"
+          class="admin-link-btn"
+          style="
+            width: 100%;
+            text-align: center;
+            border-color: #25d366;
+            color: #25d366;
+          "
+          >WhatsApp Oficial</a
+        >
+        <a
+          href="https://instagram.com/7doblesiete7"
+          target="_blank"
+          class="admin-link-btn"
+          style="
+            width: 100%;
+            text-align: center;
+            border-color: #e1306c;
+            color: #e1306c;
+          "
+          >Instagram Oficial</a
+        >
+        <button
+          onclick="
+            window.openModal('care-modal');
+            window.toggleMobileMenu();
+          "
+          class="admin-link-btn"
+          style="width: 100%; text-align: center; justify-content: center"
+        >
+          🧼 Guía de Cuidado
+        </button>
+        <button
+          onclick="
+            window.openModal('faq-modal');
+            window.toggleMobileMenu();
+          "
+          class="admin-link-btn"
+          style="width: 100%; text-align: center; justify-content: center"
+        >
+          ❓ Preguntas Frecuentes
+        </button>
+      </div>
     </header>
 
     <!-- Mobile Search & Navigation Bar (Below Header on Mobile) -->
     <div class="mobile-nav-bar">
-        <div class="mobile-search-wrapper">
-            <input type="text" id="mobile-search-input" placeholder="Buscar en la tienda..." oninput="window.globalSearch(this.value)">
-        </div>
-        <div class="mobile-nav-links">
-            <a href="#catalog">Colección</a>
-            <a href="#designs">Galería</a>
-            <a href="#customizer">Studio 2D</a>
-        </div>
+      <div class="mobile-search-wrapper">
+        <input
+          type="text"
+          id="mobile-search-input"
+          placeholder="Buscar en la tienda..."
+          oninput="window.globalSearch(this.value)"
+        />
+      </div>
+      <div class="mobile-nav-links">
+        <a href="#catalog">Colección</a>
+        <a href="#designs">Galería</a>
+        <a href="#customizer">Studio 2D</a>
+      </div>
     </div>
 
     <!-- Hero Section with Maria as Model -->
     <section class="hero">
-        <img src="maria.jpeg" alt="7SIETEDOBLE7 Hero" class="hero-bg-image" id="hero-bg">
-        <div class="hero-content">
-            <div class="hero-subtitle">Edición Limitada / Oversized Fit</div>
-            <h1 class="hero-title">TU CAMISETA SOÑADA.<br>HECHA REALIDAD.</h1>
-            <p class="hero-desc">Camisetas oversized de alto gramaje diseñadas con precisión milimétrica y algodón orgánico pesado. Explora nuestros diseños y personaliza tu identidad.</p>
-            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                <a href="#catalog" class="btn-primary">Explorar Colección &darr;</a>
-                <a href="https://wa.me/573124205188?text=Hola%207SIETEDOBLE7%2C%20quiero%20hacer%20un%20dise%C3%B1o%20personalizado%20con%20un%20dise%C3%B1ador" target="_blank" class="btn-primary" style="background: transparent; border: 1px solid var(--accent); color: var(--accent);">Hablar con un Diseñador ↗</a>
-            </div>
-            </div>
+      <img
+        src="maria.jpeg"
+        alt="7SIETEDOBLE7 Hero"
+        class="hero-bg-image"
+        id="hero-bg"
+      />
+      <div class="hero-content">
+        <div class="hero-subtitle">Edición Limitada / Oversized Fit</div>
+        <h1 class="hero-title">TU CAMISETA SOÑADA.<br />HECHA REALIDAD.</h1>
+        <p class="hero-desc">
+          Camisetas oversized de alto gramaje diseñadas con precisión
+          milimétrica y algodón orgánico pesado. Explora nuestros diseños y
+          personaliza tu identidad.
+        </p>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap">
+          <a href="#catalog" class="btn-primary">Explorar Colección &darr;</a>
+          <a
+            href="https://wa.me/573124205188?text=Hola%207SIETEDOBLE7%2C%20quiero%20hacer%20un%20dise%C3%B1o%20personalizado%20con%20un%20dise%C3%B1ador"
+            target="_blank"
+            class="btn-primary"
+            style="
+              background: transparent;
+              border: 1px solid var(--accent);
+              color: var(--accent);
+            "
+            >Hablar con un Diseñador ↗</a
+          >
+        </div>
+      </div>
     </section>
 
     <!-- Marquee Ticker -->
     <div class="marquee">
-        <div class="marquee-content">
-            <span>// 280 GSM HEAVYWEIGHT COTTON</span>
-            <span>// FÚTBOL & CULTURA POP</span>
-            <span>// SERIES Y CANTANTES</span>
-            <span>// EDICIÓN LIMITADA 7SIETEDOBLE7</span>
-            <span>// 280 GSM HEAVYWEIGHT COTTON</span>
-            <span>// FÚTBOL & CULTURA POP</span>
-            <span>// SERIES Y CANTANTES</span>
-            <span>// EDICIÓN LIMITADA 7SIETEDOBLE7</span>
-        </div>
+      <div class="marquee-content">
+        <span>// 280 GSM HEAVYWEIGHT COTTON</span>
+        <span>// FÚTBOL & CULTURA POP</span>
+        <span>// SERIES Y CANTANTES</span>
+        <span>// EDICIÓN LIMITADA 7SIETEDOBLE7</span>
+        <span>// 280 GSM HEAVYWEIGHT COTTON</span>
+        <span>// FÚTBOL & CULTURA POP</span>
+        <span>// SERIES Y CANTANTES</span>
+        <span>// EDICIÓN LIMITADA 7SIETEDOBLE7</span>
+      </div>
     </div>
 
     <!-- Catalog Section -->
     <section id="catalog">
-        <div class="section-header">
-            <div>
-                <div class="hero-subtitle" style="margin-bottom: 8px;">Prendas Base</div>
-                <h2 class="section-title">Camisetas Disponibles</h2>
-            </div>
-            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">CATÁLOGO OFICIAL 2026</span>
+      <div class="section-header">
+        <div>
+          <div class="hero-subtitle" style="margin-bottom: 8px">
+            Prendas Base
+          </div>
+          <h2 class="section-title">Camisetas Disponibles</h2>
         </div>
-        <div class="product-grid" id="product-grid">
-            <!-- Dynamic products loaded from store.js -->
-        </div>
-        <div id="catalog-load-more-container" style="text-align: center; margin-top: 50px; display: none;">
-            <button class="btn-primary" id="load-more-products-btn" onclick="window.loadMoreProducts()">Ver más camisetas (<span>0</span> restantes)</button>
-        </div>
+        <span
+          style="
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+          "
+          >CATÁLOGO OFICIAL 2026</span
+        >
+      </div>
+      <div class="product-grid" id="product-grid">
+        <!-- Dynamic products loaded from store.js -->
+      </div>
+      <div
+        id="catalog-load-more-container"
+        style="text-align: center; margin-top: 50px; display: none"
+      >
+        <button
+          class="btn-primary"
+          id="load-more-products-btn"
+          onclick="window.loadMoreProducts()"
+        >
+          Ver más camisetas (<span>0</span> restantes)
+        </button>
+      </div>
     </section>
 
     <!-- Designs Showcase Gallery Section (Below Catalog) -->
-    <section id="designs" style="border-top: 1px solid var(--border);">
-        <div class="section-header" style="margin-bottom: 30px;">
-            <div>
-                <div class="hero-subtitle" style="margin-bottom: 8px;">Arte & Colección</div>
-                <h2 class="section-title">Galería de Diseños por Categoría</h2>
-            </div>
-            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">EXCLUSIVOS 7SD7</span>
+    <section id="designs" style="border-top: 1px solid var(--border)">
+      <div class="section-header" style="margin-bottom: 30px">
+        <div>
+          <div class="hero-subtitle" style="margin-bottom: 8px">
+            Arte & Colección
+          </div>
+          <h2 class="section-title">Galería de Diseños por Categoría</h2>
         </div>
+        <span
+          style="
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+          "
+          >EXCLUSIVOS 7SD7</span
+        >
+      </div>
 
-        <div id="designs-categories-container">
-            <!-- Dynamic rendered category blocks -->
-        </div>
+      <div id="designs-categories-container">
+        <!-- Dynamic rendered category blocks -->
+      </div>
     </section>
 
     <!-- Customizer Studio 2D Section -->
     <section id="customizer" class="customizer-section">
-        <div class="section-header">
-            <h2 class="section-title">Studio 2D Pro</h2>
-            <span style="font-size:0.85rem; letter-spacing:0.1em; color:var(--text-muted);">ELIGE TU MODELO Y TALLA DISPONIBLE</span>
-        </div>
-        <div class="customizer-container">
-            <div class="customizer-preview" id="preview-2d-container" style="background: #080808; padding: 20px;">
-                <div class="preview-shirt-2d" id="preview-2d-shirt" style="position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
-                    <img id="preview-shirt-img" src="overzise_negra.jpeg" alt="Camiseta Base" style="max-height: 420px; max-width: 100%; object-fit: contain; border-radius: 12px; filter: drop-shadow(0 20px 30px rgba(0,0,0,0.7));" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
-                    <div id="preview-design-overlay-box" class="studio-design-box" style="position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%); width: 185px; height: 185px; display: flex; justify-content: center; align-items: center; border-radius: 0; overflow: hidden; background: transparent; border: none; box-shadow: none;">
-                        <img id="preview-design-img" src="" alt="Diseño" style="width: 100%; height: 100%; object-fit: contain; display: none;">
-                        <span id="preview-design-placeholder" style="font-size: 0.6rem; color: #fff; text-align: center; padding: 6px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; text-shadow: 0 2px 6px rgba(0,0,0,0.9); background: rgba(0,0,0,0.6); border-radius: 4px;">Elige diseño ⬇️</span>
-                    </div>
-                </div>
+      <div class="section-header">
+        <h2 class="section-title">Studio 2D Pro</h2>
+        <span
+          style="
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+          "
+          >ELIGE TU MODELO Y TALLA DISPONIBLE</span
+        >
+      </div>
+      <div class="customizer-container">
+        <div
+          class="customizer-preview"
+          id="preview-2d-container"
+          style="background: #080808; padding: 20px"
+        >
+          <div
+            class="preview-shirt-2d"
+            id="preview-2d-shirt"
+            style="
+              position: relative;
+              width: 100%;
+              height: 100%;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+            "
+          >
+            <img
+              id="preview-shirt-img"
+              src="overzise_negra.jpeg"
+              alt="Camiseta Base"
+              style="
+                max-height: 420px;
+                max-width: 100%;
+                object-fit: contain;
+                border-radius: 12px;
+                filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.7));
+              "
+              onerror="
+                this.src =
+                  'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'
+              "
+            />
+            <div
+              id="preview-design-overlay-box"
+              class="studio-design-box"
+              style="
+                position: absolute;
+                top: 48%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 185px;
+                height: 185px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                border-radius: 0;
+                overflow: hidden;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+              "
+            >
+              <img
+                id="preview-design-img"
+                src=""
+                alt="Diseño"
+                style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: contain;
+                  display: none;
+                "
+              />
+              <span
+                id="preview-design-placeholder"
+                style="
+                  font-size: 0.6rem;
+                  color: #fff;
+                  text-align: center;
+                  padding: 6px;
+                  text-transform: uppercase;
+                  letter-spacing: 0.05em;
+                  font-weight: 600;
+                  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+                  background: rgba(0, 0, 0, 0.6);
+                  border-radius: 4px;
+                "
+                >Elige diseño ⬇️</span
+              >
             </div>
-            <div class="customizer-controls">
-                <div class="control-group">
-                    <label>Modelo de Camiseta</label>
-                    <select id="custom-model-select">
-                        <option value="overzise_negra.jpeg" data-type="oversized">Oversized Negra ($18)</option>
-                        <option value="overzise_blaca.jpeg" data-type="oversized">Oversized Blanca ($18)</option>
-                        <option value="camisa_negra.jpeg" data-type="normal">Camiseta Negra ($15)</option>
-                        <option value="camisa-blanca.jpeg" data-type="normal">Camiseta Blanca ($15)</option>
-                        <option value="camisa_amarilla.jpeg" data-type="normal">Camiseta Amarilla ($15)</option>
-                        <option value="camisa_anaranjada.jpeg" data-type="normal">Camiseta Anaranjada ($15)</option>
-                        <option value="camisa_azul.jpeg" data-type="normal">Camiseta Azul ($15)</option>
-                        <option value="camisa_beige.jpeg" data-type="normal">Camiseta Beige ($15)</option>
-                        <option value="camisa_gris.jpeg" data-type="normal">Camiseta Gris ($15)</option>
-                        <option value="camisa_marrona.jpeg" data-type="normal">Camiseta Marrón ($15)</option>
-                        <option value="camisa_morada.jpeg" data-type="normal">Camiseta Morada ($15)</option>
-                        <option value="camisa_roja.jpeg" data-type="normal">Camiseta Roja ($15)</option>
-                        <option value="camisa_verde.jpeg" data-type="normal">Camiseta Verde ($15)</option>
-                    </select>
-                </div>
-                <div class="control-group">
-                    <label>Seleccionar Talla</label>
-                    <select id="custom-size">
-                        <option value="S">Talla S</option>
-                        <option value="M">Talla M</option>
-                        <option value="L" selected>Talla L</option>
-                        <option value="XL">Talla XL</option>
-                        <option value="XXL">Talla XXL</option>
-                    </select>
-                </div>
-                <div class="control-group">
-                    <label>Precio Total Estimado</label>
-                    <div id="studio-price-display" style="font-family: monospace; font-size: 1.6rem; font-weight: 800; color: var(--accent);">$18.00</div>
-                </div>
-                <div style="margin-top: 12px;">
-                    <span style="display: block; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase;">SOLICITAR PEDIDO VÍA:</span>
-                    <div style="display: flex; gap: 10px;">
-                        <a href="https://wa.me/573124205188?text=Hola%207DOBLESIETE7%2C%20quiero%20solicitar%20este%20modelo" target="_blank" id="custom-wa-btn" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 12px 16px; flex: 1; text-align: center;">WhatsApp</a>
-                        <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 12px 16px; flex: 1; text-align: center;">Instagram</a>
-                    </div>
-                </div>
-            </div>
+          </div>
         </div>
+        <div class="customizer-controls">
+          <div class="control-group">
+            <label>Modelo de Camiseta</label>
+            <select id="custom-model-select">
+              <option value="overzise_negra.jpeg" data-type="oversized">
+                Oversized Negra ($18)
+              </option>
+              <option value="overzise_blaca.jpeg" data-type="oversized">
+                Oversized Blanca ($18)
+              </option>
+              <option value="camisa_negra.jpeg" data-type="normal">
+                Camiseta Negra ($15)
+              </option>
+              <option value="camisa-blanca.jpeg" data-type="normal">
+                Camiseta Blanca ($15)
+              </option>
+              <option value="camisa_amarilla.jpeg" data-type="normal">
+                Camiseta Amarilla ($15)
+              </option>
+              <option value="camisa_anaranjada.jpeg" data-type="normal">
+                Camiseta Anaranjada ($15)
+              </option>
+              <option value="camisa_azul.jpeg" data-type="normal">
+                Camiseta Azul ($15)
+              </option>
+              <option value="camisa_beige.jpeg" data-type="normal">
+                Camiseta Beige ($15)
+              </option>
+              <option value="camisa_gris.jpeg" data-type="normal">
+                Camiseta Gris ($15)
+              </option>
+              <option value="camisa_marrona.jpeg" data-type="normal">
+                Camiseta Marrón ($15)
+              </option>
+              <option value="camisa_morada.jpeg" data-type="normal">
+                Camiseta Morada ($15)
+              </option>
+              <option value="camisa_roja.jpeg" data-type="normal">
+                Camiseta Roja ($15)
+              </option>
+              <option value="camisa_verde.jpeg" data-type="normal">
+                Camiseta Verde ($15)
+              </option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Seleccionar Talla</label>
+            <select id="custom-size">
+              <option value="S">Talla S</option>
+              <option value="M">Talla M</option>
+              <option value="L" selected>Talla L</option>
+              <option value="XL">Talla XL</option>
+              <option value="XXL">Talla XXL</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Precio Total Estimado</label>
+            <div
+              id="studio-price-display"
+              style="
+                font-family: monospace;
+                font-size: 1.6rem;
+                font-weight: 800;
+                color: var(--accent);
+              "
+            >
+              $18.00
+            </div>
+          </div>
+          <div style="margin-top: 12px">
+            <span
+              style="
+                display: block;
+                font-size: 0.75rem;
+                letter-spacing: 0.15em;
+                color: var(--text-muted);
+                margin-bottom: 10px;
+                text-transform: uppercase;
+              "
+              >SOLICITAR PEDIDO VÍA:</span
+            >
+            <div style="display: flex; gap: 10px">
+              <a
+                href="https://wa.me/573124205188?text=Hola%207DOBLESIETE7%2C%20quiero%20solicitar%20este%20modelo"
+                target="_blank"
+                id="custom-wa-btn"
+                class="admin-link-btn"
+                style="
+                  border-color: #25d366;
+                  color: #25d366;
+                  padding: 12px 16px;
+                  flex: 1;
+                  text-align: center;
+                "
+                >WhatsApp</a
+              >
+              <a
+                href="https://ig.me/m/7doblesiete7"
+                target="_blank"
+                class="admin-link-btn"
+                style="
+                  border-color: #e1306c;
+                  color: #e1306c;
+                  padding: 12px 16px;
+                  flex: 1;
+                  text-align: center;
+                "
+                >Instagram</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Brand Manifesto combined with Roger Showcase (Full Width & Right Edge) -->
-    <section id="brand" style="padding: 0; width: 100%; margin-top: 80px;">
-        <div style="position: relative; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg-surface); display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; min-height: 600px; box-shadow: 0 30px 60px rgba(0,0,0,0.6);">
-            <div style="padding: 80px 56px; z-index: 2; text-align: left;">
-                <div class="hero-subtitle" style="margin-bottom: 20px; justify-content: flex-start;">Manifiesto 7SIETEDOBLE7</div>
-                <h2 style="font-size: clamp(1.6rem, 2.8vw, 2.4rem); line-height: 1.25; font-weight: 700; margin-bottom: 24px; text-transform: uppercase;">
-                    "LA ROPA NO ES SOLO TELA; ES ARQUITECTURA PORTÁTIL QUE DEFINE TU PRESENCIA ANTES DE DECIR UNA SOLA PALABRA."
-                </h2>
-                <p style="color: var(--text-muted); line-height: 1.8; font-size: 1.05rem;">
-                    Cada pieza en 7SIETEDOBLE7 está concebida bajo estrictos estándares de diseño minimalista industrial. Algodón de alta densidad, costuras reforzadas y siluetas diseñadas para perdurar en el tiempo y destacar en cualquier entorno urbano.
-                </p>
-            </div>
-            <div style="position: relative; height: 100%; min-height: 600px; display: flex; justify-content: flex-end; align-items: flex-end; background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%); overflow: hidden;">
-                <img src="roger.png" alt="Roger - 7SIETEDOBLE7" style="max-height: 640px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 25px 35px rgba(0,0,0,0.9)); position: absolute; right: 0; bottom: 0; z-index: 3;">
-            </div>
+    <section id="brand" style="padding: 0; width: 100%; margin-top: 80px">
+      <div
+        style="
+          position: relative;
+          overflow: hidden;
+          border-top: 1px solid var(--border);
+          border-bottom: 1px solid var(--border);
+          background: var(--bg-surface);
+          display: grid;
+          grid-template-columns: 1.1fr 0.9fr;
+          align-items: center;
+          min-height: 600px;
+          box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+        "
+      >
+        <div style="padding: 80px 56px; z-index: 2; text-align: left">
+          <div
+            class="hero-subtitle"
+            style="margin-bottom: 20px; justify-content: flex-start"
+          >
+            Manifiesto 7SIETEDOBLE7
+          </div>
+          <h2
+            style="
+              font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+              line-height: 1.25;
+              font-weight: 700;
+              margin-bottom: 24px;
+              text-transform: uppercase;
+            "
+          >
+            "LA ROPA NO ES SOLO TELA; ES ARQUITECTURA PORTÁTIL QUE DEFINE TU
+            PRESENCIA ANTES DE DECIR UNA SOLA PALABRA."
+          </h2>
+          <p
+            style="
+              color: var(--text-muted);
+              line-height: 1.8;
+              font-size: 1.05rem;
+            "
+          >
+            Cada pieza en 7SIETEDOBLE7 está concebida bajo estrictos estándares
+            de diseño minimalista industrial. Algodón de alta densidad, costuras
+            reforzadas y siluetas diseñadas para perdurar en el tiempo y
+            destacar en cualquier entorno urbano.
+          </p>
         </div>
+        <div
+          style="
+            position: relative;
+            height: 100%;
+            min-height: 600px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            background: radial-gradient(
+              circle at center,
+              rgba(255, 255, 255, 0.05) 0%,
+              transparent 70%
+            );
+            overflow: hidden;
+          "
+        >
+          <img
+            src="roger.png"
+            alt="Roger - 7SIETEDOBLE7"
+            style="
+              max-height: 640px;
+              width: auto;
+              height: auto;
+              object-fit: contain;
+              filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.9));
+              position: absolute;
+              right: 0;
+              bottom: 0;
+              z-index: 3;
+            "
+          />
+        </div>
+      </div>
     </section>
 
     <!-- Clean Footer -->
-    <footer class="site-footer" style="padding: 40px 24px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 24px; font-size: 0.8rem; color: var(--text-muted); text-align: center; background: var(--bg-surface);">
-        <div style="display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;">
-            <a href="index.html" style="color: var(--text);">Tienda</a>
-            <a href="#customizer" style="color: var(--text);">Studio 2D</a>
-            <button onclick="window.openModal('care-modal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; transition: color 0.3s;">Guía de Cuidado</button>
-            <button onclick="window.openModal('faq-modal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; transition: color 0.3s;">Preguntas Frecuentes</button>
-        </div>
-        <div style="display: flex; justify-content: center; align-items: center; gap: 12px;">
-            <button onclick="window.toggleWishlistDrawer()" style="background: transparent; border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 10px; cursor: pointer; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">❤️ Mis Favoritos (<span id="wishlist-footer-count">0</span>)</button>
-        </div>
-        <div style="font-size: 0.75rem; color: rgba(255,255,255,0.4); border-top: 1px solid var(--border); padding-top: 20px; width: 100%;">&copy; 2026 7SIETEDOBLE7. Todos los derechos reservados.</div>
+    <footer
+      class="site-footer"
+      style="
+        padding: 40px 24px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-align: center;
+        background: var(--bg-surface);
+      "
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: center;
+          gap: 24px;
+          flex-wrap: wrap;
+        "
+      >
+        <a href="index.html" style="color: var(--text)">Tienda</a>
+        <a href="#customizer" style="color: var(--text)">Studio 2D</a>
+        <button
+          onclick="window.openModal('care-modal')"
+          style="
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+          "
+        >
+          Guía de Cuidado
+        </button>
+        <button
+          onclick="window.openModal('faq-modal')"
+          style="
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+          "
+        >
+          Preguntas Frecuentes
+        </button>
+      </div>
+      <div
+        style="
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 12px;
+        "
+      >
+        <button
+          onclick="window.toggleWishlistDrawer()"
+          style="
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+          "
+        >
+          ❤️ Mis Favoritos (<span id="wishlist-footer-count">0</span>)
+        </button>
+      </div>
+      <div
+        style="
+          font-size: 0.75rem;
+          color: rgba(255, 255, 255, 0.4);
+          border-top: 1px solid var(--border);
+          padding-top: 20px;
+          width: 100%;
+        "
+      >
+        &copy; 2026 7SIETEDOBLE7. Todos los derechos reservados.
+      </div>
     </footer>
 
     <!-- Modals for Care Guide and FAQ -->
-    <div id="care-modal" class="cart-drawer" style="right: -440px; left: auto; transition: right 0.4s ease;">
-        <div class="cart-header">
-            <h3 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em;">Guía de Cuidado</h3>
-            <button class="cart-close" onclick="window.closeModal('care-modal')">&times;</button>
-        </div>
-        <div class="cart-body" style="line-height: 1.7; font-size: 0.9rem; color: var(--text-muted);">
-            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">1. Lavado al Revés:</strong> Lava siempre tu camiseta oversized al revés para proteger el diseño y las fibras de algodón pesado de 280 GSM.</p>
-            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">2. Agua Fría:</strong> Usa ciclos de agua fría (máx. 30°C). Evita blanqueadores o químicos abrasivos.</p>
-            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">3. Secado Natural:</strong> Evita secadora eléctrica a alta temperatura; sécala colgada a la sombra para mantener la estructura y rigidez original de la silueta.</p>
-            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">4. Planchado:</strong> Si vas a planchar la prenda, hazlo siempre a temperatura media y por el revés, nunca directamente sobre el estampado DTF o serigrafía.</p>
-        </div>
+    <div
+      id="care-modal"
+      class="cart-drawer"
+      style="right: -440px; left: auto; transition: right 0.4s ease"
+    >
+      <div class="cart-header">
+        <h3
+          style="
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+          "
+        >
+          Guía de Cuidado
+        </h3>
+        <button class="cart-close" onclick="window.closeModal('care-modal')">
+          &times;
+        </button>
+      </div>
+      <div
+        class="cart-body"
+        style="line-height: 1.7; font-size: 0.9rem; color: var(--text-muted)"
+      >
+        <p style="margin-bottom: 16px">
+          <strong style="color: var(--text)">1. Lavado al Revés:</strong> Lava
+          siempre tu camiseta oversized al revés para proteger el diseño y las
+          fibras de algodón pesado de 280 GSM.
+        </p>
+        <p style="margin-bottom: 16px">
+          <strong style="color: var(--text)">2. Agua Fría:</strong> Usa ciclos
+          de agua fría (máx. 30°C). Evita blanqueadores o químicos abrasivos.
+        </p>
+        <p style="margin-bottom: 16px">
+          <strong style="color: var(--text)">3. Secado Natural:</strong> Evita
+          secadora eléctrica a alta temperatura; sécala colgada a la sombra para
+          mantener la estructura y rigidez original de la silueta.
+        </p>
+        <p style="margin-bottom: 16px">
+          <strong style="color: var(--text)">4. Planchado:</strong> Si vas a
+          planchar la prenda, hazlo siempre a temperatura media y por el revés,
+          nunca directamente sobre el estampado DTF o serigrafía.
+        </p>
+      </div>
     </div>
 
-    <div id="faq-modal" class="cart-drawer" style="right: -440px; left: auto; transition: right 0.4s ease;">
-        <div class="cart-header">
-            <h3 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em;">Preguntas Frecuentes</h3>
-            <button class="cart-close" onclick="window.closeModal('faq-modal')">&times;</button>
+    <div
+      id="faq-modal"
+      class="cart-drawer"
+      style="right: -440px; left: auto; transition: right 0.4s ease"
+    >
+      <div class="cart-header">
+        <h3
+          style="
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+          "
+        >
+          Preguntas Frecuentes
+        </h3>
+        <button class="cart-close" onclick="window.closeModal('faq-modal')">
+          &times;
+        </button>
+      </div>
+      <div
+        class="cart-body"
+        style="line-height: 1.6; font-size: 0.9rem; color: var(--text-muted)"
+      >
+        <div style="margin-bottom: 20px">
+          <strong style="color: var(--text); display: block; margin-bottom: 6px"
+            >¿Cómo hago un pedido personalizado?</strong
+          >
+          Elige tu diseño favorito en nuestra galería, haz clic en "Ver en
+          Studio 2D", selecciona tu talla (S, M, L, XL) y haz clic en "WhatsApp"
+          para enviarnos tu solicitud al instante.
         </div>
-        <div class="cart-body" style="line-height: 1.6; font-size: 0.9rem; color: var(--text-muted);">
-            <div style="margin-bottom: 20px;">
-                <strong style="color: var(--text); display: block; margin-bottom: 6px;">¿Cómo hago un pedido personalizado?</strong>
-                Elige tu diseño favorito en nuestra galería, haz clic en "Ver en Studio 2D", selecciona tu talla (S, M, L, XL) y haz clic en "WhatsApp" para enviarnos tu solicitud al instante.
-            </div>
-            <div style="margin-bottom: 20px;">
-                <strong style="color: var(--text); display: block; margin-bottom: 6px;">¿De qué material son las camisetas?</strong>
-                Trabajamos con algodón pesado de alta densidad (280 GSM), corte oversized boxy fit de calidad premium.
-            </div>
-            <div style="margin-bottom: 20px;">
-                <strong style="color: var(--text); display: block; margin-bottom: 6px;">¿Cuánto tarda el envío y entrega?</strong>
-                El tiempo de entrega depende de la distancia y de la empresa de envíos asignada a tu ciudad o destino.
-            </div>
+        <div style="margin-bottom: 20px">
+          <strong style="color: var(--text); display: block; margin-bottom: 6px"
+            >¿De qué material son las camisetas?</strong
+          >
+          Trabajamos con algodón pesado de alta densidad (280 GSM), corte
+          oversized boxy fit de calidad premium.
         </div>
+        <div style="margin-bottom: 20px">
+          <strong style="color: var(--text); display: block; margin-bottom: 6px"
+            >¿Cuánto tarda el envío y entrega?</strong
+          >
+          El tiempo de entrega depende de la distancia y de la empresa de envíos
+          asignada a tu ciudad o destino.
+        </div>
+      </div>
     </div>
 
     <script>
-        window.openModal = function(id) {
-            const modal = document.getElementById(id);
-            if (modal) modal.style.right = '0';
-        };
-        window.closeModal = function(id) {
-            const modal = document.getElementById(id);
-            if (modal) modal.style.right = '-440px';
-        };
+      window.openModal = function (id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.style.right = "0";
+      };
+      window.closeModal = function (id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.style.right = "-440px";
+      };
     </script>
 
     <!-- Wishlist Drawer -->
     <div id="wishlist-drawer" class="cart-drawer">
-        <div class="cart-header">
-            <h3 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em;">Tus Diseños Favoritos</h3>
-            <button class="cart-close" onclick="window.toggleWishlistDrawer()">&times;</button>
-        </div>
-        <div class="cart-body" id="wishlist-items-container">
-            <p style="color: var(--text-muted); text-align: center; margin-top: 40px;">No tienes diseños guardados aún. Haz clic en el corazón ❤️ de cualquier diseño para guardarlo.</p>
-        </div>
-        <div class="cart-footer">
-            <button onclick="window.sendWishlistToWhatsApp()" class="checkout-btn" style="background: #25d366; color: #fff;">Enviar Favoritos por WhatsApp</button>
-        </div>
+      <div class="cart-header">
+        <h3
+          style="
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+          "
+        >
+          Tus Diseños Favoritos
+        </h3>
+        <button class="cart-close" onclick="window.toggleWishlistDrawer()">
+          &times;
+        </button>
+      </div>
+      <div class="cart-body" id="wishlist-items-container">
+        <p
+          style="color: var(--text-muted); text-align: center; margin-top: 40px"
+        >
+          No tienes diseños guardados aún. Haz clic en el corazón ❤️ de
+          cualquier diseño para guardarlo.
+        </p>
+      </div>
+      <div class="cart-footer">
+        <button
+          onclick="window.sendWishlistToWhatsApp()"
+          class="checkout-btn"
+          style="background: #25d366; color: #fff"
+        >
+          Enviar Favoritos por WhatsApp
+        </button>
+      </div>
     </div>
 
     <script type="module" src="js/app.js"></script>
 
     <!-- Floating WhatsApp Button -->
-    <a href="https://wa.me/573124205188?text=Hola%207SIETEDOBLE7%2C%20quiero%20consultar%20sobre%20sus%20camisetas" target="_blank" class="floating-whatsapp" title="Escríbenos por WhatsApp">
-        <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+    <a
+      href="https://wa.me/573124205188?text=Hola%207SIETEDOBLE7%2C%20quiero%20consultar%20sobre%20sus%20camisetas"
+      target="_blank"
+      class="floating-whatsapp"
+      title="Escríbenos por WhatsApp"
+    >
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
+        />
+      </svg>
     </a>
-</body>
+  </body>
 </html>

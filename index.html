@@ -123,6 +123,8 @@
             <button onclick="window.toggleWishlistDrawer(); window.toggleMobileMenu();" class="admin-link-btn" style="width: 100%; text-align: center; justify-content: center; display: flex; align-items: center; gap: 8px;">❤️ Favoritos (<span id="mobile-wishlist-count">0</span>)</button>
             <a href="https://wa.me/573124205188" target="_blank" class="admin-link-btn" style="width: 100%; text-align: center; border-color: #25d366; color: #25d366;">WhatsApp Oficial</a>
             <a href="https://instagram.com/7doblesiete7" target="_blank" class="admin-link-btn" style="width: 100%; text-align: center; border-color: #e1306c; color: #e1306c;">Instagram Oficial</a>
+            <button onclick="window.openModal('care-modal'); window.toggleMobileMenu();" class="admin-link-btn" style="width: 100%; text-align: center; justify-content: center;">🧼 Guía de Cuidado</button>
+            <button onclick="window.openModal('faq-modal'); window.toggleMobileMenu();" class="admin-link-btn" style="width: 100%; text-align: center; justify-content: center;">❓ Preguntas Frecuentes</button>
         </div>
     </header>
 
@@ -277,14 +279,62 @@
     </section>
 
     <!-- Clean Footer -->
-    <footer style="padding: 60px 56px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+    <footer style="padding: 60px 56px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted); flex-wrap: wrap; gap: 20px;">
         <div>&copy; 2026 7SIETEDOBLE7. Todos los derechos reservados.</div>
-        <div class="footer-links" style="display: flex; gap: 20px; align-items: center;">
+        <div class="footer-links" style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
             <a href="index.html">Tienda</a>
             <a href="#customizer">Studio</a>
+            <button onclick="window.openModal('care-modal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.1em;">Guía de Cuidado</button>
+            <button onclick="window.openModal('faq-modal')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.1em;">Preguntas Frecuentes</button>
             <button onclick="window.toggleWishlistDrawer()" style="background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em;">❤️ Mis Favoritos (<span id="wishlist-footer-count">0</span>)</button>
         </div>
     </footer>
+
+    <!-- Modals for Care Guide and FAQ -->
+    <div id="care-modal" class="cart-drawer" style="right: -440px; left: auto; transition: right 0.4s ease;">
+        <div class="cart-header">
+            <h3 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em;">Guía de Cuidado</h3>
+            <button class="cart-close" onclick="window.closeModal('care-modal')">&times;</button>
+        </div>
+        <div class="cart-body" style="line-height: 1.7; font-size: 0.9rem; color: var(--text-muted);">
+            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">1. Lavado al Revés:</strong> Lava siempre tu camiseta oversized al revés para proteger el diseño y las fibras de algodón pesado de 280 GSM.</p>
+            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">2. Agua Fría:</strong> Usa ciclos de agua fría (máx. 30°C). Evita blanqueadores o químicos abrasivos.</p>
+            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">3. Secado Natural:</strong> Evita secadora eléctrica a alta temperatura; sécala colgada a la sombra para mantener la estructura y rigidez original de la silueta.</p>
+            <p style="margin-bottom: 16px;"><strong style="color: var(--text);">4. Planchado:</strong> Si vas a planchar la prenda, hazlo siempre a temperatura media y por el revés, nunca directamente sobre el estampado DTF o serigrafía.</p>
+        </div>
+    </div>
+
+    <div id="faq-modal" class="cart-drawer" style="right: -440px; left: auto; transition: right 0.4s ease;">
+        <div class="cart-header">
+            <h3 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em;">Preguntas Frecuentes</h3>
+            <button class="cart-close" onclick="window.closeModal('faq-modal')">&times;</button>
+        </div>
+        <div class="cart-body" style="line-height: 1.6; font-size: 0.9rem; color: var(--text-muted);">
+            <div style="margin-bottom: 20px;">
+                <strong style="color: var(--text); display: block; margin-bottom: 6px;">¿Cómo hago un pedido personalizado?</strong>
+                Elige tu diseño favorito en nuestra galería, haz clic en "Ver en Studio 2D", selecciona tu talla (S, M, L, XL) y haz clic en "WhatsApp" para enviarnos tu solicitud al instante.
+            </div>
+            <div style="margin-bottom: 20px;">
+                <strong style="color: var(--text); display: block; margin-bottom: 6px;">¿De qué material son las camisetas?</strong>
+                Trabajamos con algodón pesado de alta densidad (280 GSM), corte oversized boxy fit de calidad premium.
+            </div>
+            <div style="margin-bottom: 20px;">
+                <strong style="color: var(--text); display: block; margin-bottom: 6px;">¿Cuánto tarda la elaboración?</strong>
+                Cada camiseta es preparada bajo demanda en un plazo de 24 a 48 horas hábiles antes del despacho.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.openModal = function(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.style.right = '0';
+        };
+        window.closeModal = function(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.style.right = '-440px';
+        };
+    </script>
 
     <!-- Wishlist Drawer -->
     <div id="wishlist-drawer" class="cart-drawer">

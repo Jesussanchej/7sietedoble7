@@ -43,13 +43,18 @@ function updateWishlistUI() {
     }
 
     container.innerHTML = wishlist.map(item => `
-        <div class="cart-item">
-            <img src="${item.image}" alt="${item.name}">
-            <div class="cart-item-details">
-                <div class="cart-item-title">${item.name}</div>
-                <div class="cart-item-price">${item.category}</div>
+        <div class="cart-item" style="flex-direction: column; align-items: stretch; gap: 12px;">
+            <div style="display: flex; gap: 14px; align-items: center;">
+                <img src="${item.image}" alt="${item.name}" style="width: 60px; height: 72px; object-fit: cover; border-radius: 8px;">
+                <div class="cart-item-details" style="flex-grow: 1;">
+                    <div class="cart-item-title">${item.name}</div>
+                    <div class="cart-item-price">${item.category}</div>
+                </div>
+                <button onclick="window.toggleWishlist('${item.id}', '', '', '', '', event)" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.4rem;" title="Eliminar">&times;</button>
             </div>
-            <button onclick="window.toggleWishlist('${item.id}', '', '', '', '', event)" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;" title="Eliminar">&times;</button>
+            <div style="display: flex; gap: 8px;">
+                <button onclick="window.addDesignToShirt('${item.name.replace(/'/g, "\\'")}', '${item.image}'); window.toggleWishlistDrawer();" class="admin-link-btn" style="flex: 1; text-align: center; justify-content: center; padding: 8px; font-size: 0.7rem; border-color: var(--accent); color: var(--accent);">⚡ Probar en Studio 2D</button>
+            </div>
         </div>
     `).join('');
 }

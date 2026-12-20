@@ -1,10 +1,93 @@
 import { getProducts, getDesigns, saveProduct, deleteProduct, saveDesign, deleteDesign } from './store.js';
 
+// Wishlist State & Functions
+let wishlist = JSON.parse(localStorage.getItem('7sd7_wishlist') || '[]');
+
+function saveWishlist() {
+    localStorage.setItem('7sd7_wishlist', JSON.stringify(wishlist));
+    updateWishlistUI();
+}
+
+window.toggleWishlist = function(id, name, category, image, description, event) {
+    if (event) event.stopPropagation();
+    const index = wishlist.findIndex(item => item.id === id);
+    if (index > -1) {
+        wishlist.splice(index, 1);
+    } else {
+        wishlist.push({ id, name, category, image, description });
+    }
+    saveWishlist();
+    // Update button heart state immediately
+    const heartBtns = document.querySelectorAll(`[data-wishlist-id="${id}"]`);
+    heartBtns.forEach(btn => {
+        if (wishlist.some(item => item.id === id)) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+};
+
+function updateWishlistUI() {
+    const countEls = document.querySelectorAll('#wishlist-count, #wishlist-footer-count, #mobile-wishlist-count');
+    countEls.forEach(el => {
+        if (el) el.textContent = wishlist.length;
+    });
+
+    const container = document.getElementById('wishlist-items-container');
+    if (!container) return;
+
+    if (wishlist.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 40px;">No tienes diseños guardados aún. Haz clic en el corazón ❤️ de cualquier diseño para guardarlo.</p>`;
+        return;
+    }
+
+    container.innerHTML = wishlist.map(item => `
+        <div class="cart-item">
+            <img src="${item.image}" alt="${item.name}">
+            <div class="cart-item-details">
+                <div class="cart-item-title">${item.name}</div>
+                <div class="cart-item-price">${item.category}</div>
+            </div>
+            <button onclick="window.toggleWishlist('${item.id}', '', '', '', '', event)" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;" title="Eliminar">&times;</button>
+        </div>
+    `).join('');
+}
+
+window.toggleWishlistDrawer = function() {
+    const drawer = document.getElementById('wishlist-drawer');
+    if (drawer) {
+        drawer.classList.toggle('open');
+        updateWishlistUI();
+    }
+};
+
+window.sendWishlistToWhatsApp = function() {
+    if (wishlist.length === 0) {
+        alert('No tienes diseños en tus favoritos para enviar.');
+        return;
+    }
+    let msg = `Hola 7DOBLESIETE7, quiero consultar por mis diseños favoritos guardados:\n`;
+    wishlist.forEach((item, index) => {
+        msg += `${index + 1}. ${item.name} (${item.category})\n`;
+    });
+    const url = `https://wa.me/573124205188?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+};
+
+window.toggleMobileMenu = function() {
+    const menu = document.getElementById('mobile-dropdown-menu');
+    if (menu) {
+        menu.classList.toggle('open');
+    }
+};
+
 document.addEventListener('DOMContentLoaded', async () => {
     initLenisAndGSAP();
     await renderCategorizedDesigns();
     await renderProducts();
     initStudio2D();
+    updateWishlistUI();
 });
 
 function initStudio2D() {
@@ -170,10 +253,15 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                 <div class="category-scroll-wrapper">
                     <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollCategoryRow('${catIndex}', -1)">&#10094;</button>
                     <div class="category-horizontal-scroll" id="scroll-row-${catIndex}">
-                        ${limitedDesigns.map((d, index) => `
+                        ${limitedDesigns.map((d, index) => {
+                            const isLiked = wishlist.some(item => item.id === d.id);
+                            return `
                             <div class="design-card ${index === 0 ? 'coverflow-center' : ''}" data-id="${d.id}" id="design-${catIndex}-${index}">
                                 <div class="product-img-wrapper">
                                     <span class="product-badge">${d.category}</span>
+                                    <button class="wishlist-heart-btn ${isLiked ? 'active' : ''}" data-wishlist-id="${d.id}" onclick="window.toggleWishlist('${d.id}', '${d.name.replace(/'/g, "\\'")}', '${d.category}', '${d.image}', '${(d.description || '').replace(/'/g, "\\'")}', event)" title="Guardar en Favoritos">
+                                        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                    </button>
                                     <img src="${d.image}" alt="${d.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
                                 </div>
                                 <div class="product-info">
@@ -188,7 +276,7 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                                     </div>
                                 </div>
                             </div>
-                        `).join('')}
+                        `;}).join('')}
                     </div>
                     <button class="scroll-arrow-btn scroll-arrow-right" onclick="window.scrollCategoryRow('${catIndex}', 1)">&#10095;</button>
                 </div>
@@ -196,10 +284,15 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                     <div id="extra-row-${catIndex}" style="display: none; margin-top: 24px;">
                         <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">// Diseños adicionales (${extraDesigns.length})</h4>
                         <div class="product-grid">
-                            ${extraDesigns.map((d, index) => `
+                            ${extraDesigns.map((d, index) => {
+                                const isLiked = wishlist.some(item => item.id === d.id);
+                                return `
                                 <div class="design-card" data-id="${d.id}" style="opacity: 1;">
                                     <div class="product-img-wrapper">
                                         <span class="product-badge">${d.category}</span>
+                                        <button class="wishlist-heart-btn ${isLiked ? 'active' : ''}" data-wishlist-id="${d.id}" onclick="window.toggleWishlist('${d.id}', '${d.name.replace(/'/g, "\\'")}', '${d.category}', '${d.image}', '${(d.description || '').replace(/'/g, "\\'")}', event)" title="Guardar en Favoritos">
+                                            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                        </button>
                                         <img src="${d.image}" alt="${d.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'">
                                     </div>
                                     <div class="product-info">
@@ -214,7 +307,7 @@ export async function renderCategorizedDesigns(searchQuery = '') {
                                         </div>
                                     </div>
                                 </div>
-                            `).join('')}
+                            `;}).join('')}
                         </div>
                     </div>
                 ` : ''}

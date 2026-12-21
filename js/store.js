@@ -28,36 +28,7 @@ const FALLBACK_PRODUCTS = [
   }
 ];
 
-const FALLBACK_DESIGNS = [
-  {
-    id: 'des-1',
-    name: 'Camisa Blanca Classic',
-    category: 'URBAN',
-    image: 'camisa-blanca.jpeg',
-    description: 'Diseño urbano minimalista exclusivo 7SD7.'
-  },
-  {
-    id: 'des-2',
-    name: 'Camisa Negra Dark',
-    category: 'URBAN',
-    image: 'camisa_negra.jpeg',
-    description: 'Estética industrial nocturna.'
-  },
-  {
-    id: 'des-3',
-    name: 'Camisa Roja Bold',
-    category: 'FUTBOL',
-    image: 'camisa_roja.jpeg',
-    description: 'Edición especial cultura futbolera.'
-  },
-  {
-    id: 'des-4',
-    name: 'Camisa Azul Ocean',
-    category: 'SERIES',
-    image: 'camisa_azul.jpeg',
-    description: 'Inspiración cultura pop y series.'
-  }
-];
+const FALLBACK_DESIGNS = [];
 
 export async function getProducts() {
   try {

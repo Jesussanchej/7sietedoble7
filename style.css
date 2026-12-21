@@ -557,6 +557,36 @@ section {
   fill: #fff;
 }
 
+/* Skeleton Loader & Shimmer Effect for Images */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.image-skeleton {
+  background: linear-gradient(90deg, #111 0%, #222 50%, #111 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.product-img-wrapper img {
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+  z-index: 2;
+  position: relative;
+}
+
+.product-img-wrapper img.loaded {
+  opacity: 1;
+}
+
 /* Wishlist Heart Overlay Button */
 .wishlist-heart-btn {
   position: absolute;

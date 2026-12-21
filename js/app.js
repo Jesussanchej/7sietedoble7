@@ -321,6 +321,26 @@ export async function renderCategorizedDesigns(searchQuery = '') {
     }).join('');
 
     setTimeout(() => {
+        document.querySelectorAll('.product-img-wrapper, .design-card .product-img-wrapper').forEach(wrapper => {
+            if (!wrapper.querySelector('.image-skeleton')) {
+                const skeleton = document.createElement('div');
+                skeleton.className = 'image-skeleton';
+                wrapper.insertBefore(skeleton, wrapper.firstChild);
+            }
+            const img = wrapper.querySelector('img');
+            if (img) {
+                if (img.complete) {
+                    img.classList.add('loaded');
+                    wrapper.querySelector('.image-skeleton')?.remove();
+                } else {
+                    img.addEventListener('load', () => {
+                        img.classList.add('loaded');
+                        wrapper.querySelector('.image-skeleton')?.remove();
+                    });
+                }
+            }
+        });
+
         document.querySelectorAll('.category-horizontal-scroll').forEach(scrollRow => {
             const cards = scrollRow.querySelectorAll('.design-card');
 

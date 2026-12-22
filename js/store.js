@@ -9,6 +9,22 @@ async function fetchFromGitHub() {
   }
 }
 
+async function fetchShaFromGitHub(token) {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github.v3+json'
+      }
+    });
+    if (!res.ok) return null;
+    const jsonMeta = await res.json();
+    return jsonMeta.sha;
+  } catch (e) {
+    return null;
+  }
+}
+
 async function saveToGitHub(data, commitMessage) {
   try {
     let token = localStorage.getItem('7sd7_gh_token');
@@ -21,15 +37,15 @@ async function saveToGitHub(data, commitMessage) {
       }
     }
 
-    const current = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
-      headers: {
-        'Authorization': `token ${token.trim()}`,
-        'Accept': 'application/vnd.github.v3+json'
-      }
-    });
-    if (!current.ok) throw new Error('Token inválido o error al conectar con GitHub');
-    const jsonMeta = await current.json();
-    const sha = jsonMeta.sha;
+    token = token.trim();
+
+    // Get current SHA using Bearer token format
+    const sha = await fetchShaFromGitHub(token);
+    if (!sha) {
+      // If token failed or invalid, clear cache so user can re-enter
+      localStorage.removeItem('7sd7_gh_token');
+      throw new Error('Token inválido o sin permisos sobre el repositorio.');
+    }
 
     const contentStr = JSON.stringify(data, null, 2);
     const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
@@ -37,7 +53,7 @@ async function saveToGitHub(data, commitMessage) {
     const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
       method: 'PUT',
       headers: {
-        'Authorization': `token ${token.trim()}`,
+        'Authorization': `Bearer ${token}`,
         'Accept': 'application/vnd.github.v3+json',
         'Content-Type': 'application/json'
       },
@@ -72,7 +88,8 @@ export async function getProducts() {
       const parsed = JSON.parse(override);
       if (parsed.products) return parsed.products;
     }
-    const { data } = await fetchFromGitHub();
+    const res = await fetch('./data/store.json?' + Date.now());
+    const data = await res.json();
     return data.products || [];
   } catch (err) {
     console.error('Error fetching products:', err);
@@ -81,27 +98,29 @@ export async function getProducts() {
 }
 
 export async function saveProduct(product) {
-  const { data } = await fetchFromGitHub();
-  if (!data.products) data.products = [];
-  const index = data.products.findIndex(p => p.id === product.id);
+  const currentData = await getProducts();
+  const index = currentData.findIndex(p => p.id === product.id);
   if (index > -1) {
-    data.products[index] = product;
+    currentData[index]  = product;
   } else {
-    data.products.push(product);
+    currentData.push(product);
   }
-  const success = await saveToGitHub(data, `feat: update product ${product.name}`);
+
+  // Fetch full store state
+  let fullStore = { products: currentData, designs: await getDesigns(), categories: await getCategories() };
+  const success = await saveToGitHub(fullStore, `feat: update product ${product.name}`);
   if (success) {
     alert('¡Camiseta base guardada y sincronizada en GitHub con éxito! (Vercel la actualizará en segundos)');
   }
-  return data.products;
+  return fullStore.products;
 }
 
 export async function deleteProduct(id) {
-  const { data } = await fetchFromGitHub();
-  if (!data.products) data.products = [];
-  data.products = data.products.filter(p => p.id !== id);
-  await saveToGitHub(data, `feat: delete product ${id}`);
-  return data.products;
+  let products = await getProducts();
+  products = products.filter(p => p.id !== id);
+  let fullStore = { products, designs: await getDesigns(), categories: await getCategories() };
+  await saveToGitHub(fullStore, `feat: delete product ${id}`);
+  return fullStore.products;
 }
 
 export async function getDesigns() {
@@ -111,7 +130,8 @@ export async function getDesigns() {
       const parsed = JSON.parse(override);
       if (parsed.designs) return parsed.designs;
     }
-    const { data } = await fetchFromGitHub();
+    const res = await fetch('./data/store.json?' + Date.now());
+    const data = await res.json();
     return data.designs || [];
   } catch (err) {
     console.error('Error fetching designs:', err);
@@ -120,27 +140,28 @@ export async function getDesigns() {
 }
 
 export async function saveDesign(design) {
-  const { data } = await fetchFromGitHub();
-  if (!data.designs) data.designs = [];
-  const index = data.designs.findIndex(d => d.id === design.id);
+  let designs = await getDesigns();
+  const index = designs.findIndex(d => d.id === design.id);
   if (index > -1) {
-    data.designs[index] = design;
+    designs[index] = design;
   } else {
-    data.designs.unshift(design);
+    designs.unshift(design);
   }
-  const success = await saveToGitHub(data, `feat: update design ${design.name}`);
+
+  let fullStore = { products: await getProducts(), designs, categories: await getCategories() };
+  const success = await saveToGitHub(fullStore, `feat: update design ${design.name}`);
   if (success) {
     alert('¡Diseño publicado y sincronizado en GitHub con éxito! (Vercel lo actualizará en segundos)');
   }
-  return data.designs;
+  return fullStore.designs;
 }
 
 export async function deleteDesign(id) {
-  const { data } = await fetchFromGitHub();
-  if (!data.designs) data.designs = [];
-  data.designs = data.designs.filter(d => d.id !== id);
-  await saveToGitHub(data, `feat: delete design ${id}`);
-  return data.designs;
+  let designs = await getDesigns();
+  designs = designs.filter(d => d.id !== id);
+  let fullStore = { products: await getProducts(), designs, categories: await getCategories() };
+  await saveToGitHub(fullStore, `feat: delete design ${id}`);
+  return fullStore.designs;
 }
 
 export async function getCategories() {
@@ -151,7 +172,8 @@ export async function getCategories() {
       const parsed = JSON.parse(override);
       if (parsed.categories) return parsed.categories;
     }
-    const { data } = await fetchFromGitHub();
+    const res = await fetch('./data/store.json?' + Date.now());
+    const data = await res.json();
     return data.categories || defaultCats;
   } catch (err) {
     return defaultCats;
@@ -162,11 +184,12 @@ export async function saveCategory(categoryName) {
   const upperCat = categoryName.trim().toUpperCase();
   if (!upperCat) return await getCategories();
 
-  const { data } = await fetchFromGitHub();
-  if (!data.categories) data.categories = ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'];
-  if (!data.categories.includes(upperCat)) {
-    data.categories.push(upperCat);
+  let categories = await getCategories();
+  if (!categories.includes(upperCat)) {
+    categories.push(upperCat);
   }
-  await saveToGitHub(data, `feat: add category ${upperCat}`);
-  return data.categories;
+
+  let fullStore = { products: await getProducts(), designs: await getDesigns(), categories };
+  await saveToGitHub(fullStore, `feat: add category ${upperCat}`);
+  return fullStore.categories;
 }

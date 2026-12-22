@@ -33,13 +33,6 @@
   ],
   "designs": [
     {
-      "id": "des-4",
-      "name": "Camisa Azul Ocean",
-      "category": "SERIES",
-      "image": "camisa_azul.jpeg",
-      "description": "Inspiración cultura pop y series."
-    },
-    {
       "id": "des-5",
       "name": "Camisa Amarilla Sunny",
       "category": "FUTBOL",

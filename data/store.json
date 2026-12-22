@@ -33,13 +33,6 @@
   ],
   "designs": [
     {
-      "id": "des-3",
-      "name": "Camisa Roja Bold",
-      "category": "FUTBOL",
-      "image": "camisa_roja.jpeg",
-      "description": "Edición especial cultura futbolera."
-    },
-    {
       "id": "des-4",
       "name": "Camisa Azul Ocean",
       "category": "SERIES",

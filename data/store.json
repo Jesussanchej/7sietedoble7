@@ -3,21 +3,31 @@
     {
       "id": "prod-1",
       "name": "Oversized Negra Premium",
-      "price": 18.00,
+      "price": 18,
       "category": "Oversized",
       "image": "overzise_negra.jpeg",
       "description": "Algodón pesado 280 GSM, corte boxy fit estructurado.",
-      "sizes": ["S", "M", "L", "XL"],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
       "featured": true
     },
     {
       "id": "prod-2",
       "name": "Oversized Blanca Clean",
-      "price": 18.00,
+      "price": 18,
       "category": "Oversized",
       "image": "overzise_blaca.jpeg",
       "description": "Algodón orgánico blanco de alta densidad, tacto suave.",
-      "sizes": ["S", "M", "L", "XL"],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
       "featured": true
     }
   ],
@@ -105,6 +115,7 @@
     "SERIES",
     "CANTANTES",
     "COMIQUITAS",
-    "URBAN"
+    "URBAN",
+    "DRAGON BALL"
   ]
 }

@@ -33,13 +33,6 @@
   ],
   "designs": [
     {
-      "id": "des-5",
-      "name": "Camisa Amarilla Sunny",
-      "category": "FUTBOL",
-      "image": "camisa_amarilla.jpeg",
-      "description": "Estilo vibrante y moderno."
-    },
-    {
       "id": "des-6",
       "name": "Camisa Verde Olive",
       "category": "URBAN",

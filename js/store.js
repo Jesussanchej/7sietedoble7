@@ -1,10 +1,5 @@
 async function fetchFromGitHub() {
   try {
-    const override = localStorage.getItem('7sd7_override_store');
-    if (override) {
-      const parsed = JSON.parse(override);
-      if (parsed && parsed.designs) return { data: parsed, sha: null };
-    }
     const res = await fetch('./data/store.json?' + Date.now());
     const data = await res.json();
     return { data, sha: null };
@@ -71,7 +66,8 @@ async function saveToGitHub(data, commitMessage) {
       throw new Error(errJson.message || 'GitHub update failed');
     }
 
-    localStorage.setItem('7sd7_override_store', JSON.stringify(data));
+    // Clean any local override so it always reads live from GitHub store.json
+    localStorage.removeItem('7sd7_override_store');
     return true;
   } catch (err) {
     console.error('Error saving to GitHub:', err);

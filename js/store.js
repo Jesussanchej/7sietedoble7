@@ -1,48 +1,35 @@
-const GITHUB_REPO = 'Jesussanchej/7sietedoble7';
-const FILE_PATH = 'data/store.json';
-
-// Get token from localStorage or prompt user securely in admin dashboard if missing
-function getGitHubToken() {
-  let token = localStorage.getItem('7sd7_gh_token');
-  if (!token) {
-    token = prompt('Introduce tu GitHub Personal Access Token (PAT) para conectar el panel a GitHub:');
-    if (token) {
-      localStorage.setItem('7sd7_gh_token', token.trim());
-    }
-  }
-  return token || '';
-}
-
 async function fetchFromGitHub() {
   try {
-    const token = getGitHubToken();
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
-      headers: {
-        'Authorization': `token ${token}`,
-        'Accept': 'application/vnd.github.v3+json'
-      }
-    });
-    if (!res.ok) throw new Error('Failed to fetch from GitHub API');
-    const jsonMeta = await res.json();
-    const content = JSON.parse(decodeURIComponent(escape(atob(jsonMeta.content))));
-    return { data: content, sha: jsonMeta.sha };
+    const res = await fetch('./data/store.json?' + Date.now());
+    const data = await res.json();
+    return { data, sha: null };
   } catch (err) {
-    console.error('Error fetching from GitHub API, falling back to local file:', err);
-    try {
-      const res = await fetch('./data/store.json?' + Date.now());
-      const data = await res.json();
-      return { data, sha: null };
-    } catch (e) {
-      return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
-    }
+    console.error('Error fetching local store.json:', err);
+    return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
   }
 }
 
 async function saveToGitHub(data, commitMessage) {
   try {
-    const token = getGitHubToken();
-    const current = await fetchFromGitHub();
-    const sha = current.sha;
+    let token = localStorage.getItem('7sd7_gh_token');
+    if (!token) {
+      token = prompt('Introduce tu GitHub Personal Access Token (PAT) para guardar cambios en GitHub:');
+      if (token) {
+        localStorage.setItem('7sd7_gh_token', token.trim());
+      } else {
+        throw new Error('Token requerido para guardar.');
+      }
+    }
+
+    const current = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+      headers: {
+        'Authorization': `token ${token.trim()}`,
+        'Accept': 'application/vnd.github.v3+json'
+      }
+    });
+    if (!current.ok) throw new Error('Token inválido o error al conectar con GitHub');
+    const jsonMeta = await current.json();
+    const sha = jsonMeta.sha;
 
     const contentStr = JSON.stringify(data, null, 2);
     const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
@@ -50,7 +37,7 @@ async function saveToGitHub(data, commitMessage) {
     const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
       method: 'PUT',
       headers: {
-        'Authorization': `token ${token}`,
+        'Authorization': `token ${token.trim()}`,
         'Accept': 'application/vnd.github.v3+json',
         'Content-Type': 'application/json'
       },
@@ -74,6 +61,9 @@ async function saveToGitHub(data, commitMessage) {
     return false;
   }
 }
+
+const GITHUB_REPO = 'Jesussanchej/7sietedoble7';
+const FILE_PATH = 'data/store.json';
 
 export async function getProducts() {
   try {

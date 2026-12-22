@@ -1037,17 +1037,17 @@ section {
     font-size: clamp(1.3rem, 5.5vw, 1.8rem);
   }
   .category-block {
-    margin-bottom: 28px !important;
+    margin-bottom: 16px !important;
   }
   .category-header-row {
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px !important;
-    padding-bottom: 0 !important;
+    gap: 4px;
+    margin-bottom: 8px !important;
+    padding: 0 16px !important;
     border-bottom: none !important;
   }
   .category-title {
-    font-size: 1.2rem;
+    font-size: 1rem !important;
   }
   .product-grid {
     grid-template-columns: 1fr;

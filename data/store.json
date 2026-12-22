@@ -33,13 +33,6 @@
   ],
   "designs": [
     {
-      "id": "des-9",
-      "name": "Camisa Marrón Espresso",
-      "category": "URBAN",
-      "image": "camisa_marrona.jpeg",
-      "description": "Tonos tierra premium."
-    },
-    {
       "id": "des-10",
       "name": "Camisa Beige Sand",
       "category": "URBAN",

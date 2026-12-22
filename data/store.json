@@ -33,13 +33,6 @@
   ],
   "designs": [
     {
-      "id": "des-1",
-      "name": "Camisa Blanca Classic",
-      "category": "URBAN",
-      "image": "camisa-blanca.jpeg",
-      "description": "Diseño urbano minimalista exclusivo 7SD7."
-    },
-    {
       "id": "des-2",
       "name": "Camisa Negra Dark",
       "category": "URBAN",

@@ -1,12 +1,24 @@
-const GITHUB_TOKEN = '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';
 const GITHUB_REPO = 'Jesussanchej/7sietedoble7';
 const FILE_PATH = 'data/store.json';
 
+// Get token from localStorage or prompt user securely in admin dashboard if missing
+function getGitHubToken() {
+  let token = localStorage.getItem('7sd7_gh_token');
+  if (!token) {
+    token = prompt('Introduce tu GitHub Personal Access Token (PAT) para conectar el panel a GitHub:');
+    if (token) {
+      localStorage.setItem('7sd7_gh_token', token.trim());
+    }
+  }
+  return token || '';
+}
+
 async function fetchFromGitHub() {
   try {
+    const token = getGitHubToken();
     const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
       headers: {
-        'Authorization': `token ${GITHUB_TOKEN}`,
+        'Authorization': `token ${token}`,
         'Accept': 'application/vnd.github.v3+json'
       }
     });
@@ -28,18 +40,17 @@ async function fetchFromGitHub() {
 
 async function saveToGitHub(data, commitMessage) {
   try {
-    // 1. Get current SHA
+    const token = getGitHubToken();
     const current = await fetchFromGitHub();
     const sha = current.sha;
 
     const contentStr = JSON.stringify(data, null, 2);
-    // Encode properly for Unicode/Base64
     const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
 
     const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
       method: 'PUT',
       headers: {
-        'Authorization': `token ${GITHUB_TOKEN}`,
+        'Authorization': `token ${token}`,
         'Accept': 'application/vnd.github.v3+json',
         'Content-Type': 'application/json'
       },
@@ -55,7 +66,6 @@ async function saveToGitHub(data, commitMessage) {
       throw new Error(errJson.message || 'GitHub update failed');
     }
 
-    // Also update local storage cache so admin sees changes instantly
     localStorage.setItem('7sd7_override_store', JSON.stringify(data));
     return true;
   } catch (err) {

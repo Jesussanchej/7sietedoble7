@@ -33,13 +33,6 @@
   ],
   "designs": [
     {
-      "id": "des-8",
-      "name": "Camisa Gris Asphalt",
-      "category": "URBAN",
-      "image": "camisa_gris.jpeg",
-      "description": "Gris asfalto de alta densidad."
-    },
-    {
       "id": "des-9",
       "name": "Camisa Marrón Espresso",
       "category": "URBAN",

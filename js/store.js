@@ -66,8 +66,6 @@ async function saveToGitHub(data, commitMessage) {
       throw new Error(errJson.message || 'GitHub update failed');
     }
 
-    // Clean any local override so it always reads live from GitHub store.json
-    localStorage.removeItem('7sd7_override_store');
     return true;
   } catch (err) {
     console.error('Error saving to GitHub:', err);

@@ -31,15 +31,7 @@
       "featured": true
     }
   ],
-  "designs": [
-    {
-      "id": "des-11",
-      "name": "Camisa Anaranjada Sunset",
-      "category": "CANTANTES",
-      "image": "camisa_anaranjada.jpeg",
-      "description": "Energía pura y vibrante."
-    }
-  ],
+  "designs": [],
   "categories": [
     "FUTBOL",
     "SERIES",

@@ -33,13 +33,6 @@
   ],
   "designs": [
     {
-      "id": "des-7",
-      "name": "Camisa Morada Cyber",
-      "category": "SERIES",
-      "image": "camisa_morada.jpeg",
-      "description": "Estética futurista cyberpunk."
-    },
-    {
       "id": "des-8",
       "name": "Camisa Gris Asphalt",
       "category": "URBAN",

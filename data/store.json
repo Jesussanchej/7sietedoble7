@@ -1,21 +1,5 @@
 {
-  "products": [
-    {
-      "id": "prod-1",
-      "name": "Oversized Negra Premium",
-      "price": 18,
-      "category": "Oversized",
-      "image": "overzise_negra.jpeg",
-      "description": "Algodón pesado 280 GSM, corte boxy fit estructurado.",
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL"
-      ],
-      "featured": true
-    }
-  ],
+  "products": [],
   "designs": [],
   "categories": [
     "FUTBOL",

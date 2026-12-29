@@ -219,7 +219,11 @@ function initAdminDesignForm() {
                 statusDiv.textContent = 'Esto puede tardar unos segundos la primera vez...';
 
                 // Call img.ly background removal
-                const imageBlob = await imglyRemoveBackground(file, {
+                const removeFn = window.imglyRemoveBackground || (window.imageBackgroundRemoval && window.imageBackgroundRemoval.removeBackground);
+                if (!removeFn) {
+                    throw new Error('Librería de IA no cargada correctamente.');
+                }
+                const imageBlob = await removeFn(file, {
                     progress: (key, current, total) => {
                         const pct = Math.round((current / total) * 100);
                         statusDiv.textContent = `Procesando IA: ${key} (${isNaN(pct) ? 0 : pct}%)`;

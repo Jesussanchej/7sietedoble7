@@ -188,12 +188,68 @@ function initAdminDesignForm() {
     const form = document.getElementById('add-design-form');
     if (!form) return;
 
+    const fileInput = document.getElementById('design-file-input');
+    const removeBgBtn = document.getElementById('remove-bg-btn');
+    const statusDiv = document.getElementById('bg-remove-status');
+
+    if (fileInput && removeBgBtn) {
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                removeBgBtn.style.display = 'block';
+                if (statusDiv) {
+                    statusDiv.style.display = 'block';
+                    statusDiv.textContent = 'Imagen lista para quitar fondo con IA.';
+                    statusDiv.style.color = 'var(--text-muted)';
+                }
+            } else {
+                removeBgBtn.style.display = 'none';
+                if (statusDiv) statusDiv.style.display = 'none';
+            }
+        });
+
+        removeBgBtn.addEventListener('click', async () => {
+            if (!fileInput.files || !fileInput.files[0]) return;
+            const file = fileInput.files[0];
+
+            try {
+                removeBgBtn.disabled = true;
+                removeBgBtn.textContent = '🤖 Procesando IA (Cargando modelo...)...';
+                statusDiv.style.display = 'block';
+                statusDiv.style.color = '#4ade80';
+                statusDiv.textContent = 'Esto puede tardar unos segundos la primera vez...';
+
+                // Call img.ly background removal
+                const imageBlob = await imglyRemoveBackground(file, {
+                    progress: (key, current, total) => {
+                        const pct = Math.round((current / total) * 100);
+                        statusDiv.textContent = `Procesando IA: ${key} (${isNaN(pct) ? 0 : pct}%)`;
+                    }
+                });
+
+                removeBgBtn.textContent = '✅ ¡Fondo Eliminado con Éxito!';
+                statusDiv.textContent = '¡Fondo transparente aplicado! Ya puedes guardar el diseño.';
+
+                // Convert blob to File and replace fileInput selection
+                const newFile = new File([imageBlob], file.name.replace(/\.[^/.]+$/, '') + '-transparent.png', { type: 'image/png' });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(newFile);
+                fileInput.files = dataTransfer.files;
+
+            } catch (err) {
+                console.error('Error removing background:', err);
+                removeBgBtn.disabled = false;
+                removeBgBtn.textContent = '⚡ Quitar Fondo con IA (Automático)';
+                statusDiv.style.color = '#ff4444';
+                statusDiv.textContent = 'Error al quitar el fondo: ' + (err.message || 'Inténtalo de nuevo');
+            }
+        });
+    }
+
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const name = document.getElementById('design-name').value.trim();
         const category = document.getElementById('design-category').value;
-        const fileInput = document.getElementById('design-file-input');
         const imageUrlInput = document.getElementById('design-image').value.trim();
         const description = document.getElementById('design-desc').value.trim();
 
@@ -207,6 +263,8 @@ function initAdminDesignForm() {
             reader.onload = async function(uploadEvent) {
                 const base64Image = uploadEvent.target.result;
                 await saveAndFinishDesign(name, category, base64Image, description, form);
+                if (removeBgBtn) removeBgBtn.style.display = 'none';
+                if (statusDiv) statusDiv.style.display = 'none';
             };
             reader.readAsDataURL(fileInput.files[0]);
         } else if (imageUrlInput) {

@@ -416,49 +416,73 @@ export async function renderProducts(searchQuery = '') {
     if (query) {
         products = products.filter(p =>
             (p.name && p.name.toLowerCase().includes(query)) ||
-            (p.category && p.category.toLowerCase().includes(query)) ||
             (p.description && p.description.toLowerCase().includes(query))
         );
     }
 
-    // Group products by category
-    const categoriesMap = {};
-    products.forEach(p => {
-        const cat = p.category || 'Oversized';
-        if (!categoriesMap[cat]) categoriesMap[cat] = [];
-        categoriesMap[cat].push(p);
-    });
-
-    const categories = Object.keys(categoriesMap);
-
-    if (categories.length === 0) {
+    if (products.length === 0) {
         container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding: 40px;">No se encontraron camisetas que coincidan con "${searchQuery}".</p>`;
         return;
     }
 
-    container.innerHTML = categories.map((cat, catIndex) => {
-        const catProducts = categoriesMap[cat];
-        const limitedProducts = catProducts.slice(0, 15);
-        const extraProducts = catProducts.slice(15);
-        const hasMore = extraProducts.length > 0;
+    const limitedProducts = products.slice(0, 15);
+    const extraProducts = products.slice(15);
+    const hasMore = extraProducts.length > 0;
 
-        return `
-            <div class="category-block">
-                <div class="category-header-row">
-                    <h3 class="category-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">${cat} (${catProducts.length})</h3>
-                    ${hasMore ? `<button class="see-more-link" onclick="window.toggleSeeMoreProduct('${cat}', ${catIndex})" id="see-more-prod-btn-${catIndex}">Ver más de esta categoría (${extraProducts.length} más)</button>` : ''}
+    container.innerHTML = `
+        <div class="category-block">
+            <div class="category-header-row">
+                <h3 class="category-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Colección Oficial (${products.length})</h3>
+                ${hasMore ? `<button class="see-more-link" onclick="window.toggleSeeMoreProduct('all', 0)" id="see-more-prod-btn-0">Ver más camisetas (${extraProducts.length} más)</button>` : ''}
+            </div>
+            <div class="category-scroll-wrapper">
+                <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollProductRow(0, -1)">&#10094;</button>
+                <div class="category-horizontal-scroll" id="scroll-prod-row-0">
+                    ${limitedProducts.map((p, index) => {
+                        const usdPrice = parseFloat(p.price) || 0;
+                        const copPrice = Math.round(usdPrice * 3490.17);
+                        const formattedCop = copPrice.toLocaleString('es-CO');
+                        return `
+                        <div class="design-card ${index === 0 ? 'coverflow-center' : ''}" data-id="${p.id}" id="prod-0-${index}" style="min-width: 320px;">
+                            <div class="product-img-wrapper">
+                                <span class="product-badge">${p.badge || 'Oversized'}</span>
+                                <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
+                            </div>
+                            <div class="product-info">
+                                <div>
+                                    <h3 class="product-name">${p.name}</h3>
+                                    <p class="product-desc">${p.description}</p>
+                                </div>
+                                <div>
+                                    <div style="margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+                                        ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 10px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
+                                    </div>
+                                    <div class="product-footer" style="flex-wrap: wrap; gap: 10px;">
+                                        <span class="product-price" style="font-size: 0.9rem;">$${usdPrice.toFixed(2)} USD <small style="display:block; font-size:0.75rem; color:var(--text-muted); font-family:var(--font-sans);">$${formattedCop} COP</small></span>
+                                        <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
+                                            <a href="https://wa.me/573124205188?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name + ' ($' + usdPrice.toFixed(2) + ' USD / $' + formattedCop + ' COP)')}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 8px 12px; flex: 1; text-align: center; font-size: 0.75rem;" title="Solicitar por WhatsApp">WhatsApp</a>
+                                            <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 8px 12px; flex: 1; text-align: center; font-size: 0.75rem;" title="Solicitar por Instagram">Instagram</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;}).join('')}
                 </div>
-                <div class="category-scroll-wrapper">
-                    <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollProductRow('${catIndex}', -1)">&#10094;</button>
-                    <div class="category-horizontal-scroll" id="scroll-prod-row-${catIndex}">
-                        ${limitedProducts.map((p, index) => {
+                <button class="scroll-arrow-btn scroll-arrow-right" onclick="window.scrollProductRow(0, 1)">&#10095;</button>
+            </div>
+            ${hasMore ? `
+                <div id="extra-prod-row-0" style="display: none; margin-top: 24px;">
+                    <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">// Camisetas adicionales (${extraProducts.length})</h4>
+                    <div class="product-grid">
+                        ${extraProducts.map((p, index) => {
                             const usdPrice = parseFloat(p.price) || 0;
                             const copPrice = Math.round(usdPrice * 3490.17);
                             const formattedCop = copPrice.toLocaleString('es-CO');
                             return `
-                            <div class="design-card ${index === 0 ? 'coverflow-center' : ''}" data-id="${p.id}" id="prod-${catIndex}-${index}" style="min-width: 320px;">
+                            <div class="design-card" data-id="${p.id}" style="opacity: 1;">
                                 <div class="product-img-wrapper">
-                                    <span class="product-badge">${p.badge || p.category || 'Oversized'}</span>
+                                    <span class="product-badge">${p.badge || 'Oversized'}</span>
                                     <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
                                 </div>
                                 <div class="product-info">
@@ -471,7 +495,7 @@ export async function renderProducts(searchQuery = '') {
                                             ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 10px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
                                         </div>
                                         <div class="product-footer" style="flex-wrap: wrap; gap: 10px;">
-                                            <span class="product-price" style="font-size: 0.9rem;">$${usdPrice.toFixed(2)} USD <small style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:var(--font-sans);">$${formattedCop} COP</small></span>
+                                            <span class="product-price" style="font-size: 0.9rem;">$${usdPrice.toFixed(2)} USD <small style="display:block; font-size:0.75rem; color:var(--text-muted); font-family:var(--font-sans);">$${formattedCop} COP</small></span>
                                             <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
                                                 <a href="https://wa.me/573124205188?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name + ' ($' + usdPrice.toFixed(2) + ' USD / $' + formattedCop + ' COP)')}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 8px 12px; flex: 1; text-align: center; font-size: 0.75rem;" title="Solicitar por WhatsApp">WhatsApp</a>
                                                 <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 8px 12px; flex: 1; text-align: center; font-size: 0.75rem;" title="Solicitar por Instagram">Instagram</a>
@@ -482,53 +506,15 @@ export async function renderProducts(searchQuery = '') {
                             </div>
                         `;}).join('')}
                     </div>
-                    <button class="scroll-arrow-btn scroll-arrow-right" onclick="window.scrollProductRow('${catIndex}', 1)">&#10095;</button>
                 </div>
-                ${hasMore ? `
-                    <div id="extra-prod-row-${catIndex}" style="display: none; margin-top: 24px;">
-                        <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">// Camisetas adicionales (${extraProducts.length})</h4>
-                        <div class="product-grid">
-                            ${extraProducts.map((p, index) => {
-                                const usdPrice = parseFloat(p.price) || 0;
-                                const copPrice = Math.round(usdPrice * 3490.17);
-                                const formattedCop = copPrice.toLocaleString('es-CO');
-                                return `
-                                <div class="design-card" data-id="${p.id}" style="opacity: 1;">
-                                    <div class="product-img-wrapper">
-                                        <span class="product-badge">${p.badge || p.category || 'Oversized'}</span>
-                                        <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
-                                    </div>
-                                    <div class="product-info">
-                                        <div>
-                                            <h3 class="product-name">${p.name}</h3>
-                                            <p class="product-desc">${p.description}</p>
-                                        </div>
-                                        <div>
-                                            <div style="margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
-                                                ${(p.sizes || ['S', 'M', 'L', 'XL']).map(s => `<span style="font-size:0.7rem; padding: 4px 10px; border: 1px solid var(--border); color: var(--text-muted);">${s}</span>`).join('')}
-                                            </div>
-                                            <div class="product-footer" style="flex-wrap: wrap; gap: 10px;">
-                                                <span class="product-price" style="font-size: 0.9rem;">$${usdPrice.toFixed(2)} USD <small style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:var(--font-sans);">$${formattedCop} COP</small></span>
-                                                <div style="display: flex; gap: 8px; width: 100%; justify-content: space-between;">
-                                                    <a href="https://wa.me/573124205188?text=${encodeURIComponent('Hola 7SIETEDOBLE7, quiero solicitar información de esta camiseta: ' + p.name + ' ($' + usdPrice.toFixed(2) + ' USD / $' + formattedCop + ' COP)')}" target="_blank" class="admin-link-btn" style="border-color: #25d366; color: #25d366; padding: 8px 12px; flex: 1; text-align: center; font-size: 0.75rem;" title="Solicitar por WhatsApp">WhatsApp</a>
-                                                    <a href="https://ig.me/m/7doblesiete7" target="_blank" class="admin-link-btn" style="border-color: #e1306c; color: #e1306c; padding: 8px 12px; flex: 1; text-align: center; font-size: 0.75rem;" title="Solicitar por Instagram">Instagram</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;}).join('')}
-                        </div>
-                    </div>
-                ` : ''}
-            </div>
-        `;
-    }).join('');
+            ` : ''}
+        </div>
+    `;
 
     setTimeout(() => {
-        document.querySelectorAll('.category-horizontal-scroll').forEach(scrollRow => {
+        const scrollRow = document.getElementById('scroll-prod-row-0');
+        if (scrollRow) {
             const cards = scrollRow.querySelectorAll('.design-card');
-
             const updateCoverflow = () => {
                 const rowRect = scrollRow.getBoundingClientRect();
                 const rowCenter = rowRect.left + rowRect.width / 2;
@@ -548,7 +534,7 @@ export async function renderProducts(searchQuery = '') {
 
             scrollRow.addEventListener('scroll', updateCoverflow);
             updateCoverflow();
-        });
+        }
     }, 100);
 }
 
@@ -570,7 +556,7 @@ window.toggleSeeMoreProduct = function(categoryName, catIndex) {
             extraRow.scrollIntoView({ behavior: 'smooth' });
         } else {
             extraRow.style.display = 'none';
-            if (btn) btn.textContent = `Ver más de esta categoría`;
+            if (btn) btn.textContent = `Ver más camisetas`;
         }
     }
 };

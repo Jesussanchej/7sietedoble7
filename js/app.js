@@ -430,11 +430,13 @@ export async function renderProducts(searchQuery = '') {
     const hasMore = extraProducts.length > 0;
 
     container.innerHTML = `
-        <div class="category-block">
-            <div class="category-header-row">
-                <h3 class="category-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Colección Oficial (${products.length})</h3>
-                ${hasMore ? `<button class="see-more-link" onclick="window.toggleSeeMoreProduct('all', 0)" id="see-more-prod-btn-0">Ver más camisetas (${extraProducts.length} más)</button>` : ''}
+        <div class="category-block" style="margin-bottom: 0;">
+            ${hasMore ? `
+            <div class="category-header-row" style="border-bottom: none; margin-bottom: 16px; padding-bottom: 0;">
+                <div></div>
+                <button class="see-more-link" onclick="window.toggleSeeMoreProduct('all', 0)" id="see-more-prod-btn-0">Ver más camisetas (${extraProducts.length} más)</button>
             </div>
+            ` : ''}
             <div class="category-scroll-wrapper">
                 <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollProductRow(0, -1)">&#10094;</button>
                 <div class="category-horizontal-scroll" id="scroll-prod-row-0">

@@ -444,9 +444,9 @@ export async function renderProducts(searchQuery = '') {
                         const formattedCop = copPrice.toLocaleString('es-CO');
                         return `
                         <div class="design-card ${index === 0 ? 'coverflow-center' : ''}" data-id="${p.id}" id="prod-0-${index}" style="min-width: 320px;">
-                            <div class="product-img-wrapper">
+                            <div class="product-img-wrapper" style="display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at center, #242424 0%, #0c0c0c 65%, #020202 100%);">
                                 <span class="product-badge">${p.badge || 'Oversized'}</span>
-                                <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
+                                <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" style="width: 85%; height: 85%; object-fit: contain; filter: drop-shadow(0 15px 30px rgba(255, 255, 255, 0.18)) contrast(115%);" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
                             </div>
                             <div class="product-info">
                                 <div>
@@ -481,9 +481,9 @@ export async function renderProducts(searchQuery = '') {
                             const formattedCop = copPrice.toLocaleString('es-CO');
                             return `
                             <div class="design-card" data-id="${p.id}" style="opacity: 1;">
-                                <div class="product-img-wrapper">
+                                <div class="product-img-wrapper" style="display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at center, #242424 0%, #0c0c0c 65%, #020202 100%);">
                                     <span class="product-badge">${p.badge || 'Oversized'}</span>
-                                    <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
+                                    <img src="${p.image || 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'}" alt="${p.name}" loading="lazy" style="width: 85%; height: 85%; object-fit: contain; filter: drop-shadow(0 15px 30px rgba(255, 255, 255, 0.18)) contrast(115%);" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'">
                                 </div>
                                 <div class="product-info">
                                     <div>
@@ -512,6 +512,26 @@ export async function renderProducts(searchQuery = '') {
     `;
 
     setTimeout(() => {
+        document.querySelectorAll('.product-img-wrapper, .design-card .product-img-wrapper').forEach(wrapper => {
+            if (!wrapper.querySelector('.image-skeleton')) {
+                const skeleton = document.createElement('div');
+                skeleton.className = 'image-skeleton';
+                wrapper.insertBefore(skeleton, wrapper.firstChild);
+            }
+            const img = wrapper.querySelector('img');
+            if (img) {
+                if (img.complete) {
+                    img.classList.add('loaded');
+                    wrapper.querySelector('.image-skeleton')?.remove();
+                } else {
+                    img.addEventListener('load', () => {
+                        img.classList.add('loaded');
+                        wrapper.querySelector('.image-skeleton')?.remove();
+                    });
+                }
+            }
+        });
+
         const scrollRow = document.getElementById('scroll-prod-row-0');
         if (scrollRow) {
             const cards = scrollRow.querySelectorAll('.design-card');

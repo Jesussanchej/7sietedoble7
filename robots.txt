@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://7sietedoble7.com/sitemap.xml
+Sitemap: https://7sietedoble7.vercel.app/sitemap.xml

@@ -237,18 +237,42 @@ function initAdminDesignForm() {
                 statusDiv.style.color = '#4ade80';
                 statusDiv.textContent = 'Optimizando eliminación de fondo con IA y suavizado de contornos...';
 
-                let imageBlob;
-                const removeFn = window.removeBackground || window.imglyRemoveBackground || (window.imageBackgroundRemoval && window.imageBackgroundRemoval.removeBackground);
+                let imageBlob = null;
+                const removeFn1 = window.removeBackground || window.imglyRemoveBackground;
+                const removeFn2 = window.leanBackgroundRemoval || window.removeBgWasm;
 
-                if (removeFn) {
-                    imageBlob = await removeFn(file, {
-                        model: 'isnet_general_use', // Heavy state-of-the-art neuronal model for perfect hair, letters, and inner holes
-                        publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
-                        progress: (key, current, total) => {
-                            const pct = Math.round((current / total) * 100);
-                            statusDiv.textContent = `IA Neuronal Profesional (${key}): ${isNaN(pct) ? 0 : pct}%`;
-                        }
-                    });
+                if (removeFn1) {
+                    try {
+                        statusDiv.textContent = 'Ejecutando Motor IA #1 (@img.ly ISNet High-Res)...';
+                        imageBlob = await removeFn1(file, {
+                            model: 'isnet_general_use',
+                            publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
+                            progress: (key, current, total) => {
+                                const pct = Math.round((current / total) * 100);
+                                statusDiv.textContent = `IA #1 [${key}]: ${isNaN(pct) ? 0 : pct}%`;
+                            }
+                        });
+                    } catch (e1) {
+                        console.warn('IA #1 falló, intentando motor alternativo...', e1);
+                    }
+                }
+
+                if (!imageBlob && removeFn2) {
+                    try {
+                        statusDiv.textContent = 'Ejecutando Motor IA #2 (Lean / Wasm Deep Segmentation)...';
+                        imageBlob = await removeFn2(file);
+                    } catch (e2) {
+                        console.warn('IA #2 falló, usando motor neuronal secundario...', e2);
+                    }
+                }
+
+                if (!imageBlob && window.removeBackground) {
+                    try {
+                        statusDiv.textContent = 'Ejecutando Motor IA #3 (Fallback Red Neuronal Profunda)...';
+                        imageBlob = await window.removeBackground(file, { model: 'medium' });
+                    } catch (e3) {
+                        console.warn('IA #3 falló:', e3);
+                    }
                 } else {
                     statusDiv.textContent = 'Aplicando algoritmo inteligente de borrado con tolerancia adaptativa...';
                     imageBlob = await new Promise((resolve, reject) => {

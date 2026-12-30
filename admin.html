@@ -147,6 +147,18 @@
             sessionStorage.removeItem('s7_admin_auth');
             window.location.href = 'login.html';
         };
+
+        // Forzar mayúsculas universalmente en todos los campos de texto
+        document.addEventListener('input', (e) => {
+            if (e.target && ((e.target.tagName === 'INPUT' && (e.target.type === 'text' || e.target.type === 'url')) || e.target.tagName === 'TEXTAREA')) {
+                const start = e.target.selectionStart;
+                const end = e.target.selectionEnd;
+                e.target.value = e.target.value.toUpperCase();
+                if (e.target.setSelectionRange) {
+                    e.target.setSelectionRange(start, end);
+                }
+            }
+        });
     </script>
 
     <!-- Protected Dashboard Content -->

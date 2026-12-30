@@ -170,8 +170,8 @@
                 const content = document.getElementById('admin-dashboard-content');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
-                if (typeof loadDashboard === 'function') {
-                    loadDashboard();
+                if (typeof window.loadDashboard === 'function') {
+                    window.loadDashboard();
                 }
             } else {
                 alert('Contraseña incorrecta. La contraseña es: admin123');
@@ -186,6 +186,11 @@
                 const content = document.getElementById('admin-dashboard-content');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
+                setTimeout(() => {
+                    if (typeof window.loadDashboard === 'function') {
+                        window.loadDashboard();
+                    }
+                }, 200);
             });
         }
     </script>

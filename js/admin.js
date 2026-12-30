@@ -56,14 +56,14 @@ async function initAdminAuth() {
     }
 }
 
-async function loadDashboard() {
+window.loadDashboard = async function() {
     await renderAdminDesigns();
     await renderAdminProducts();
     await renderCategoryDropdowns();
     initAdminDesignForm();
     initAdminProductForm();
     initCategoryForm();
-}
+};
 
 async function renderAdminProducts() {
     const tbody = document.getElementById('admin-products-tbody');

@@ -191,18 +191,29 @@ function initAdminDesignForm() {
     const fileInput = document.getElementById('design-file-input');
     const removeBgBtn = document.getElementById('remove-bg-btn');
     const statusDiv = document.getElementById('bg-remove-status');
+    const previewContainer = document.getElementById('design-preview-container');
+    const previewImg = document.getElementById('design-preview-img');
 
     if (fileInput && removeBgBtn) {
         fileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const objectUrl = URL.createObjectURL(file);
+                if (previewImg && previewContainer) {
+                    previewImg.src = objectUrl;
+                    previewContainer.style.display = 'flex';
+                }
                 removeBgBtn.style.display = 'block';
+                removeBgBtn.disabled = false;
+                removeBgBtn.textContent = '⚡ Quitar Fondo con IA (Automático)';
                 if (statusDiv) {
                     statusDiv.style.display = 'block';
-                    statusDiv.textContent = 'Imagen lista para quitar fondo con IA.';
+                    statusDiv.textContent = 'Imagen lista. Puedes previsualizarla o quitarle el fondo.';
                     statusDiv.style.color = 'var(--text-muted)';
                 }
             } else {
                 removeBgBtn.style.display = 'none';
+                if (previewContainer) previewContainer.style.display = 'none';
                 if (statusDiv) statusDiv.style.display = 'none';
             }
         });
@@ -231,7 +242,13 @@ function initAdminDesignForm() {
                 });
 
                 removeBgBtn.textContent = '✅ ¡Fondo Eliminado con Éxito!';
-                statusDiv.textContent = '¡Fondo transparente aplicado! Ya puedes guardar el diseño.';
+                statusDiv.textContent = '¡Fondo transparente aplicado! Observa la previsualización.';
+
+                // Update live preview with transparent blob
+                const transparentUrl = URL.createObjectURL(imageBlob);
+                if (previewImg) {
+                    previewImg.src = transparentUrl;
+                }
 
                 // Convert blob to File and replace fileInput selection
                 const newFile = new File([imageBlob], file.name.replace(/\.[^/.]+$/, '') + '-transparent.png', { type: 'image/png' });
@@ -269,10 +286,12 @@ function initAdminDesignForm() {
                 await saveAndFinishDesign(name, category, base64Image, description, form);
                 if (removeBgBtn) removeBgBtn.style.display = 'none';
                 if (statusDiv) statusDiv.style.display = 'none';
+                if (previewContainer) previewContainer.style.display = 'none';
             };
             reader.readAsDataURL(fileInput.files[0]);
         } else if (imageUrlInput) {
             await saveAndFinishDesign(name, category, imageUrlInput, description, form);
+            if (previewContainer) previewContainer.style.display = 'none';
         } else {
             alert('Por favor selecciona una imagen de tu computadora o ingresa una URL.');
         }

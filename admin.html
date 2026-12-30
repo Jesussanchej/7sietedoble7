@@ -145,18 +145,50 @@
         <div class="admin-card" style="width: 100%; max-width: 420px; text-align: center;">
             <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Acceso Restringido</h2>
             <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 24px;">Introduce la contraseña de administración de 7SIETEDOBLE7.</p>
-            <div id="admin-login-form">
+            <div id="admin-login-container">
                 <div class="form-group" style="text-align: left;">
                     <label>Contraseña</label>
-                    <input type="password" id="admin-password-input" autocomplete="current-password" placeholder="••••••••••••" onkeydown="if(event.key==='Enter') window.handleAdminLogin()">
+                    <input type="password" id="admin-password-input" autocomplete="current-password" placeholder="••••••••••••" onkeydown="if(event.key==='Enter') doLogin()">
                 </div>
-                <button type="button" onclick="window.handleAdminLogin()" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">Acceder al Panel</button>
+                <button type="button" onclick="doLogin()" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">Acceder al Panel</button>
             </div>
             <div style="margin-top: 20px;">
                 <a href="index.html" style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; transition: var(--transition);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">&larr; Volver a la Tienda</a>
             </div>
         </div>
     </div>
+
+    <script>
+        function doLogin() {
+            const passInput = document.getElementById('admin-password-input');
+            const pass = passInput ? passInput.value : '';
+            if (pass.trim() === 'admin123') {
+                try {
+                    sessionStorage.setItem('s7_admin_auth', 'true');
+                } catch(e) {}
+                const overlay = document.getElementById('admin-auth-overlay');
+                const content = document.getElementById('admin-dashboard-content');
+                if (overlay) overlay.style.display = 'none';
+                if (content) content.style.display = 'block';
+                if (typeof loadDashboard === 'function') {
+                    loadDashboard();
+                }
+            } else {
+                alert('Contraseña incorrecta. La contraseña es: admin123');
+                if (passInput) { passInput.value = ''; passInput.focus(); }
+            }
+        }
+
+        // Comprobar si ya estaba autenticado al cargar
+        if (sessionStorage.getItem('s7_admin_auth') === 'true') {
+            document.addEventListener('DOMContentLoaded', () => {
+                const overlay = document.getElementById('admin-auth-overlay');
+                const content = document.getElementById('admin-dashboard-content');
+                if (overlay) overlay.style.display = 'none';
+                if (content) content.style.display = 'block';
+            });
+        }
+    </script>
 
     <!-- Protected Dashboard Content -->
     <div id="admin-dashboard-content" style="display: none;">

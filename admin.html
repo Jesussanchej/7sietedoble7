@@ -145,13 +145,13 @@
         <div class="admin-card" style="width: 100%; max-width: 420px; text-align: center;">
             <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Acceso Restringido</h2>
             <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 24px;">Introduce la contraseña de administración de 7SIETEDOBLE7.</p>
-            <form id="admin-login-form" onsubmit="window.handleAdminLogin(event)">
+            <div id="admin-login-form">
                 <div class="form-group" style="text-align: left;">
                     <label>Contraseña</label>
-                    <input type="password" id="admin-password-input" name="password" autocomplete="current-password" placeholder="••••••••••••">
+                    <input type="password" id="admin-password-input" autocomplete="current-password" placeholder="••••••••••••" onkeydown="if(event.key==='Enter') window.handleAdminLogin()">
                 </div>
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">Acceder al Panel</button>
-            </form>
+                <button type="button" onclick="window.handleAdminLogin()" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">Acceder al Panel</button>
+            </div>
             <div style="margin-top: 20px;">
                 <a href="index.html" style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; transition: var(--transition);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">&larr; Volver a la Tienda</a>
             </div>

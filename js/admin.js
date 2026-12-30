@@ -1,8 +1,7 @@
 import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
 // Definir handleAdminLogin globalmente de inmediato para evitar errores si el form se envía antes de DOMContentLoaded
-window.handleAdminLogin = async function(e) {
-    if (e) e.preventDefault();
+window.handleAdminLogin = async function() {
     const passInput = document.getElementById('admin-password-input');
     const pass = passInput ? passInput.value : '';
 

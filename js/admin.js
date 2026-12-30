@@ -242,11 +242,11 @@ function initAdminDesignForm() {
 
                 if (removeFn) {
                     imageBlob = await removeFn(file, {
-                        model: 'medium',
+                        model: 'isnet_general_use', // Heavy state-of-the-art neuronal model for perfect hair, letters, and inner holes
                         publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
                         progress: (key, current, total) => {
                             const pct = Math.round((current / total) * 100);
-                            statusDiv.textContent = `Procesando IA Neuronal: ${key} (${isNaN(pct) ? 0 : pct}%)`;
+                            statusDiv.textContent = `IA Neuronal Profesional (${key}): ${isNaN(pct) ? 0 : pct}%`;
                         }
                     });
                 } else {

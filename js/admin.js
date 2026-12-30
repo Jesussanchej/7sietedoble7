@@ -337,6 +337,8 @@ function initAdminDesignForm() {
                 dataTransfer.items.add(newFile);
                 fileInput.files = dataTransfer.files;
 
+                removeBgBtn.disabled = false;
+
             } catch (err) {
                 console.error('Error removing background:', err);
                 removeBgBtn.disabled = false;
@@ -344,6 +346,119 @@ function initAdminDesignForm() {
                 statusDiv.style.color = '#ff4444';
                 statusDiv.textContent = 'Error al quitar el fondo: ' + (err.message || 'Inténtalo de nuevo');
             }
+        });
+
+        // Auto-Centrar (Smart Crop / Center Content)
+        smartCropBtn.addEventListener('click', async () => {
+            if (!fileInput.files || !fileInput.files[0]) return;
+            const file = fileInput.files[0];
+
+            try {
+                smartCropBtn.disabled = true;
+                smartCropBtn.textContent = '✂️ Centrando...';
+                statusDiv.style.display = 'block';
+                statusDiv.style.color = '#38bdf8';
+                statusDiv.textContent = 'Calculando bounding box del contenido para centrar...';
+
+                const processedBlob = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+
+                        const width = canvas.width;
+                        const height = canvas.height;
+                        const imgData = ctx.getImageData(0, 0, width, height);
+                        const data = imgData.data;
+
+                        let minX = width, minY = height, maxX = 0, maxY = 0;
+                        let found = false;
+
+                        for (let y = 0; y < height; y++) {
+                            for (let x = 0; x < width; x++) {
+                                const alpha = data[(y * width + x) * 4 + 3];
+                                if (alpha > 10) { // Non-transparent pixel
+                                    if (x < minX) minX = x;
+                                    if (x > maxX) maxX = x;
+                                    if (y < minY) minY = y;
+                                    if (y > maxY) maxY = y;
+                                    found = true;
+                                }
+                            }
+                        }
+
+                        if (!found) {
+                            canvas.toBlob(blob => resolve(blob), 'image/png');
+                            return;
+                        }
+
+                        const contentWidth = maxX - minX + 1;
+                        const contentHeight = maxY - minY + 1;
+
+                        const outCanvas = document.createElement('canvas');
+                        const maxDim = Math.max(width, height);
+                        outCanvas.width = maxDim;
+                        outCanvas.height = maxDim;
+                        const outCtx = outCanvas.getContext('2d');
+
+                        outCtx.clearRect(0, 0, maxDim, maxDim);
+
+                        const destX = (maxDim - contentWidth) / 2;
+                        const destY = (maxDim - contentHeight) / 2;
+
+                        outCtx.drawImage(
+                            canvas,
+                            minX, minY, contentWidth, contentHeight,
+                            destX, destY, contentWidth, contentHeight
+                        );
+
+                        outCanvas.toBlob(blob => {
+                            if (blob) resolve(blob);
+                            else reject(new Error('Error al generar la imagen centrada.'));
+                        }, 'image/png');
+                    };
+                    img.onerror = () => reject(new Error('No se pudo cargar la imagen para centrar.'));
+                    img.src = URL.createObjectURL(file);
+                });
+
+                smartCropBtn.textContent = '✅ ¡Auto-Centrado!';
+                statusDiv.textContent = '¡Imagen auto-centrada correctamente en el lienzo!';
+
+                const centeredUrl = URL.createObjectURL(processedBlob);
+                if (previewImg) {
+                    previewImg.src = centeredUrl;
+                }
+
+                const newFile = new File([processedBlob], file.name.replace(/\.[^/.]+$/, '') + '-centered.png', { type: 'image/png' });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(newFile);
+                fileInput.files = dataTransfer.files;
+                smartCropBtn.disabled = false;
+
+            } catch (err) {
+                console.error('Error auto-centering:', err);
+                smartCropBtn.disabled = false;
+                smartCropBtn.textContent = '✂️ Auto-Centrar';
+                statusDiv.style.color = '#ff4444';
+                statusDiv.textContent = 'Error al centrar: ' + (err.message || 'Inténtalo de nuevo');
+            }
+        });
+
+        // Original (Restaurar archivo original)
+        invertBgBtn.addEventListener('click', () => {
+            if (!originalFile) return;
+            const objectUrl = URL.createObjectURL(originalFile);
+            if (previewImg) {
+                previewImg.src = objectUrl;
+            }
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(originalFile);
+            fileInput.files = dataTransfer.files;
+            statusDiv.style.color = 'var(--text-muted)';
+            statusDiv.textContent = 'Se ha restaurado la imagen original.';
         });
     }
 

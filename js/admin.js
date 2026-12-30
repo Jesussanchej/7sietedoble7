@@ -327,71 +327,67 @@ function initAdminDesignForm() {
 
                             ctx.putImageData(imgData, 0, 0);
 
-                            // 2. ULTRA AGGRESSIVE ENCLOSED CAVITY SCANNER (O, A, B, D, 0, etc.)
+                            // 2. TRUE CLOSED POCKET DETECTOR (Only clears regions surrounded on ALL sides by solid opaque design pixels)
                             const processedVisited = new Uint8Array(width * height);
-                            for (let y = 1; y < height - 1; y++) {
-                                for (let x = 1; x < width - 1; x++) {
+                            for (let y = 5; y < height - 5; y += 2) {
+                                for (let x = 5; x < width - 5; x += 2) {
                                     const idx = y * width + x;
                                     if (visited[idx] || processedVisited[idx]) continue;
 
                                     const pIdx = idx * 4;
+                                    // Must be currently transparent or very close to background color
+                                    const a = imgData.data[pIdx+3];
                                     const r = imgData.data[pIdx], g = imgData.data[pIdx+1], b = imgData.data[pIdx+2];
                                     const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
 
-                                    if (diff > tolerance * 3 + 50) continue;
+                                    if (a > 30 && diff > tolerance * 2) continue;
 
-                                    let upOpaque = false, downOpaque = false, leftOpaque = false, rightOpaque = false;
+                                    // Flood fill this local pocket to check if it touches the outer canvas border
+                                    const pocketQueue = [[x, y]];
+                                    const pocketPixels = [];
+                                    let touchesOuterBorder = false;
+                                    const localVisited = new Uint8Array(width * height);
+                                    localVisited[idx] = 1;
 
-                                    for (let cy = y - 1; cy >= 0; cy--) {
-                                        const nIdx = cy * width + x;
-                                        if (visited[nIdx] || imgData.data[nIdx*4+3] < 50) { upOpaque = true; break; }
-                                    }
-                                    for (let cy = y + 1; cy < height; cy++) {
-                                        const nIdx = cy * width + x;
-                                        if (visited[nIdx] || imgData.data[nIdx*4+3] < 50) { downOpaque = true; break; }
-                                    }
-                                    for (let cx = x - 1; cx >= 0; cx--) {
-                                        const nIdx = y * width + cx;
-                                        if (visited[nIdx] || imgData.data[nIdx*4+3] < 50) { leftOpaque = true; break; }
-                                    }
-                                    for (let cx = x + 1; cx < width; cx++) {
-                                        const nIdx = y * width + cx;
-                                        if (visited[nIdx] || imgData.data[nIdx*4+3] < 50) { rightOpaque = true; break; }
-                                    }
+                                    let head = 0;
+                                    while (head < pocketQueue.length) {
+                                        const [cx, cy] = pocketQueue[head++];
+                                        if (cx <= 2 || cx >= width - 3 || cy <= 2 || cy >= height - 3) {
+                                            touchesOuterBorder = true;
+                                            break;
+                                        }
+                                        pocketPixels.push(cy * width + cx);
 
-                                    if (upOpaque && downOpaque && leftOpaque && rightOpaque) {
-                                        const pocketQueue = [[x, y]];
-                                        const pocketPixels = [];
-                                        const localVisited = new Uint8Array(width * height);
-                                        localVisited[idx] = 1;
+                                        const neighbors = [[cx+1, cy], [cx-1, cy], [cx, cy+1], [cx, cy-1]];
+                                        for (const [nx, ny] of neighbors) {
+                                            if (nx < 0 || nx >= width || ny < 0 || ny >= height) {
+                                                touchesOuterBorder = true;
+                                                break;
+                                            }
+                                            const nID = ny * width + nx;
+                                            if (localVisited[nID]) continue;
+                                            localVisited[nID] = 1;
 
-                                        let head = 0;
-                                        while (head < pocketQueue.length) {
-                                            const [cx, cy] = pocketQueue[head++];
-                                            if (cx < 0 || cx >= width || cy < 0 || cy >= height) continue;
-                                            const pID = cy * width + cx;
-                                            pocketPixels.push(pID);
-                                            processedVisited[pID] = 1;
+                                            const na = imgData.data[nID*4+3];
+                                            const nr = imgData.data[nID*4], ng = imgData.data[nID*4+1], nb = imgData.data[nID*4+2];
+                                            const nDiff = Math.abs(nr - bgR) + Math.abs(ng - bgG) + Math.abs(nb - bgB);
 
-                                            const neighbors = [[cx+1, cy], [cx-1, cy], [cx, cy+1], [cx, cy-1]];
-                                            for (const [nx, ny] of neighbors) {
-                                                if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-                                                const nID = ny * width + nx;
-                                                if (localVisited[nID] || visited[nID]) continue;
-                                                localVisited[nID] = 1;
-
-                                                const nr = imgData.data[nID*4], ng = imgData.data[nID*4+1], nb = imgData.data[nID*4+2];
-                                                const nDiff = Math.abs(nr - bgR) + Math.abs(ng - bgG) + Math.abs(nb - bgB);
-                                                if (nDiff <= tolerance * 3 + 60 || imgData.data[nID*4+3] < 50) {
-                                                    pocketQueue.push([nx, ny]);
-                                                }
+                                            // Only spread inside transparent or background-colored enclosed pockets
+                                            if (na < 50 || nDiff <= tolerance * 2) {
+                                                pocketQueue.push([nx, ny]);
                                             }
                                         }
+                                        if (touchesOuterBorder) break;
+                                    }
 
-                                        if (pocketPixels.length < (width * height * 0.85)) {
-                                            for (const p of pocketPixels) {
-                                                imgData.data[p * 4 + 3] = 0; // Transparent
-                                            }
+                                    for (const p of pocketPixels) {
+                                        processedVisited[p] = 1;
+                                    }
+
+                                    // STRICT CHECK: If it does NOT touch the outer border AND is small enough to be a letter hole (like O or A)
+                                    if (!touchesOuterBorder && pocketPixels.length > 10 && pocketPixels.length < (width * height * 0.15)) {
+                                        for (const p of pocketPixels) {
+                                            imgData.data[p * 4 + 3] = 0; // Transparent inner hole ONLY
                                         }
                                     }
                                 }

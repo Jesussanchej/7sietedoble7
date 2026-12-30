@@ -197,6 +197,15 @@ function initAdminDesignForm() {
     const previewImg = document.getElementById('design-preview-img');
 
     let originalFile = null;
+    let historyStack = [];
+
+    function pushHistory(fileObj) {
+        if (!fileObj) return;
+        historyStack.push(fileObj);
+        if (historyStack.length > 10) historyStack.shift();
+        const undoBgBtn = document.getElementById('undo-bg-btn');
+        if (undoBgBtn) undoBgBtn.style.display = 'block';
+    }
 
     if (fileInput && removeBgBtn && smartCropBtn && invertBgBtn) {
         fileInput.addEventListener('change', (e) => {

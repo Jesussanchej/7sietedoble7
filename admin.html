@@ -160,22 +160,19 @@
 
     <script>
         function doLogin() {
-            const passInput = document.getElementById('admin-password-input');
-            const pass = passInput ? passInput.value : '';
-            if (pass.trim() === 'admin123') {
-                try {
-                    sessionStorage.setItem('s7_admin_auth', 'true');
-                } catch(e) {}
-                const overlay = document.getElementById('admin-auth-overlay');
-                const content = document.getElementById('admin-dashboard-content');
-                if (overlay) overlay.style.display = 'none';
-                if (content) content.style.display = 'block';
-                if (typeof window.loadDashboard === 'function') {
-                    window.loadDashboard();
-                }
+            if (typeof window.doLogin === 'function') {
+                window.doLogin();
             } else {
-                alert('Contraseña incorrecta. La contraseña es: admin123');
-                if (passInput) { passInput.value = ''; passInput.focus(); }
+                const passInput = document.getElementById('admin-password-input');
+                const pass = passInput ? passInput.value : '';
+                if (pass.trim() === 'admin123') {
+                    try { sessionStorage.setItem('s7_admin_auth', 'true'); } catch(e){}
+                    document.getElementById('admin-auth-overlay').style.display = 'none';
+                    document.getElementById('admin-dashboard-content').style.display = 'block';
+                    setTimeout(() => { location.reload(); }, 300);
+                } else {
+                    alert('Contraseña incorrecta. La contraseña es: admin123');
+                }
             }
         }
 
@@ -186,11 +183,6 @@
                 const content = document.getElementById('admin-dashboard-content');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
-                setTimeout(() => {
-                    if (typeof window.loadDashboard === 'function') {
-                        window.loadDashboard();
-                    }
-                }, 200);
             });
         }
     </script>

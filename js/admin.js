@@ -1,7 +1,6 @@
 import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
-// Definir handleAdminLogin globalmente de inmediato para evitar errores si el form se envía antes de DOMContentLoaded
-window.handleAdminLogin = async function() {
+window.doLogin = async function() {
     const passInput = document.getElementById('admin-password-input');
     const pass = passInput ? passInput.value : '';
 
@@ -32,7 +31,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function initAdminAuth() {
     const overlay = document.getElementById('admin-auth-overlay');
     const content = document.getElementById('admin-dashboard-content');
-    const loginForm = document.getElementById('admin-login-form');
 
     let isAuthed = false;
     try {
@@ -46,13 +44,6 @@ async function initAdminAuth() {
         if (content) content.style.display = 'block';
         await loadDashboard();
         return;
-    }
-
-    if (loginForm) {
-        loginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            await window.handleAdminLogin(e);
-        });
     }
 }
 

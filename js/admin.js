@@ -229,52 +229,40 @@ function initAdminDesignForm() {
         removeBgBtn.addEventListener('click', async () => {
             if (!fileInput.files || !fileInput.files[0]) return;
             const file = fileInput.files[0];
+            const engineSelect = document.getElementById('bg-engine-select');
+            const engine = engineSelect ? engineSelect.value : 'isnet';
 
             try {
                 removeBgBtn.disabled = true;
-                removeBgBtn.textContent = '🤖 Procesando IA Avanzada...';
                 statusDiv.style.display = 'block';
                 statusDiv.style.color = '#4ade80';
-                statusDiv.textContent = 'Optimizando eliminación de fondo con IA y suavizado de contornos...';
 
                 let imageBlob = null;
-                const removeFn1 = window.removeBackground || window.imglyRemoveBackground;
-                const removeFn2 = window.leanBackgroundRemoval || window.removeBgWasm;
 
-                if (removeFn1) {
-                    try {
-                        statusDiv.textContent = 'Ejecutando Motor IA #1 (@img.ly ISNet High-Res)...';
-                        imageBlob = await removeFn1(file, {
-                            model: 'isnet_general_use',
-                            publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
-                            progress: (key, current, total) => {
-                                const pct = Math.round((current / total) * 100);
-                                statusDiv.textContent = `IA #1 [${key}]: ${isNaN(pct) ? 0 : pct}%`;
-                            }
-                        });
-                    } catch (e1) {
-                        console.warn('IA #1 falló, intentando motor alternativo...', e1);
-                    }
-                }
-
-                if (!imageBlob && removeFn2) {
-                    try {
-                        statusDiv.textContent = 'Ejecutando Motor IA #2 (Lean / Wasm Deep Segmentation)...';
-                        imageBlob = await removeFn2(file);
-                    } catch (e2) {
-                        console.warn('IA #2 falló, usando motor neuronal secundario...', e2);
-                    }
-                }
-
-                if (!imageBlob && window.removeBackground) {
-                    try {
-                        statusDiv.textContent = 'Ejecutando Motor IA #3 (Fallback Red Neuronal Profunda)...';
-                        imageBlob = await window.removeBackground(file, { model: 'medium' });
-                    } catch (e3) {
-                        console.warn('IA #3 falló:', e3);
-                    }
-                } else {
-                    statusDiv.textContent = 'Aplicando algoritmo inteligente de borrado con tolerancia adaptativa...';
+                if (engine === 'isnet') {
+                    statusDiv.textContent = 'Ejecutando Motor 1: ISNet AI (@img.ly high-precision)...';
+                    const removeFn = window.removeBackground || window.imglyRemoveBackground;
+                    if (!removeFn) throw new Error('Motor ISNet (@img.ly) no disponible en este momento.');
+                    imageBlob = await removeFn(file, {
+                        model: 'isnet_general_use',
+                        publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
+                        progress: (key, current, total) => {
+                            const pct = Math.round((current / total) * 100);
+                            statusDiv.textContent = `Motor 1 [${key}]: ${isNaN(pct) ? 0 : pct}%`;
+                        }
+                    });
+                } else if (engine === 'wasm') {
+                    statusDiv.textContent = 'Ejecutando Motor 2: Wasm Deep Edge...';
+                    const removeFn = window.leanBackgroundRemoval || window.removeBgWasm;
+                    if (!removeFn) throw new Error('Motor Wasm Deep Edge no disponible.');
+                    imageBlob = await removeFn(file);
+                } else if (engine === 'medium') {
+                    statusDiv.textContent = 'Ejecutando Motor 3: Neuronal Medium...';
+                    const removeFn = window.removeBackground;
+                    if (!removeFn) throw new Error('Motor Neuronal Medium no disponible.');
+                    imageBlob = await removeFn(file, { model: 'medium' });
+                } else if (engine === 'perimeter') {
+                    statusDiv.textContent = 'Aplicando Recorte Perimetral Seguro (100% de protección de colores internos)...';
                     imageBlob = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
@@ -350,14 +338,9 @@ function initAdminDesignForm() {
                             }
 
                             ctx.putImageData(imgData, 0, 0);
-
-                            // 2. DISABLE INNER HOLE REMOVAL ENTIRELY (Only clean exterior perimeter to protect internal colors)
-                            // (Step 2 skipped to guarantee 0% deletion of internal design colors)
-
-                            ctx.putImageData(imgData, 0, 0);
                             canvas.toBlob(blob => {
                                 if (blob) resolve(blob);
-                                else reject(new Error('Error al procesar la imagen.'));
+                                else reject(new Error('Error al generar la imagen con recorte perimetral.'));
                             }, 'image/png');
                         };
                         img.onerror = () => reject(new Error('No se pudo cargar la imagen.'));
@@ -365,27 +348,28 @@ function initAdminDesignForm() {
                     });
                 }
 
-                removeBgBtn.textContent = '✅ ¡Fondo Borrado con IA!';
-                statusDiv.textContent = '¡Fondo eliminado con éxito, bordes suavizados y protegidos!';
+                removeBgBtn.textContent = '✅ ¡Fondo Procesado!';
+                statusDiv.textContent = `¡Proceso completado exitosamente usando el motor seleccionado (${engine.toUpperCase()})!`;
 
                 const transparentUrl = URL.createObjectURL(imageBlob);
                 if (previewImg) {
                     previewImg.src = transparentUrl;
                 }
 
-                const newFile = new File([imageBlob], file.name.replace(/\.[^/.]+$/, '') + '-ai-transparent.png', { type: 'image/png' });
+                const newFile = new File([imageBlob], file.name.replace(/\.[^/.]+$/, '') + `-${engine}-processed.png`, { type: 'image/png' });
                 const dataTransfer = new DataTransfer();
                 dataTransfer.items.add(newFile);
                 fileInput.files = dataTransfer.files;
 
                 removeBgBtn.disabled = false;
+                removeBgBtn.textContent = '⚡ Quitar Fondo';
 
             } catch (err) {
-                console.error('Error removing background:', err);
+                console.error('Error in background removal engine:', err);
                 removeBgBtn.disabled = false;
-                removeBgBtn.textContent = '⚡ Quitar Fondo IA';
+                removeBgBtn.textContent = '⚡ Quitar Fondo';
                 statusDiv.style.color = '#ff4444';
-                statusDiv.textContent = 'Error al quitar el fondo: ' + (err.message || 'Inténtalo de nuevo');
+                statusDiv.textContent = `Error en el motor [${engine}]: ${err.message || 'Inténtalo con otro motor'}`;
             }
         });
 

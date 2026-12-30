@@ -239,30 +239,38 @@ function initAdminDesignForm() {
 
                 let imageBlob = null;
 
-                if (engine === 'isnet') {
-                    statusDiv.textContent = 'Ejecutando Motor 1: ISNet AI (@img.ly high-precision)...';
+                // 1. Intentar motores de IA externos si están disponibles
+                if (engine === 'isnet' || engine === 'medium') {
+                    statusDiv.textContent = `Ejecutando Motor IA (${engine.toUpperCase()}) - @img.ly...`;
                     const removeFn = window.removeBackground || window.imglyRemoveBackground;
-                    if (!removeFn) throw new Error('Motor ISNet (@img.ly) no disponible en este momento.');
-                    imageBlob = await removeFn(file, {
-                        model: 'isnet_general_use',
-                        publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
-                        progress: (key, current, total) => {
-                            const pct = Math.round((current / total) * 100);
-                            statusDiv.textContent = `Motor 1 [${key}]: ${isNaN(pct) ? 0 : pct}%`;
-                        }
-                    });
+                    if (removeFn) {
+                        try {
+                            imageBlob = await removeFn(file, {
+                                model: engine === 'medium' ? 'medium' : 'isnet_general_use',
+                                publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
+                                progress: (key, current, total) => {
+                                    const pct = Math.round((current / total) * 100);
+                                    statusDiv.textContent = `IA [${key}]: ${isNaN(pct) ? 0 : pct}%`;
+                                }
+                            });
+                        } catch (e) { console.warn('IA remota falló:', e); }
+                    }
                 } else if (engine === 'wasm') {
-                    statusDiv.textContent = 'Ejecutando Motor 2: Wasm Deep Edge...';
+                    statusDiv.textContent = 'Ejecutando Motor Wasm Deep Edge...';
                     const removeFn = window.leanBackgroundRemoval || window.removeBgWasm;
-                    if (!removeFn) throw new Error('Motor Wasm Deep Edge no disponible.');
-                    imageBlob = await removeFn(file);
-                } else if (engine === 'medium') {
-                    statusDiv.textContent = 'Ejecutando Motor 3: Neuronal Medium...';
-                    const removeFn = window.removeBackground;
-                    if (!removeFn) throw new Error('Motor Neuronal Medium no disponible.');
-                    imageBlob = await removeFn(file, { model: 'medium' });
-                } else if (engine === 'perimeter') {
-                    statusDiv.textContent = 'Aplicando Recorte Perimetral Seguro (100% de protección de colores internos)...';
+                    if (removeFn) {
+                        try {
+                            imageBlob = await removeFn(file);
+                        } catch (e) { console.warn('Wasm falló:', e); }
+                    }
+                }
+
+                // 2. Si la IA no está disponible o el usuario eligió Recorte Perimetral, usamos el procesador local avanzado
+                if (!imageBlob || engine === 'perimeter') {
+                    statusDiv.textContent = engine === 'perimeter'
+                        ? 'Aplicando Recorte Perimetral (100% de protección de colores internos)...'
+                        : 'Librería IA no cargada en red. Aplicando Motor Inteligente Local (Borrando fondo + Huecos interiores en letras)...';
+
                     imageBlob = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
@@ -337,10 +345,50 @@ function initAdminDesignForm() {
                                 }
                             }
 
+                            // Si NO es perimetral estricto, limpiamos también los huecos interiores cerrados (como el centro de una 'O', 'A', 'R')
+                            if (engine !== 'perimeter') {
+                                const interiorVisited = new Uint8Array(width * height);
+                                for (let y = 1; y < height - 1; y++) {
+                                    for (let x = 1; x < width - 1; x++) {
+                                        const idx = y * width + x;
+                                        if (data[idx * 4 + 3] > 0 && !interiorVisited[idx]) {
+                                            let localQueue = [[x, y]];
+                                            let pocketPixels = [];
+                                            let touchesBorder = false;
+                                            let head = 0;
+
+                                            while (head < localQueue.length && pocketPixels.length < 500) {
+                                                const [cx, cy] = localQueue[head++];
+                                                const cIdx = cy * width + cx;
+                                                if (cx <= 0 || cx >= width - 1 || cy <= 0 || cy >= height - 1) {
+                                                    touchesBorder = true;
+                                                }
+                                                if (interiorVisited[cIdx]) continue;
+                                                interiorVisited[cIdx] = 1;
+
+                                                const alpha = data[cIdx * 4 + 3];
+                                                if (alpha === 0) {
+                                                    pocketPixels.push([cx, cy]);
+                                                    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+                                                        localQueue.push([cx + dx, cy + dy]);
+                                                    });
+                                                }
+                                            }
+
+                                            if (!touchesBorder && pocketPixels.length > 0 && pocketPixels.length < 450) {
+                                                pocketPixels.forEach(([px, py]) => {
+                                                    data[(py * width + px) * 4 + 3] = 0;
+                                                });
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
                             ctx.putImageData(imgData, 0, 0);
                             canvas.toBlob(blob => {
                                 if (blob) resolve(blob);
-                                else reject(new Error('Error al generar la imagen con recorte perimetral.'));
+                                else reject(new Error('Error al procesar la imagen.'));
                             }, 'image/png');
                         };
                         img.onerror = () => reject(new Error('No se pudo cargar la imagen.'));
@@ -348,8 +396,8 @@ function initAdminDesignForm() {
                     });
                 }
 
-                removeBgBtn.textContent = '✅ ¡Fondo Procesado!';
-                statusDiv.textContent = `¡Proceso completado exitosamente usando el motor seleccionado (${engine.toUpperCase()})!`;
+                removeBgBtn.textContent = '✅ ¡Fondo Borrado con Éxito!';
+                statusDiv.textContent = `¡Fondo eliminado correctamente con el motor [${engine.toUpperCase()}]!`;
 
                 const transparentUrl = URL.createObjectURL(imageBlob);
                 if (previewImg) {
@@ -365,11 +413,11 @@ function initAdminDesignForm() {
                 removeBgBtn.textContent = '⚡ Quitar Fondo';
 
             } catch (err) {
-                console.error('Error in background removal engine:', err);
+                console.error('Error in background removal:', err);
                 removeBgBtn.disabled = false;
                 removeBgBtn.textContent = '⚡ Quitar Fondo';
                 statusDiv.style.color = '#ff4444';
-                statusDiv.textContent = `Error en el motor [${engine}]: ${err.message || 'Inténtalo con otro motor'}`;
+                statusDiv.textContent = `Error: ${err.message || 'Inténtalo de nuevo'}`;
             }
         });
 

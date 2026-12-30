@@ -1,25 +1,13 @@
 async function fetchFromGitHub() {
   try {
+    console.log('Fetching store.json from server...');
     const res = await fetch('./data/store.json?' + Date.now());
-    if (!res.ok) throw new Error('Network response not ok');
+    if (!res.ok) throw new Error('Network response not ok: ' + res.status);
     const data = await res.json();
-    try {
-      localStorage.setItem('s7_store_cache', JSON.stringify(data));
-    } catch(e) {
-      console.warn('Could not cache store in localStorage:', e);
-    }
+    console.log('Successfully loaded store.json. Designs count:', data.designs ? data.designs.length : 0);
     return { data, sha: null };
   } catch (err) {
-    console.error('Error fetching store.json, falling back to localStorage cache:', err);
-    try {
-      const cached = localStorage.getItem('s7_store_cache');
-      if (cached) {
-        const data = JSON.parse(cached);
-        return { data, sha: null };
-      }
-    } catch (e) {
-      console.error('Error reading localStorage cache:', e);
-    }
+    console.error('Error fetching store.json:', err);
     return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
   }
 }

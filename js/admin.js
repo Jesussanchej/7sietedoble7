@@ -166,11 +166,13 @@ async function renderAdminDesigns() {
     const countEl = document.getElementById('admin-designs-count');
     if (!tbody) return;
 
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">Cargando diseños desde el servidor...</td></tr>`;
+
     const designs = await getDesigns();
     if (countEl) countEl.textContent = designs.length;
 
     if (designs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay diseños registrados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay diseños registrados o error al cargar store.json.</td></tr>`;
         return;
     }
 

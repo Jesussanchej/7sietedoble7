@@ -198,7 +198,7 @@ function initAdminDesignForm() {
 
     let originalFile = null;
 
-    if (fileInput && removeBgBtn) {
+    if (fileInput && removeBgBtn && smartCropBtn && invertBgBtn) {
         fileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
                 originalFile = e.target.files[0];
@@ -208,8 +208,8 @@ function initAdminDesignForm() {
                     previewContainer.style.display = 'flex';
                 }
                 removeBgBtn.style.display = 'block';
-                if (smartCropBtn) smartCropBtn.style.display = 'block';
-                if (invertBgBtn) invertBgBtn.style.display = 'block';
+                smartCropBtn.style.display = 'block';
+                invertBgBtn.style.display = 'block';
                 removeBgBtn.disabled = false;
                 removeBgBtn.textContent = '⚡ Quitar Fondo IA';
                 if (statusDiv) {
@@ -219,8 +219,8 @@ function initAdminDesignForm() {
                 }
             } else {
                 removeBgBtn.style.display = 'none';
-                if (smartCropBtn) smartCropBtn.style.display = 'none';
-                if (invertBgBtn) invertBgBtn.style.display = 'none';
+                smartCropBtn.style.display = 'none';
+                invertBgBtn.style.display = 'none';
                 if (previewContainer) previewContainer.style.display = 'none';
                 if (statusDiv) statusDiv.style.display = 'none';
             }

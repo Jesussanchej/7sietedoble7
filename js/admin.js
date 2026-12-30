@@ -242,9 +242,11 @@ function initAdminDesignForm() {
 
                 if (removeFn) {
                     imageBlob = await removeFn(file, {
+                        model: 'medium',
+                        publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
                         progress: (key, current, total) => {
                             const pct = Math.round((current / total) * 100);
-                            statusDiv.textContent = `Procesando IA: ${key} (${isNaN(pct) ? 0 : pct}%)`;
+                            statusDiv.textContent = `Procesando IA Neuronal: ${key} (${isNaN(pct) ? 0 : pct}%)`;
                         }
                     });
                 } else {

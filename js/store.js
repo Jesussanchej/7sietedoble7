@@ -1,10 +1,20 @@
 async function fetchFromGitHub() {
   try {
     const res = await fetch('./data/store.json?' + Date.now());
+    if (!res.ok) throw new Error('Fetch failed');
     const data = await res.json();
+    try {
+      localStorage.setItem('s7_store_backup', JSON.stringify(data));
+    } catch(e) {}
     return { data, sha: null };
   } catch (err) {
-    console.error('Error fetching store.json:', err);
+    console.warn('Fallback to localStorage backup for store.json:', err);
+    try {
+      const backup = localStorage.getItem('s7_store_backup');
+      if (backup) {
+        return { data: JSON.parse(backup), sha: null };
+      }
+    } catch(e) {}
     return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
   }
 }

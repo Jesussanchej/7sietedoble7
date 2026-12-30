@@ -209,7 +209,7 @@
                                 <td><span style="padding: 4px 8px; border: 1px solid var(--border); font-size: 0.75rem;">${d.category}</span></td>
                                 <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);">${d.description}</td>
                                 <td>
-                                    <button class="delete-prod-btn" onclick="alert('Usa tu token de GitHub en el panel principal para sincronizar eliminaciones.')">Eliminar</button>
+                                    <button class="delete-prod-btn" onclick="window.deleteDesignInline('${d.id}')">Eliminar</button>
                                 </td>
                             </tr>
                         `).join('');

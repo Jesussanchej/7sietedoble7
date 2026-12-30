@@ -590,34 +590,32 @@ function initAdminDesignForm() {
             }
         });
 
-        // Varita Mágica / Borrado por Clic en la imagen de previsualización
+        // Varita Mágica / Cuentagotas en la imagen de previsualización
         if (previewImg) {
             previewImg.addEventListener('click', async (e) => {
                 const engineSelect = document.getElementById('bg-engine-select');
                 const engine = engineSelect ? engineSelect.value : 'flood';
-                if (engine !== 'magic-wand') return;
+                if (engine !== 'magic-wand' && engine !== 'color-picker') return;
                 if (!fileInput.files || !fileInput.files[0]) return;
 
                 const file = fileInput.files[0];
                 const rect = previewImg.getBoundingClientRect();
 
-                // Coordenadas relativas en la imagen visualizada
                 const clickX = e.clientX - rect.left;
                 const clickY = e.clientY - rect.top;
 
-                // Relación de escala entre la imagen real y la mostrada
                 const scaleX = previewImg.naturalWidth / previewImg.clientWidth;
                 const scaleY = previewImg.naturalHeight / previewImg.clientHeight;
 
                 const realX = Math.floor(clickX * scaleX);
                 const realY = Math.floor(clickY * scaleY);
 
-                statusDiv.style.display = 'block';
-                statusDiv.style.color = '#38bdf8';
-                statusDiv.textContent = `🪄 Varita mágica aplicada en (${realX}, ${realY}). Borrando zona...`;
+                const inspectorBox = document.getElementById('color-inspector-box');
+                const colorSwatch = document.getElementById('color-swatch');
+                const colorInfoText = document.getElementById('color-info-text');
 
                 try {
-                    const processedBlob = await new Promise((resolve, reject) => {
+                    const colorData = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
                             const canvas = document.createElement('canvas');
@@ -632,17 +630,27 @@ function initAdminDesignForm() {
                             const data = imgData.data;
 
                             if (realX < 0 || realX >= width || realY < 0 || realY >= height) {
-                                reject(new Error('Clic fuera de los límites de la imagen.'));
+                                reject(new Error('Clic fuera de los límites.'));
                                 return;
                             }
 
-                            // Obtener color del píxel donde se hizo clic
                             const targetIdx = (realY * width + realX) * 4;
-                            const targetR = data[targetIdx];
-                            const targetG = data[targetIdx + 1];
-                            const targetB = data[targetIdx + 2];
+                            const r = data[targetIdx];
+                            const g = data[targetIdx + 1];
+                            const b = data[targetIdx + 2];
+                            const a = data[targetIdx + 3];
 
-                            const tolerance = 45; // Rango de inundación al hacer clic
+                            if (engine === 'color-picker') {
+                                resolve({ type: 'color', r, g, b, a });
+                                return;
+                            }
+
+                            // Si es Varita Mágica
+                            statusDiv.style.display = 'block';
+                            statusDiv.style.color = '#38bdf8';
+                            statusDiv.textContent = `🪄 Varita mágica aplicada en (${realX}, ${realY}). Borrando zona...`;
+
+                            const tolerance = 45;
                             const visited = new Uint8Array(width * height);
                             const queue = [[realX, realY]];
 
@@ -654,41 +662,51 @@ function initAdminDesignForm() {
                                 visited[idx] = 1;
 
                                 const pIdx = idx * 4;
-                                const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2], a = data[pIdx+3];
+                                const pxR = data[pIdx], pxG = data[pIdx+1], pxB = data[pIdx+2], pxA = data[pIdx+3];
 
-                                if (a === 0) continue; // Ya transparente
+                                if (pxA === 0) continue;
 
-                                const diff = Math.abs(r - targetR) + Math.abs(g - targetG) + Math.abs(b - targetB);
+                                const diff = Math.abs(pxR - r) + Math.abs(pxG - g) + Math.abs(pxB - b);
 
                                 if (diff <= tolerance * 3) {
-                                    data[pIdx + 3] = 0; // Borrar píxel
+                                    data[pIdx + 3] = 0;
                                     queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
                                 }
                             }
 
                             ctx.putImageData(imgData, 0, 0);
                             canvas.toBlob(blob => {
-                                if (blob) resolve(blob);
-                                else reject(new Error('Error al aplicar varita mágica.'));
+                                if (blob) resolve({ type: 'wand', blob });
+                                else reject(new Error('Error al procesar varita.'));
                             }, 'image/png');
                         };
-                        img.onerror = () => reject(new Error('Error al cargar archivo.'));
+                        img.onerror = () => reject(new Error('Error al cargar imagen.'));
                         img.src = URL.createObjectURL(file);
                     });
 
-                    const newUrl = URL.createObjectURL(processedBlob);
-                    previewImg.src = newUrl;
+                    if (colorData.type === 'color') {
+                        const { r, g, b, a } = colorData;
+                        const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+                        if (inspectorBox && colorSwatch && colorInfoText) {
+                            inspectorBox.style.display = 'flex';
+                            colorSwatch.style.backgroundColor = hex;
+                            colorInfoText.textContent = `Color seleccionado: RGB(${r}, ${g}, ${b}) | HEX: ${hex} | Alfa: ${a}`;
+                        }
+                    } else if (colorData.type === 'wand') {
+                        const newUrl = URL.createObjectURL(colorData.blob);
+                        previewImg.src = newUrl;
 
-                    const newFile = new File([processedBlob], file.name.replace(/\.[^/.]+$/, '') + '-wand-processed.png', { type: 'image/png' });
-                    const dt = new DataTransfer();
-                    dt.items.add(newFile);
-                    fileInput.files = dt.files;
+                        const newFile = new File([colorData.blob], file.name.replace(/\.[^/.]+$/, '') + '-wand.png', { type: 'image/png' });
+                        const dt = new DataTransfer();
+                        dt.items.add(newFile);
+                        fileInput.files = dt.files;
 
-                    statusDiv.style.color = '#4ade80';
-                    statusDiv.textContent = '✅ ¡Área seleccionada borrada con éxito!';
+                        statusDiv.style.color = '#4ade80';
+                        statusDiv.textContent = '✅ ¡Área borrada con varita mágica!';
+                    }
 
                 } catch (err) {
-                    console.error('Magic wand error:', err);
+                    console.error('Picker/Wand error:', err);
                     statusDiv.style.color = '#ff4444';
                     statusDiv.textContent = `Error: ${err.message}`;
                 }

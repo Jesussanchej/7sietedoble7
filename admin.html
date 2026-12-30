@@ -676,9 +676,21 @@
             }
         };
 
+        // Forzar mayúsculas universalmente en todos los campos de texto
+        document.addEventListener('input', (e) => {
+            if (e.target && ((e.target.tagName === 'INPUT' && (e.target.type === 'text' || e.target.type === 'url')) || e.target.tagName === 'TEXTAREA')) {
+                const start = e.target.selectionStart;
+                const end = e.target.selectionEnd;
+                e.target.value = e.target.value.toUpperCase();
+                if (e.target.setSelectionRange) {
+                    e.target.setSelectionRange(start, end);
+                }
+            }
+        });
+
         async function loadAdminData() {
             try {
-                const res = await fetch('./data/store.json?' + Date.now());
+                const res = await fetch('./data/store.json?' + Date.now(), { cache: 'no-store' });
                 const store = await res.json();
                 const designs = store.designs || [];
                 const products = store.products || [];
@@ -688,6 +700,27 @@
                 const catSelect = document.getElementById('design-category');
                 if (catSelect) {
                     catSelect.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+                }
+
+                // Inicializar formulario de categorías
+                const catForm = document.getElementById('add-category-form');
+                if (catForm && !catForm.dataset.initialized) {
+                    catForm.dataset.initialized = 'true';
+                    catForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const input = document.getElementById('new-category-name');
+                        const catName = input.value.trim().toUpperCase();
+                        if (!catName) return;
+
+                        if (!store.categories) store.categories = ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'];
+                        if (!store.categories.includes(catName)) {
+                            store.categories.push(catName);
+                        }
+                        await saveStoreToGitHub(store, `feat: add category ${catName}`);
+                        catForm.reset();
+                        alert(`¡Categoría "${catName}" añadida con éxito!`);
+                        await loadAdminData();
+                    });
                 }
 
                 const countEl = document.getElementById('admin-designs-count');

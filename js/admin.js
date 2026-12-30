@@ -255,15 +255,28 @@ function initAdminDesignForm() {
                             const imgData = ctx.getImageData(0, 0, width, height);
                             const data = imgData.data;
 
-                            // Sample background color from top-left corner
-                            const startR = data[0], startG = data[1], startB = data[2];
-                            const tolerance = 40;
+                            // Sample background color from all 4 corners and borders to handle gradients/shadows
+                            const samplePoints = [
+                                [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1],
+                                [Math.floor(width/2), 0], [Math.floor(width/2), height - 1]
+                            ];
+                            let bgR = 0, bgG = 0, bgB = 0;
+                            samplePoints.forEach(([x, y]) => {
+                                const idx = (y * width + x) * 4;
+                                bgR += data[idx];
+                                bgG += data[idx+1];
+                                bgB += data[idx+2];
+                            });
+                            bgR = Math.round(bgR / samplePoints.length);
+                            bgG = Math.round(bgG / samplePoints.length);
+                            bgB = Math.round(bgB / samplePoints.length);
 
-                            // Flood-fill algorithm starting exclusively from outer edges (prevents inner removal)
+                            const tolerance = 48; // Balanced tolerance
+
+                            // Flood-fill algorithm starting exclusively from outer edges (protects inner white/bright content)
                             const visited = new Uint8Array(width * height);
                             const queue = [];
 
-                            // Add all border pixels to queue
                             for (let x = 0; x < width; x++) {
                                 queue.push([x, 0]);
                                 queue.push([x, height - 1]);
@@ -283,11 +296,10 @@ function initAdminDesignForm() {
                                 const pIdx = idx * 4;
                                 const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2];
 
-                                // Check color similarity to background
-                                const diff = Math.abs(r - startR) + Math.abs(g - startG) + Math.abs(b - startB);
+                                // Check color similarity to sampled background
+                                const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
                                 if (diff <= tolerance * 3) {
                                     data[pIdx+3] = 0; // Make transparent
-                                    // Push neighbors
                                     queue.push([x + 1, y]);
                                     queue.push([x - 1, y]);
                                     queue.push([x, y + 1]);

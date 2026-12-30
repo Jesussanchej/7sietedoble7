@@ -1,75 +1,21 @@
 import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
-    initAdminAuth();
-});
-
-async function initAdminAuth() {
-    const overlay = document.getElementById('admin-auth-overlay');
-    const content = document.getElementById('admin-dashboard-content');
-    const loginForm = document.getElementById('admin-login-form');
-
     const isAuthed = sessionStorage.getItem('s7_admin_auth') === 'true';
-    if (isAuthed) {
-        if (overlay) overlay.style.display = 'none';
-        if (content) content.style.display = 'block';
-        await loadDashboard();
+    if (!isAuthed) {
+        window.location.href = 'login.html';
         return;
     }
 
-    if (loginForm) {
-        loginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const passInput = document.getElementById('admin-password-input');
-            const pass = passInput ? passInput.value : '';
+    const content = document.getElementById('admin-dashboard-content');
+    if (content) content.style.display = 'block';
 
-            if (pass.trim() === '7siete2026*') {
-                sessionStorage.setItem('s7_admin_auth', 'true');
-                if (overlay) overlay.style.display = 'none';
-                if (content) content.style.display = 'block';
-                await loadDashboard();
-            } else {
-                alert('Contraseña incorrecta. Acceso denegado.');
-                if (passInput) passInput.value = '';
-            }
-        });
-    } else {
-        // Fallback por si el form se carga dinámicamente o tarda en registrarse
-        document.addEventListener('submit', async (e) => {
-            if (e.target && e.target.id === 'admin-login-form') {
-                e.preventDefault();
-                const passInput = document.getElementById('admin-password-input');
-                const pass = passInput ? passInput.value : '';
-                if (pass.trim() === '7siete2026*') {
-                    sessionStorage.setItem('s7_admin_auth', 'true');
-                    if (overlay) overlay.style.display = 'none';
-                    if (content) content.style.display = 'block';
-                    await loadDashboard();
-                } else {
-                    alert('Contraseña incorrecta. Acceso denegado.');
-                    if (passInput) passInput.value = '';
-                }
-            }
-        });
-    }
-}
+    await loadDashboard();
+});
 
-window.handleAdminLogin = async function(e) {
-    if (e) e.preventDefault();
-    const passInput = document.getElementById('admin-password-input');
-    const pass = passInput ? passInput.value : '';
-
-    if (pass.trim() === '7siete2026*') {
-        sessionStorage.setItem('s7_admin_auth', 'true');
-        const overlay = document.getElementById('admin-auth-overlay');
-        const content = document.getElementById('admin-dashboard-content');
-        if (overlay) overlay.style.display = 'none';
-        if (content) content.style.display = 'block';
-        await loadDashboard();
-    } else {
-        alert('Contraseña incorrecta. Acceso denegado.');
-        if (passInput) passInput.value = '';
-    }
+window.logoutAdmin = function() {
+    sessionStorage.removeItem('s7_admin_auth');
+    window.location.href = 'login.html';
 };
 
 async function loadDashboard() {

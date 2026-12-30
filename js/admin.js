@@ -310,6 +310,47 @@ function initAdminDesignForm() {
                                     data[i+3] = Math.round(data[i+3] * Math.max(0, Math.min(1, alphaFactor)));
                                 }
                             }
+                        } else if (engine === 'hsv-chroma') {
+                            // 🎨 Filtro Avanzado HSV (Protege cabello, sombras y tonos con color real)
+                            for (let i = 0; i < data.length; i += 4) {
+                                let r = data[i] / 255, g = data[i+1] / 255, b = data[i+2] / 255;
+                                let max = Math.max(r, g, b), min = Math.min(r, g, b);
+                                let d = max - min;
+                                let s = max === 0 ? 0 : d / max;
+                                let v = max;
+
+                                // Si es blanco puro/gris claro (saturación baja y valor alto) o negro puro (valor muy bajo)
+                                if ((s < 0.08 && v > 0.88) || (v < 0.06)) {
+                                    data[i+3] = 0; // Transparente
+                                }
+                            }
+                        } else if (engine === 'dual-threshold') {
+                            // ✂️ Doble Umbral con Suavizado (Corte profesional anti-bordes feos)
+                            const samplePoints = [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]];
+                            let bgR = 0, bgG = 0, bgB = 0;
+                            samplePoints.forEach(([x, y]) => {
+                                const idx = (y * width + x) * 4;
+                                bgR += data[idx]; bgG += data[idx+1]; bgB += data[idx+2];
+                            });
+                            bgR = Math.round(bgR / samplePoints.length);
+                            bgG = Math.round(bgG / samplePoints.length);
+                            bgB = Math.round(bgB / samplePoints.length);
+
+                            const innerTolerance = 25; // Corte duro
+                            const outerTolerance = 55; // Zona de transición suave (feathering)
+
+                            for (let i = 0; i < data.length; i += 4) {
+                                const r = data[i], g = data[i+1], b = data[i+2];
+                                const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+
+                                if (diff <= innerTolerance * 3) {
+                                    data[i+3] = 0; // Borrado total
+                                } else if (diff <= outerTolerance * 3) {
+                                    // Zona de transición semitransparente para evitar dientes de sierra
+                                    const alphaFactor = (diff - innerTolerance * 3) / ((outerTolerance - innerTolerance) * 3);
+                                    data[i+3] = Math.round(data[i+3] * alphaFactor);
+                                }
+                            }
                         } else if (engine === 'chroma-white') {
                             // Chroma Key Blanco Puro (sin tocar sombras interiores ni grises)
                             for (let i = 0; i < data.length; i += 4) {

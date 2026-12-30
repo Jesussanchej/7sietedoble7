@@ -231,14 +231,135 @@
                                 <td><span style="font-family:monospace; font-weight:700;">$${parseFloat(p.price).toFixed(2)}</span></td>
                                 <td>${(p.sizes || ['S', 'M', 'L', 'XL']).join(', ')}</td>
                                 <td>
-                                    <button class="delete-prod-btn" onclick="alert('Usa tu token de GitHub para sincronizar eliminaciones.')">Eliminar</button>
+                                    <button class="delete-prod-btn" onclick="window.deleteProductInline('${p.id}')">Eliminar</button>
                                 </td>
                             </tr>
                         `).join('');
                     }
                 }
+
+                // Inicializar formulario de camisetas base
+                const prodForm = document.getElementById('add-product-form');
+                if (prodForm && !prodForm.dataset.initialized) {
+                    prodForm.dataset.initialized = 'true';
+                    prodForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const name = document.getElementById('prod-name').value.trim();
+                        const price = parseFloat(document.getElementById('prod-price').value);
+                        const fileInput = document.getElementById('prod-file-input');
+
+                        if (!name || isNaN(price)) {
+                            alert('Por favor ingresa nombre y precio válidos.');
+                            return;
+                        }
+
+                        let image = 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop';
+                        if (fileInput.files && fileInput.files[0]) {
+                            image = await new Promise((resolve) => {
+                                const reader = new FileReader();
+                                reader.onload = (evt) => resolve(evt.target.result);
+                                reader.readAsDataURL(fileInput.files[0]);
+                            });
+                        }
+
+                        const newProd = {
+                            id: 's7-' + Date.now().toString().slice(-4),
+                            name: name.toUpperCase(),
+                            price,
+                            category: 'T-Shirts',
+                            image,
+                            description: 'CAMISETA OVERSIZED DE ALGODÓN ORGÁNICO PESADO.',
+                            sizes: ['S', 'M', 'L', 'XL'],
+                            featured: true
+                        };
+
+                        store.products.push(newProd);
+                        await saveStoreToGitHub(store, `feat: add product ${newProd.name}`);
+                        prodForm.reset();
+                    });
+                }
+
+                // Inicializar formulario de categorías
+                const catForm = document.getElementById('add-category-form');
+                if (catForm && !catForm.dataset.initialized) {
+                    catForm.dataset.initialized = 'true';
+                    catForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const input = document.getElementById('new-category-name');
+                        const catName = input.value.trim().toUpperCase();
+                        if (!catName) return;
+
+                        if (!store.categories.includes(catName)) {
+                            store.categories.push(catName);
+                        }
+                        await saveStoreToGitHub(store, `feat: add category ${catName}`);
+                        catForm.reset();
+                    });
+                }
+
+                window.deleteProductInline = async function(id) {
+                    if (confirm('¿Estás seguro de eliminar esta camiseta base?')) {
+                        store.products = store.products.filter(p => p.id !== id);
+                        await saveStoreToGitHub(store, `feat: delete product ${id}`);
+                    }
+                };
             } catch (err) {
                 console.error('Error loading admin data:', err);
+            }
+        }
+
+        async function saveStoreToGitHub(storeData, commitMessage) {
+            let token = localStorage.getItem('7sd7_gh_token');
+            if (!token) {
+                token = prompt('Introduce tu GitHub Personal Access Token (PAT) para guardar cambios:');
+                if (token) {
+                    localStorage.setItem('7sd7_gh_token', token.trim());
+                } else {
+                    alert('Token requerido para guardar.');
+                    return;
+                }
+            }
+            token = token.trim();
+            try {
+                const repo = 'Jesussanchej/7sietedoble7';
+                const path = 'data/store.json';
+                const shaRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+                });
+                if (!shaRes.ok) {
+                    localStorage.removeItem('7sd7_gh_token');
+                    throw new Error('Token inválido o sin permisos.');
+                }
+                const shaMeta = await shaRes.json();
+                const sha = shaMeta.sha;
+
+                const contentStr = JSON.stringify(storeData, null, 2);
+                const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
+
+                const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: commitMessage,
+                        content: contentBase64,
+                        sha: sha
+                    })
+                });
+
+                if (!putRes.ok) {
+                    const errJson = await putRes.json();
+                    throw new Error(errJson.message || 'GitHub update failed');
+                }
+
+                alert('¡Guardado y sincronizado en GitHub con éxito! Vercel actualizará la tienda en segundos.');
+                await loadAdminData();
+            } catch (err) {
+                console.error('Error saving:', err);
+                alert('Error al guardar en GitHub: ' + err.message);
             }
         }
 

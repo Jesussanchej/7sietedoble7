@@ -298,7 +298,10 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@img.ly/background-removal@1.4.1/dist/index.js"></script>
+    <script type="module">
+        import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal@1.5.7/+esm';
+        window.removeBackground = removeBackground;
+    </script>
     <script type="module" src="js/admin.js"></script>
 </body>
 </html>

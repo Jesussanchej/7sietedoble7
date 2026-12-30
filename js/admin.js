@@ -207,9 +207,9 @@ function initAdminDesignForm() {
                     previewImg.src = objectUrl;
                     previewContainer.style.display = 'flex';
                 }
-                removeBgBtn.style.display = 'inline-flex';
-                if (smartCropBtn) smartCropBtn.style.display = 'inline-flex';
-                if (invertBgBtn) invertBgBtn.style.display = 'inline-flex';
+                removeBgBtn.style.display = 'block';
+                if (smartCropBtn) smartCropBtn.style.display = 'block';
+                if (invertBgBtn) invertBgBtn.style.display = 'block';
                 removeBgBtn.disabled = false;
                 removeBgBtn.textContent = '⚡ Quitar Fondo IA';
                 if (statusDiv) {

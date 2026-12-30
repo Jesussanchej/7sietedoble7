@@ -53,6 +53,8 @@ async function initAdminAuth() {
         });
     }
 }
+
+async function loadDashboard() {
     await renderAdminDesigns();
     await renderAdminProducts();
     await renderCategoryDropdowns();

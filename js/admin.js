@@ -232,12 +232,11 @@ function initAdminDesignForm() {
 
             try {
                 removeBgBtn.disabled = true;
-                removeBgBtn.textContent = '🤖 Procesando IA (Cargando modelo...)...';
+                removeBgBtn.textContent = '🤖 Procesando IA Avanzada...';
                 statusDiv.style.display = 'block';
                 statusDiv.style.color = '#4ade80';
-                statusDiv.textContent = 'Esto puede tardar unos segundos la primera vez...';
+                statusDiv.textContent = 'Optimizando eliminación de fondo con IA y suavizado de contornos...';
 
-                // Clean background removal strictly on external perimeter (No inner hole destruction)
                 let imageBlob;
                 const removeFn = window.removeBackground || window.imglyRemoveBackground || (window.imageBackgroundRemoval && window.imageBackgroundRemoval.removeBackground);
 
@@ -249,7 +248,7 @@ function initAdminDesignForm() {
                         }
                     });
                 } else {
-                    statusDiv.textContent = 'Procesando recorte inteligente de contorno exterior...';
+                    statusDiv.textContent = 'Aplicando algoritmo inteligente de borrado con tolerancia adaptativa...';
                     imageBlob = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
@@ -263,9 +262,10 @@ function initAdminDesignForm() {
                             const imgData = ctx.getImageData(0, 0, width, height);
                             const data = imgData.data;
 
-                            // 1. Sample background color from all 4 corners
                             const samplePoints = [
-                                [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]
+                                [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1],
+                                [Math.floor(width / 2), 0], [Math.floor(width / 2), height - 1],
+                                [0, Math.floor(height / 2)], [width - 1, Math.floor(height / 2)]
                             ];
                             let bgR = 0, bgG = 0, bgB = 0;
                             samplePoints.forEach(([x, y]) => {
@@ -278,9 +278,10 @@ function initAdminDesignForm() {
                             bgG = Math.round(bgG / samplePoints.length);
                             bgB = Math.round(bgB / samplePoints.length);
 
-                            const tolerance = 40;
+                            const isLightBg = (bgR + bgG + bgB) / 3 > 200;
+                            const tolerance = isLightBg ? 45 : 35;
+                            const featherRange = 18;
 
-                            // 2. Strict Flood-fill from outer edges only (PROTECTS ALL INNER DETAILS 100%)
                             const visited = new Uint8Array(width * height);
                             const queue = [];
 
@@ -302,12 +303,23 @@ function initAdminDesignForm() {
                                 const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2];
 
                                 const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-                                if (diff <= tolerance * 3) {
-                                    data[pIdx+3] = 0; // Transparent
+                                const thresholdDist = tolerance * 3;
+
+                                if (diff <= thresholdDist) {
+                                    data[pIdx+3] = 0;
                                     queue.push([x + 1, y]);
                                     queue.push([x - 1, y]);
                                     queue.push([x, y + 1]);
                                     queue.push([x, y - 1]);
+                                } else if (diff <= thresholdDist + featherRange * 3) {
+                                    const alphaFactor = (diff - thresholdDist) / (featherRange * 3);
+                                    data[pIdx+3] = Math.round(data[pIdx+3] * alphaFactor);
+
+                                    if (data[pIdx+3] < 150) {
+                                        data[pIdx] = Math.min(255, data[pIdx] + 20);
+                                        data[pIdx+1] = Math.min(255, data[pIdx+1] + 20);
+                                        data[pIdx+2] = Math.min(255, data[pIdx+2] + 20);
+                                    }
                                 }
                             }
 
@@ -322,17 +334,15 @@ function initAdminDesignForm() {
                     });
                 }
 
-                removeBgBtn.textContent = '✅ ¡Fondo Eliminado con Éxito!';
-                statusDiv.textContent = '¡Fondo transparente aplicado! Observa la previsualización.';
+                removeBgBtn.textContent = '✅ ¡Fondo Borrado con IA!';
+                statusDiv.textContent = '¡Fondo eliminado con éxito, bordes suavizados y protegidos!';
 
-                // Update live preview with transparent blob
                 const transparentUrl = URL.createObjectURL(imageBlob);
                 if (previewImg) {
                     previewImg.src = transparentUrl;
                 }
 
-                // Convert blob to File and replace fileInput selection
-                const newFile = new File([imageBlob], file.name.replace(/\.[^/.]+$/, '') + '-transparent.png', { type: 'image/png' });
+                const newFile = new File([imageBlob], file.name.replace(/\.[^/.]+$/, '') + '-ai-transparent.png', { type: 'image/png' });
                 const dataTransfer = new DataTransfer();
                 dataTransfer.items.add(newFile);
                 fileInput.files = dataTransfer.files;
@@ -342,7 +352,7 @@ function initAdminDesignForm() {
             } catch (err) {
                 console.error('Error removing background:', err);
                 removeBgBtn.disabled = false;
-                removeBgBtn.textContent = '⚡ Quitar Fondo con IA (Automático)';
+                removeBgBtn.textContent = '⚡ Quitar Fondo IA';
                 statusDiv.style.color = '#ff4444';
                 statusDiv.textContent = 'Error al quitar el fondo: ' + (err.message || 'Inténtalo de nuevo');
             }

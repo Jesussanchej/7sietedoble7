@@ -159,8 +159,7 @@
     </div>
 
     <script>
-        // Definición inmediata y robusta de doLogin
-        window.doLogin = function() {
+        window.doLogin = async function() {
             const passInput = document.getElementById('admin-password-input');
             const pass = passInput ? passInput.value : '';
             if (pass.trim() === 'admin123') {
@@ -171,22 +170,70 @@
                 const content = document.getElementById('admin-dashboard-content');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
-                if (typeof window.loadDashboard === 'function') {
-                    window.loadDashboard();
-                } else {
-                    setTimeout(() => {
-                        if (typeof window.loadDashboard === 'function') {
-                            window.loadDashboard();
-                        } else {
-                            location.reload();
-                        }
-                    }, 400);
-                }
+                await loadAdminData();
             } else {
                 alert('Contraseña incorrecta. La contraseña es: admin123');
                 if (passInput) { passInput.value = ''; passInput.focus(); }
             }
         };
+
+        async function loadAdminData() {
+            try {
+                const res = await fetch('./data/store.json?' + Date.now());
+                const store = await res.json();
+                const designs = store.designs || [];
+                const products = store.products || [];
+
+                const countEl = document.getElementById('admin-designs-count');
+                if (countEl) countEl.textContent = designs.length;
+
+                const designsTbody = document.getElementById('admin-designs-tbody');
+                if (designsTbody) {
+                    if (designs.length === 0) {
+                        designsTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay diseños registrados.</td></tr>`;
+                    } else {
+                        designsTbody.innerHTML = designs.map(d => `
+                            <tr>
+                                <td><img src="${d.image}" class="inventory-img" onerror="this.src='https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop'"></td>
+                                <td>
+                                    <div style="font-weight:700;">${d.name}</div>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">${d.id}</div>
+                                </td>
+                                <td><span style="padding: 4px 8px; border: 1px solid var(--border); font-size: 0.75rem;">${d.category}</span></td>
+                                <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);">${d.description}</td>
+                                <td>
+                                    <button class="delete-prod-btn" onclick="alert('Para eliminar este diseño, utiliza el token de GitHub configurado en tu panel.')">Eliminar</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                const productsTbody = document.getElementById('admin-products-tbody');
+                if (productsTbody) {
+                    if (products.length === 0) {
+                        productsTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay camisetas base registradas.</td></tr>`;
+                    } else {
+                        productsTbody.innerHTML = products.map(p => `
+                            <tr>
+                                <td><img src="${p.image}" class="inventory-img" onerror="this.src='https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000&auto=format&fit=crop'"></td>
+                                <td>
+                                    <div style="font-weight:700;">${p.name}</div>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">${p.id}</div>
+                                </td>
+                                <td><span style="font-family:monospace; font-weight:700;">$${parseFloat(p.price).toFixed(2)}</span></td>
+                                <td>${(p.sizes || ['S', 'M', 'L', 'XL']).join(', ')}</td>
+                                <td>
+                                    <button class="delete-prod-btn" onclick="alert('Para eliminar esta camiseta, utiliza el token de GitHub.')">Eliminar</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading admin data:', err);
+            }
+        }
 
         // Comprobar si ya estaba autenticado al cargar
         if (sessionStorage.getItem('s7_admin_auth') === 'true') {
@@ -195,11 +242,7 @@
                 const content = document.getElementById('admin-dashboard-content');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
-                setTimeout(() => {
-                    if (typeof window.loadDashboard === 'function') {
-                        window.loadDashboard();
-                    }
-                }, 300);
+                loadAdminData();
             });
         }
     </script>

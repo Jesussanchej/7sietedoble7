@@ -312,7 +312,9 @@
                     designFileInput.dataset.previewInit = 'true';
                     designFileInput.addEventListener('change', (e) => {
                         const file = e.target.files[0];
-                        if (file) {
+                        const pImg = document.getElementById('design-preview-img');
+                        const pContainer = document.getElementById('design-preview-container');
+                        if (file && pImg && pContainer) {
                             originalFileForUndo = file;
                             historyStack = [];
                             if (undoBgBtn) undoBgBtn.style.display = 'none';
@@ -321,8 +323,8 @@
                             if (invertBgBtn) invertBgBtn.style.display = 'inline-flex';
 
                             const url = URL.createObjectURL(file);
-                            previewImg.src = url;
-                            previewContainer.style.setProperty('display', 'flex', 'important');
+                            pImg.src = url;
+                            pContainer.style.setProperty('display', 'flex', 'important');
                             if (statusDiv) {
                                 statusDiv.style.display = 'block';
                                 statusDiv.textContent = 'Imagen lista para procesar.';
@@ -333,7 +335,7 @@
                             if (smartCropBtn) smartCropBtn.style.display = 'none';
                             if (invertBgBtn) invertBgBtn.style.display = 'none';
                             if (undoBgBtn) undoBgBtn.style.display = 'none';
-                            if (previewContainer) previewContainer.style.display = 'none';
+                            if (pContainer) pContainer.style.display = 'none';
                             if (statusDiv) statusDiv.style.display = 'none';
                         }
                     });

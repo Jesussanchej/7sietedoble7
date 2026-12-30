@@ -4,7 +4,12 @@ import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getP
 window.handleAdminLogin = async function(e) {
     if (e) e.preventDefault();
     const passInput = document.getElementById('admin-password-input');
-    const pass = passInput ? passInput.value : '';
+    let pass = passInput ? (passInput.value || '') : '';
+
+    // Si el navegador autocompletó pero value está vacío, intentar leer el atributo o valor DOM
+    if (!pass && passInput) {
+        pass = passInput.value || passInput.getAttribute('value') || '';
+    }
 
     if (pass.trim() === '7siete2026*') {
         try {
@@ -18,8 +23,11 @@ window.handleAdminLogin = async function(e) {
         if (content) content.style.display = 'block';
         await loadDashboard();
     } else {
-        alert('Contraseña incorrecta. Acceso denegado.');
-        if (passInput) passInput.value = '';
+        alert('Contraseña incorrecta. Por favor, escribe de nuevo la contraseña (7siete2026*).');
+        if (passInput) {
+            passInput.value = '';
+            passInput.focus();
+        }
     }
 };
 

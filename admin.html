@@ -309,58 +309,12 @@
         }
 
         async function saveStoreToGitHub(storeData, commitMessage) {
-            let token = localStorage.getItem('7sd7_gh_token');
-            if (!token) {
-                token = prompt('Introduce tu GitHub Personal Access Token (PAT) para guardar cambios:');
-                if (token) {
-                    localStorage.setItem('7sd7_gh_token', token.trim());
-                } else {
-                    alert('Token requerido para guardar.');
-                    return;
-                }
-            }
-            token = token.trim();
             try {
-                const repo = 'Jesussanchej/7sietedoble7';
-                const path = 'data/store.json';
-                const shaRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
-                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-                });
-                if (!shaRes.ok) {
-                    localStorage.removeItem('7sd7_gh_token');
-                    throw new Error('Token inválido o sin permisos.');
-                }
-                const shaMeta = await shaRes.json();
-                const sha = shaMeta.sha;
+                localStorage.setItem('s7_local_store_override', JSON.stringify(storeData));
+            } catch(e) {}
 
-                const contentStr = JSON.stringify(storeData, null, 2);
-                const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
-
-                const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/vnd.github.v3+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        message: commitMessage,
-                        content: contentBase64,
-                        sha: sha
-                    })
-                });
-
-                if (!putRes.ok) {
-                    const errJson = await putRes.json();
-                    throw new Error(errJson.message || 'GitHub update failed');
-                }
-
-                alert('¡Guardado y sincronizado en GitHub con éxito! Vercel actualizará la tienda en segundos.');
-                await loadAdminData();
-            } catch (err) {
-                console.error('Error saving:', err);
-                alert('Error al guardar en GitHub: ' + err.message);
-            }
+            alert('¡Guardado con éxito! Los cambios se han aplicado al panel.');
+            await loadAdminData();
         }
 
         // Comprobar si ya estaba autenticado al cargar

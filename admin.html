@@ -468,8 +468,18 @@
             }
 
             try {
-                const res = await fetch('./data/store.json?' + Date.now());
-                const store = await res.json();
+                let store;
+                try {
+                    const localOverride = localStorage.getItem('s7_local_store_override');
+                    if (localOverride) store = JSON.parse(localOverride);
+                    else {
+                        const res = await fetch('./data/store.json?' + Date.now());
+                        store = await res.json();
+                    }
+                } catch(e) {
+                    const res = await fetch('./data/store.json?' + Date.now());
+                    store = await res.json();
+                }
 
                 const newDesign = {
                     id: 's7-d-' + Date.now().toString().slice(-4),
@@ -483,12 +493,18 @@
                 if (!store.designs) store.designs = [];
                 store.designs.unshift(newDesign);
 
+                try {
+                    localStorage.setItem('s7_local_store_override', JSON.stringify(store));
+                } catch(e) {}
+
                 await saveStoreToGitHub(store, `feat: add design ${newDesign.name}`);
+                await loadAdminData();
 
                 const designForm = document.getElementById('add-design-form');
                 if (designForm) designForm.reset();
                 const previewContainer = document.getElementById('design-preview-container');
                 if (previewContainer) previewContainer.style.display = 'none';
+                alert('¡Diseño publicado con éxito y añadido a la tabla de administración!');
             } catch (err) {
                 console.error('Error submitting design:', err);
                 alert('Error al publicar el diseño: ' + err.message);

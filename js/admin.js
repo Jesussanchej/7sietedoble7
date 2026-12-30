@@ -378,7 +378,7 @@ function initAdminDesignForm() {
                                     }
 
                                     // If it does NOT touch the outer border, it is a genuine enclosed inner hole (e.g. inside O, A)
-                                    if (!touchesBorder && pocketPixels.length > 15 && pocketPixels.length < (width * height * 0.20)) {
+                                    if (!touchesBorder && pocketPixels.length > 5 && pocketPixels.length < (width * height * 0.35)) {
                                         for (const p of pocketPixels) {
                                             imgData.data[p * 4 + 3] = 0; // Make transparent
                                         }

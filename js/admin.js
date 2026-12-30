@@ -23,7 +23,7 @@ async function initAdminAuth() {
             const passInput = document.getElementById('admin-password-input');
             const pass = passInput ? passInput.value : '';
 
-            if (pass === '7siete2026*') {
+            if (pass.trim() === '7siete2026*') {
                 sessionStorage.setItem('s7_admin_auth', 'true');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
@@ -31,6 +31,24 @@ async function initAdminAuth() {
             } else {
                 alert('Contraseña incorrecta. Acceso denegado.');
                 if (passInput) passInput.value = '';
+            }
+        });
+    } else {
+        // Fallback por si el form se carga dinámicamente o tarda en registrarse
+        document.addEventListener('submit', async (e) => {
+            if (e.target && e.target.id === 'admin-login-form') {
+                e.preventDefault();
+                const passInput = document.getElementById('admin-password-input');
+                const pass = passInput ? passInput.value : '';
+                if (pass.trim() === '7siete2026*') {
+                    sessionStorage.setItem('s7_admin_auth', 'true');
+                    if (overlay) overlay.style.display = 'none';
+                    if (content) content.style.display = 'block';
+                    await loadDashboard();
+                } else {
+                    alert('Contraseña incorrecta. Acceso denegado.');
+                    if (passInput) passInput.value = '';
+                }
             }
         });
     }

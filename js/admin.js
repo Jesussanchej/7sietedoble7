@@ -325,17 +325,22 @@ function initAdminDesignForm() {
 
                             ctx.putImageData(imgData, 0, 0);
 
-                            // 2. Dual-Pass Inner Hole Detection: Detect enclosed background pockets (like inside O, A, B, D, Q, R, 0, 4, 6, 8, 9)
+                            // 2. Dual-Pass Inner Hole Detection & Color-Similarity Voids (Inside O, A, B, D, Q, R, 0, etc.)
+                            // Scan every pixel: if it matches the background color and is trapped inside a closed shape, clear it.
                             const processedVisited = new Uint8Array(width * height);
-                            for (let y = 1; y < height - 1; y++) {
-                                for (let x = 1; x < width - 1; x++) {
+                            for (let y = 1; y < height - 1; y += 2) {
+                                for (let x = 1; x < width - 1; x += 2) {
                                     const idx = y * width + x;
                                     if (visited[idx] || processedVisited[idx]) continue;
 
                                     const pIdx = idx * 4;
-                                    if (imgData.data[pIdx+3] > 50) continue; // Skip opaque design pixels
+                                    const a = imgData.data[pIdx+3];
+                                    const r = imgData.data[pIdx], g = imgData.data[pIdx+1], b = imgData.data[pIdx+2];
+                                    const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
 
-                                    // Check if this transparent region is completely enclosed (inner hole)
+                                    // Check if this pixel is background-colored (even if currently opaque in the image)
+                                    if (diff > tolerance * 3 + 15) continue;
+
                                     const pocketQueue = [[x, y]];
                                     const pocketPixels = [];
                                     let touchesBorder = false;
@@ -345,13 +350,13 @@ function initAdminDesignForm() {
                                     let head = 0;
                                     while (head < pocketQueue.length) {
                                         const [cx, cy] = pocketQueue[head++];
-                                        if (cx <= 0 || cx >= width - 1 || cy <= 0 || cy >= height - 1) {
+                                        if (cx <= 1 || cx >= width - 2 || cy <= 1 || cy >= height - 2) {
                                             touchesBorder = true;
                                             break;
                                         }
                                         pocketPixels.push(cy * width + cx);
 
-                                        const neighbors = [[cx+1, cy], [cx-1, cy], [cx, cy+1], [cx, cy-1]];
+                                        const neighbors = [[cx+2, cy], [cx-2, cy], [cx, cy+2], [cx, cy-2]];
                                         for (const [nx, ny] of neighbors) {
                                             if (nx < 0 || nx >= width || ny < 0 || ny >= height) {
                                                 touchesBorder = true;
@@ -362,11 +367,12 @@ function initAdminDesignForm() {
                                             localVisited[nIdx] = 1;
 
                                             const npIdx = nIdx * 4;
+                                            const na = imgData.data[npIdx+3];
                                             const nr = imgData.data[npIdx], ng = imgData.data[npIdx+1], nb = imgData.data[npIdx+2];
-                                            const nAlpha = imgData.data[npIdx+3];
                                             const nDiff = Math.abs(nr - bgR) + Math.abs(ng - bgG) + Math.abs(nb - bgB);
 
-                                            if (nAlpha < 50 || nDiff <= thresholdDist + 15) {
+                                            // If neighbor is transparent or matches background color
+                                            if (na < 50 || nDiff <= tolerance * 3 + 25) {
                                                 pocketQueue.push([nx, ny]);
                                             }
                                         }
@@ -377,10 +383,11 @@ function initAdminDesignForm() {
                                         processedVisited[p] = 1;
                                     }
 
-                                    // If it does NOT touch the outer border, it is a genuine enclosed inner hole (e.g. inside O, A)
-                                    if (!touchesBorder && pocketPixels.length > 5 && pocketPixels.length < (width * height * 0.35)) {
+                                    // If it does NOT touch border and is reasonably sized (inner hole of O, A, etc.), make it 100% transparent
+                                    if (!touchesBorder && pocketPixels.length > 4 && pocketPixels.length < (width * height * 0.40)) {
                                         for (const p of pocketPixels) {
-                                            imgData.data[p * 4 + 3] = 0; // Make transparent
+                                            const targetPIdx = p * 4;
+                                            imgData.data[targetPIdx+3] = 0; // Transparent
                                         }
                                     }
                                 }

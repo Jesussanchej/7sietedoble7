@@ -1,10 +1,25 @@
 async function fetchFromGitHub() {
   try {
     const res = await fetch('./data/store.json?' + Date.now());
+    if (!res.ok) throw new Error('Network response not ok');
     const data = await res.json();
+    try {
+      localStorage.setItem('s7_store_cache', JSON.stringify(data));
+    } catch(e) {
+      console.warn('Could not cache store in localStorage:', e);
+    }
     return { data, sha: null };
   } catch (err) {
-    console.error('Error fetching store.json:', err);
+    console.error('Error fetching store.json, falling back to localStorage cache:', err);
+    try {
+      const cached = localStorage.getItem('s7_store_cache');
+      if (cached) {
+        const data = JSON.parse(cached);
+        return { data, sha: null };
+      }
+    } catch (e) {
+      console.error('Error reading localStorage cache:', e);
+    }
     return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
   }
 }
@@ -65,6 +80,10 @@ async function saveToGitHub(data, commitMessage) {
       const errJson = await res.json();
       throw new Error(errJson.message || 'GitHub update failed');
     }
+
+    try {
+      localStorage.setItem('s7_store_cache', JSON.stringify(data));
+    } catch(e) {}
 
     return true;
   } catch (err) {

@@ -229,7 +229,7 @@ function initAdminDesignForm() {
                 statusDiv.style.color = '#4ade80';
                 statusDiv.textContent = 'Esto puede tardar unos segundos la primera vez...';
 
-                // Call background removal with intelligent Canvas fallback if library is not loaded
+                // Advanced Intelligent Edge & Background Cleaner (Non-white preserving)
                 let imageBlob;
                 const removeFn = window.removeBackground || window.imglyRemoveBackground || (window.imageBackgroundRemoval && window.imageBackgroundRemoval.removeBackground);
 
@@ -241,7 +241,7 @@ function initAdminDesignForm() {
                         }
                     });
                 } else {
-                    statusDiv.textContent = 'Procesando eliminación de fondo inteligente...';
+                    statusDiv.textContent = 'Procesando recorte inteligente de contornos...';
                     imageBlob = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
@@ -253,10 +253,29 @@ function initAdminDesignForm() {
                             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                             const data = imgData.data;
 
+                            // Sample corners to detect predominant background color
+                            const corners = [
+                                [0, 0], [canvas.width - 1, 0],
+                                [0, canvas.height - 1], [canvas.width - 1, canvas.height - 1]
+                            ];
+                            let bgR = 0, bgG = 0, bgB = 0;
+                            corners.forEach(([x, y]) => {
+                                const idx = (y * canvas.width + x) * 4;
+                                bgR += data[idx];
+                                bgG += data[idx+1];
+                                bgB += data[idx+2];
+                            });
+                            bgR = Math.round(bgR / 4);
+                            bgG = Math.round(bgG / 4);
+                            bgB = Math.round(bgB / 4);
+
+                            // Remove pixels matching background color with tolerance
+                            const tolerance = 35;
                             for (let i = 0; i < data.length; i += 4) {
                                 const r = data[i], g = data[i+1], b = data[i+2];
-                                if (r > 230 && g > 230 && b > 230) {
-                                    data[i+3] = 0;
+                                const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+                                if (diff < tolerance * 3) {
+                                    data[i+3] = 0; // Make transparent
                                 }
                             }
                             ctx.putImageData(imgData, 0, 0);

@@ -590,7 +590,110 @@ function initAdminDesignForm() {
             }
         });
 
-        // Original (Restaurar archivo original)
+        // Varita Mágica / Borrado por Clic en la imagen de previsualización
+        if (previewImg) {
+            previewImg.addEventListener('click', async (e) => {
+                const engineSelect = document.getElementById('bg-engine-select');
+                const engine = engineSelect ? engineSelect.value : 'flood';
+                if (engine !== 'magic-wand') return;
+                if (!fileInput.files || !fileInput.files[0]) return;
+
+                const file = fileInput.files[0];
+                const rect = previewImg.getBoundingClientRect();
+
+                // Coordenadas relativas en la imagen visualizada
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                // Relación de escala entre la imagen real y la mostrada
+                const scaleX = previewImg.naturalWidth / previewImg.clientWidth;
+                const scaleY = previewImg.naturalHeight / previewImg.clientHeight;
+
+                const realX = Math.floor(clickX * scaleX);
+                const realY = Math.floor(clickY * scaleY);
+
+                statusDiv.style.display = 'block';
+                statusDiv.style.color = '#38bdf8';
+                statusDiv.textContent = `🪄 Varita mágica aplicada en (${realX}, ${realY}). Borrando zona...`;
+
+                try {
+                    const processedBlob = await new Promise((resolve, reject) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0);
+
+                            const width = canvas.width;
+                            const height = canvas.height;
+                            const imgData = ctx.getImageData(0, 0, width, height);
+                            const data = imgData.data;
+
+                            if (realX < 0 || realX >= width || realY < 0 || realY >= height) {
+                                reject(new Error('Clic fuera de los límites de la imagen.'));
+                                return;
+                            }
+
+                            // Obtener color del píxel donde se hizo clic
+                            const targetIdx = (realY * width + realX) * 4;
+                            const targetR = data[targetIdx];
+                            const targetG = data[targetIdx + 1];
+                            const targetB = data[targetIdx + 2];
+
+                            const tolerance = 45; // Rango de inundación al hacer clic
+                            const visited = new Uint8Array(width * height);
+                            const queue = [[realX, realY]];
+
+                            while (queue.length > 0) {
+                                const [x, y] = queue.pop();
+                                if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                                const idx = y * width + x;
+                                if (visited[idx]) continue;
+                                visited[idx] = 1;
+
+                                const pIdx = idx * 4;
+                                const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2], a = data[pIdx+3];
+
+                                if (a === 0) continue; // Ya transparente
+
+                                const diff = Math.abs(r - targetR) + Math.abs(g - targetG) + Math.abs(b - targetB);
+
+                                if (diff <= tolerance * 3) {
+                                    data[pIdx + 3] = 0; // Borrar píxel
+                                    queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+                                }
+                            }
+
+                            ctx.putImageData(imgData, 0, 0);
+                            canvas.toBlob(blob => {
+                                if (blob) resolve(blob);
+                                else reject(new Error('Error al aplicar varita mágica.'));
+                            }, 'image/png');
+                        };
+                        img.onerror = () => reject(new Error('Error al cargar archivo.'));
+                        img.src = URL.createObjectURL(file);
+                    });
+
+                    const newUrl = URL.createObjectURL(processedBlob);
+                    previewImg.src = newUrl;
+
+                    const newFile = new File([processedBlob], file.name.replace(/\.[^/.]+$/, '') + '-wand-processed.png', { type: 'image/png' });
+                    const dt = new DataTransfer();
+                    dt.items.add(newFile);
+                    fileInput.files = dt.files;
+
+                    statusDiv.style.color = '#4ade80';
+                    statusDiv.textContent = '✅ ¡Área seleccionada borrada con éxito!';
+
+                } catch (err) {
+                    console.error('Magic wand error:', err);
+                    statusDiv.style.color = '#ff4444';
+                    statusDiv.textContent = `Error: ${err.message}`;
+                }
+            });
+        }
         invertBgBtn.addEventListener('click', () => {
             if (!originalFile) return;
             const objectUrl = URL.createObjectURL(originalFile);

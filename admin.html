@@ -183,6 +183,13 @@
                 const store = await res.json();
                 const designs = store.designs || [];
                 const products = store.products || [];
+                const categories = store.categories || ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'];
+
+                // Poblar select de categorías
+                const catSelect = document.getElementById('design-category');
+                if (catSelect) {
+                    catSelect.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+                }
 
                 const countEl = document.getElementById('admin-designs-count');
                 if (countEl) countEl.textContent = designs.length;
@@ -202,7 +209,7 @@
                                 <td><span style="padding: 4px 8px; border: 1px solid var(--border); font-size: 0.75rem;">${d.category}</span></td>
                                 <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);">${d.description}</td>
                                 <td>
-                                    <button class="delete-prod-btn" onclick="alert('Para eliminar este diseño, utiliza el token de GitHub configurado en tu panel.')">Eliminar</button>
+                                    <button class="delete-prod-btn" onclick="alert('Usa tu token de GitHub en el panel principal para sincronizar eliminaciones.')">Eliminar</button>
                                 </td>
                             </tr>
                         `).join('');
@@ -224,7 +231,7 @@
                                 <td><span style="font-family:monospace; font-weight:700;">$${parseFloat(p.price).toFixed(2)}</span></td>
                                 <td>${(p.sizes || ['S', 'M', 'L', 'XL']).join(', ')}</td>
                                 <td>
-                                    <button class="delete-prod-btn" onclick="alert('Para eliminar esta camiseta, utiliza el token de GitHub.')">Eliminar</button>
+                                    <button class="delete-prod-btn" onclick="alert('Usa tu token de GitHub para sincronizar eliminaciones.')">Eliminar</button>
                                 </td>
                             </tr>
                         `).join('');

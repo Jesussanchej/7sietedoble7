@@ -245,11 +245,15 @@
                     <div class="form-group">
                         <label>Seleccionar Imagen desde tu Computadora</label>
                         <input type="file" id="design-file-input" accept="image/*">
-                        <button type="button" id="remove-bg-btn" class="admin-link-btn" style="margin-top: 10px; display: none; width: 100%; text-align: center; justify-content: center; border-color: #4ade80; color: #4ade80;">⚡ Quitar Fondo con IA (Automático)</button>
+                        <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+                            <button type="button" id="remove-bg-btn" class="admin-link-btn" style="display: none; flex: 2; text-align: center; justify-content: center; border-color: #4ade80; color: #4ade80; font-size: 0.75rem;">⚡ Quitar Fondo IA</button>
+                            <button type="button" id="smart-crop-btn" class="admin-link-btn" style="display: none; flex: 2; text-align: center; justify-content: center; border-color: #38bdf8; color: #38bdf8; font-size: 0.75rem;">✂️ Auto-Centrar</button>
+                            <button type="button" id="invert-bg-btn" class="admin-link-btn" style="display: none; flex: 1; text-align: center; justify-content: center; border-color: #facc15; color: #facc15; font-size: 0.75rem;" title="Restaurar Original">↺ Original</button>
+                        </div>
                         <div id="bg-remove-status" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; display: none;"></div>
-                        <!-- Live Image Preview Box -->
-                        <div id="design-preview-container" style="margin-top: 14px; display: none; width: 100%; height: 200px; background: #030303; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; background-image: linear-gradient(45deg, #111 25%, transparent 25%), linear-gradient(-45deg, #111 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111 75%), linear-gradient(-45deg, transparent 75%, #111 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px;">
-                            <img id="design-preview-img" src="" alt="Previsualización" style="max-height: 180px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.8));">
+                        <!-- Live Image Preview Box with Transparency Grid -->
+                        <div id="design-preview-container" style="margin-top: 14px; display: none; width: 100%; height: 220px; background: #030303; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; background-image: linear-gradient(45deg, #111 25%, transparent 25%), linear-gradient(-45deg, #111 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111 75%), linear-gradient(-45deg, transparent 75%, #111 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px;">
+                            <img id="design-preview-img" src="" alt="Previsualización" style="max-height: 200px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.8));">
                         </div>
                     </div>
                     <div class="form-group">

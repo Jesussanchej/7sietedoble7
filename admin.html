@@ -159,22 +159,34 @@
     </div>
 
     <script>
-        function doLogin() {
-            if (typeof window.doLogin === 'function') {
-                window.doLogin();
-            } else {
-                const passInput = document.getElementById('admin-password-input');
-                const pass = passInput ? passInput.value : '';
-                if (pass.trim() === 'admin123') {
-                    try { sessionStorage.setItem('s7_admin_auth', 'true'); } catch(e){}
-                    document.getElementById('admin-auth-overlay').style.display = 'none';
-                    document.getElementById('admin-dashboard-content').style.display = 'block';
-                    setTimeout(() => { location.reload(); }, 300);
+        // Definición inmediata y robusta de doLogin
+        window.doLogin = function() {
+            const passInput = document.getElementById('admin-password-input');
+            const pass = passInput ? passInput.value : '';
+            if (pass.trim() === 'admin123') {
+                try {
+                    sessionStorage.setItem('s7_admin_auth', 'true');
+                } catch(e) {}
+                const overlay = document.getElementById('admin-auth-overlay');
+                const content = document.getElementById('admin-dashboard-content');
+                if (overlay) overlay.style.display = 'none';
+                if (content) content.style.display = 'block';
+                if (typeof window.loadDashboard === 'function') {
+                    window.loadDashboard();
                 } else {
-                    alert('Contraseña incorrecta. La contraseña es: admin123');
+                    setTimeout(() => {
+                        if (typeof window.loadDashboard === 'function') {
+                            window.loadDashboard();
+                        } else {
+                            location.reload();
+                        }
+                    }, 400);
                 }
+            } else {
+                alert('Contraseña incorrecta. La contraseña es: admin123');
+                if (passInput) { passInput.value = ''; passInput.focus(); }
             }
-        }
+        };
 
         // Comprobar si ya estaba autenticado al cargar
         if (sessionStorage.getItem('s7_admin_auth') === 'true') {
@@ -183,6 +195,11 @@
                 const content = document.getElementById('admin-dashboard-content');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
+                setTimeout(() => {
+                    if (typeof window.loadDashboard === 'function') {
+                        window.loadDashboard();
+                    }
+                }, 300);
             });
         }
     </script>

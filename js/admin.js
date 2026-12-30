@@ -351,71 +351,8 @@ function initAdminDesignForm() {
 
                             ctx.putImageData(imgData, 0, 0);
 
-                            // 2. TRUE CLOSED POCKET DETECTOR (Only clears regions surrounded on ALL sides by solid opaque design pixels)
-                            const processedVisited = new Uint8Array(width * height);
-                            for (let y = 5; y < height - 5; y += 2) {
-                                for (let x = 5; x < width - 5; x += 2) {
-                                    const idx = y * width + x;
-                                    if (visited[idx] || processedVisited[idx]) continue;
-
-                                    const pIdx = idx * 4;
-                                    // Must be currently transparent or very close to background color
-                                    const a = imgData.data[pIdx+3];
-                                    const r = imgData.data[pIdx], g = imgData.data[pIdx+1], b = imgData.data[pIdx+2];
-                                    const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-
-                                    if (a > 30 && diff > tolerance * 2) continue;
-
-                                    // Flood fill this local pocket to check if it touches the outer canvas border
-                                    const pocketQueue = [[x, y]];
-                                    const pocketPixels = [];
-                                    let touchesOuterBorder = false;
-                                    const localVisited = new Uint8Array(width * height);
-                                    localVisited[idx] = 1;
-
-                                    let head = 0;
-                                    while (head < pocketQueue.length) {
-                                        const [cx, cy] = pocketQueue[head++];
-                                        if (cx <= 2 || cx >= width - 3 || cy <= 2 || cy >= height - 3) {
-                                            touchesOuterBorder = true;
-                                            break;
-                                        }
-                                        pocketPixels.push(cy * width + cx);
-
-                                        const neighbors = [[cx+1, cy], [cx-1, cy], [cx, cy+1], [cx, cy-1]];
-                                        for (const [nx, ny] of neighbors) {
-                                            if (nx < 0 || nx >= width || ny < 0 || ny >= height) {
-                                                touchesOuterBorder = true;
-                                                break;
-                                            }
-                                            const nID = ny * width + nx;
-                                            if (localVisited[nID]) continue;
-                                            localVisited[nID] = 1;
-
-                                            const na = imgData.data[nID*4+3];
-                                            const nr = imgData.data[nID*4], ng = imgData.data[nID*4+1], nb = imgData.data[nID*4+2];
-                                            const nDiff = Math.abs(nr - bgR) + Math.abs(ng - bgG) + Math.abs(nb - bgB);
-
-                                            // Only spread inside transparent or background-colored enclosed pockets
-                                            if (na < 50 || nDiff <= tolerance * 2) {
-                                                pocketQueue.push([nx, ny]);
-                                            }
-                                        }
-                                        if (touchesOuterBorder) break;
-                                    }
-
-                                    for (const p of pocketPixels) {
-                                        processedVisited[p] = 1;
-                                    }
-
-                                    // STRICT CHECK: If it does NOT touch the outer border AND is small enough to be a letter hole (like O or A)
-                                    if (!touchesOuterBorder && pocketPixels.length > 10 && pocketPixels.length < (width * height * 0.15)) {
-                                        for (const p of pocketPixels) {
-                                            imgData.data[p * 4 + 3] = 0; // Transparent inner hole ONLY
-                                        }
-                                    }
-                                }
-                            }
+                            // 2. DISABLE INNER HOLE REMOVAL ENTIRELY (Only clean exterior perimeter to protect internal colors)
+                            // (Step 2 skipped to guarantee 0% deletion of internal design colors)
 
                             ctx.putImageData(imgData, 0, 0);
                             canvas.toBlob(blob => {

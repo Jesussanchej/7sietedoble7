@@ -239,69 +239,81 @@ function initAdminDesignForm() {
 
                 let imageBlob = null;
 
-                // 1. Intentar motores de IA externos si están disponibles
-                if (engine === 'isnet' || engine === 'medium') {
-                    statusDiv.textContent = `Ejecutando Motor IA (${engine.toUpperCase()}) - @img.ly...`;
-                    const removeFn = window.removeBackground || window.imglyRemoveBackground;
-                    if (removeFn) {
-                        try {
-                            imageBlob = await removeFn(file, {
-                                model: engine === 'medium' ? 'medium' : 'isnet_general_use',
-                                publicPath: 'https://cdn.jsdelivr.net/npm/@img.ly/background-removal-data@1.5.7/dist/',
-                                progress: (key, current, total) => {
-                                    const pct = Math.round((current / total) * 100);
-                                    statusDiv.textContent = `IA [${key}]: ${isNaN(pct) ? 0 : pct}%`;
-                                }
-                            });
-                        } catch (e) { console.warn('IA remota falló:', e); }
-                    }
-                } else if (engine === 'wasm') {
-                    statusDiv.textContent = 'Ejecutando Motor Wasm Deep Edge...';
-                    const removeFn = window.leanBackgroundRemoval || window.removeBgWasm;
-                    if (removeFn) {
-                        try {
-                            imageBlob = await removeFn(file);
-                        } catch (e) { console.warn('Wasm falló:', e); }
-                    }
+                // Ejecución directa de los motores de borrado local avanzado según la opción seleccionada
+                statusDiv.style.display = 'block';
+                statusDiv.style.color = '#4ade80';
+
+                if (engine === 'flood') {
+                    statusDiv.textContent = '💧 Aplicando Inundación Inteligente desde los bordes...';
+                } else if (engine === 'light') {
+                    statusDiv.textContent = '☀️ Aplicando Limpieza de Fondo Claro / Brillo general...';
+                } else if (engine === 'dark') {
+                    statusDiv.textContent = '🌙 Aplicando Limpieza de Fondo Oscuro...';
+                } else if (engine === 'perimeter') {
+                    statusDiv.textContent = '🛡️ Aplicando Recorte Perimetral Seguro (100% protege colores internos)...';
+                } else {
+                    statusDiv.textContent = '⚡ Procesando con motor inteligente...';
                 }
 
-                // 2. Si la IA no está disponible o el usuario eligió Recorte Perimetral, usamos el procesador local avanzado
-                if (!imageBlob || engine === 'perimeter') {
-                    statusDiv.textContent = engine === 'perimeter'
-                        ? 'Aplicando Recorte Perimetral (100% de protección de colores internos)...'
-                        : 'Librería IA no cargada en red. Aplicando Motor Inteligente Local (Borrando fondo + Huecos interiores en letras)...';
+                imageBlob = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        const width = canvas.width;
+                        const height = canvas.height;
+                        const imgData = ctx.getImageData(0, 0, width, height);
+                        const data = imgData.data;
 
-                    imageBlob = await new Promise((resolve, reject) => {
-                        const img = new Image();
-                        img.onload = () => {
-                            const canvas = document.createElement('canvas');
-                            canvas.width = img.width;
-                            canvas.height = img.height;
-                            const ctx = canvas.getContext('2d');
-                            ctx.drawImage(img, 0, 0);
-                            const width = canvas.width;
-                            const height = canvas.height;
-                            const imgData = ctx.getImageData(0, 0, width, height);
-                            const data = imgData.data;
+                        // Muestreo de esquinas/bordes para detectar color de fondo
+                        const samplePoints = [
+                            [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1],
+                            [Math.floor(width / 2), 0], [Math.floor(width / 2), height - 1],
+                            [0, Math.floor(height / 2)], [width - 1, Math.floor(height / 2)]
+                        ];
+                        let bgR = 0, bgG = 0, bgB = 0;
+                        samplePoints.forEach(([x, y]) => {
+                            const idx = (y * width + x) * 4;
+                            bgR += data[idx];
+                            bgG += data[idx+1];
+                            bgB += data[idx+2];
+                        });
+                        bgR = Math.round(bgR / samplePoints.length);
+                        bgG = Math.round(bgG / samplePoints.length);
+                        bgB = Math.round(bgB / samplePoints.length);
 
-                            const samplePoints = [
-                                [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1],
-                                [Math.floor(width / 2), 0], [Math.floor(width / 2), height - 1],
-                                [0, Math.floor(height / 2)], [width - 1, Math.floor(height / 2)]
-                            ];
-                            let bgR = 0, bgG = 0, bgB = 0;
-                            samplePoints.forEach(([x, y]) => {
-                                const idx = (y * width + x) * 4;
-                                bgR += data[idx];
-                                bgG += data[idx+1];
-                                bgB += data[idx+2];
-                            });
-                            bgR = Math.round(bgR / samplePoints.length);
-                            bgG = Math.round(bgG / samplePoints.length);
-                            bgB = Math.round(bgB / samplePoints.length);
-
+                        if (engine === 'light') {
+                            // Motor Luz: Elimina todo lo que sea cercano al blanco/claro en todo el lienzo con umbral amplio
+                            for (let i = 0; i < data.length; i += 4) {
+                                const r = data[i], g = data[i+1], b = data[i+2];
+                                const brightness = (r + g + b) / 3;
+                                if (brightness > 210 && Math.abs(r - g) < 15 && Math.abs(g - b) < 15) {
+                                    data[i+3] = 0; // Transparente total
+                                } else if (brightness > 190 && Math.abs(r - g) < 20) {
+                                    // Suavizado perimetral (feathering)
+                                    const alphaFactor = (210 - brightness) / 20;
+                                    data[i+3] = Math.round(data[i+3] * Math.max(0, Math.min(1, alphaFactor)));
+                                }
+                            }
+                        } else if (engine === 'dark') {
+                            // Motor Oscuro: Elimina todo lo que sea cercano al negro o gris oscuro en todo el lienzo
+                            for (let i = 0; i < data.length; i += 4) {
+                                const r = data[i], g = data[i+1], b = data[i+2];
+                                const brightness = (r + g + b) / 3;
+                                if (brightness < 35 && Math.abs(r - g) < 12 && Math.abs(g - b) < 12) {
+                                    data[i+3] = 0;
+                                } else if (brightness < 55 && Math.abs(r - g) < 15) {
+                                    const alphaFactor = (brightness - 35) / 20;
+                                    data[i+3] = Math.round(data[i+3] * Math.max(0, Math.min(1, alphaFactor)));
+                                }
+                            }
+                        } else {
+                            // Motor Flood (Inundación) o Perimeter (Perimetral)
                             const isLightBg = (bgR + bgG + bgB) / 3 > 200;
-                            const tolerance = isLightBg ? 45 : 35;
+                            const tolerance = engine === 'perimeter' ? 30 : (isLightBg ? 45 : 35);
                             const featherRange = 18;
 
                             const visited = new Uint8Array(width * height);
@@ -336,17 +348,11 @@ function initAdminDesignForm() {
                                 } else if (diff <= thresholdDist + featherRange * 3) {
                                     const alphaFactor = (diff - thresholdDist) / (featherRange * 3);
                                     data[pIdx+3] = Math.round(data[pIdx+3] * alphaFactor);
-
-                                    if (data[pIdx+3] < 150) {
-                                        data[pIdx] = Math.min(255, data[pIdx] + 20);
-                                        data[pIdx+1] = Math.min(255, data[pIdx+1] + 20);
-                                        data[pIdx+2] = Math.min(255, data[pIdx+2] + 20);
-                                    }
                                 }
                             }
 
-                            // Si NO es perimetral estricto, limpiamos también los huecos interiores cerrados (como el centro de una 'O', 'A', 'R')
-                            if (engine !== 'perimeter') {
+                            // Si NO es perimetral estricto ('flood'), limpiamos también los huecos interiores cerrados (como el centro de una 'O' o 'A')
+                            if (engine === 'flood') {
                                 const interiorVisited = new Uint8Array(width * height);
                                 for (let y = 1; y < height - 1; y++) {
                                     for (let x = 1; x < width - 1; x++) {
@@ -384,17 +390,17 @@ function initAdminDesignForm() {
                                     }
                                 }
                             }
+                        }
 
-                            ctx.putImageData(imgData, 0, 0);
-                            canvas.toBlob(blob => {
-                                if (blob) resolve(blob);
-                                else reject(new Error('Error al procesar la imagen.'));
-                            }, 'image/png');
-                        };
-                        img.onerror = () => reject(new Error('No se pudo cargar la imagen.'));
-                        img.src = URL.createObjectURL(file);
-                    });
-                }
+                        ctx.putImageData(imgData, 0, 0);
+                        canvas.toBlob(blob => {
+                            if (blob) resolve(blob);
+                            else reject(new Error('Error al procesar la imagen.'));
+                        }, 'image/png');
+                    };
+                    img.onerror = () => reject(new Error('No se pudo cargar la imagen.'));
+                    img.src = URL.createObjectURL(file);
+                });
 
                 removeBgBtn.textContent = '✅ ¡Fondo Borrado con Éxito!';
                 statusDiv.textContent = `¡Fondo eliminado correctamente con el motor [${engine.toUpperCase()}]!`;

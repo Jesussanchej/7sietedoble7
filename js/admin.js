@@ -190,29 +190,37 @@ function initAdminDesignForm() {
 
     const fileInput = document.getElementById('design-file-input');
     const removeBgBtn = document.getElementById('remove-bg-btn');
+    const smartCropBtn = document.getElementById('smart-crop-btn');
+    const invertBgBtn = document.getElementById('invert-bg-btn');
     const statusDiv = document.getElementById('bg-remove-status');
     const previewContainer = document.getElementById('design-preview-container');
     const previewImg = document.getElementById('design-preview-img');
 
+    let originalFile = null;
+
     if (fileInput && removeBgBtn) {
         fileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
-                const file = e.target.files[0];
-                const objectUrl = URL.createObjectURL(file);
+                originalFile = e.target.files[0];
+                const objectUrl = URL.createObjectURL(originalFile);
                 if (previewImg && previewContainer) {
                     previewImg.src = objectUrl;
                     previewContainer.style.display = 'flex';
                 }
-                removeBgBtn.style.display = 'block';
+                removeBgBtn.style.display = 'inline-flex';
+                if (smartCropBtn) smartCropBtn.style.display = 'inline-flex';
+                if (invertBgBtn) invertBgBtn.style.display = 'inline-flex';
                 removeBgBtn.disabled = false;
-                removeBgBtn.textContent = '⚡ Quitar Fondo con IA (Automático)';
+                removeBgBtn.textContent = '⚡ Quitar Fondo IA';
                 if (statusDiv) {
                     statusDiv.style.display = 'block';
-                    statusDiv.textContent = 'Imagen lista. Puedes previsualizarla o quitarle el fondo.';
+                    statusDiv.textContent = 'Imagen lista. Usa los botones para editar.';
                     statusDiv.style.color = 'var(--text-muted)';
                 }
             } else {
                 removeBgBtn.style.display = 'none';
+                if (smartCropBtn) smartCropBtn.style.display = 'none';
+                if (invertBgBtn) invertBgBtn.style.display = 'none';
                 if (previewContainer) previewContainer.style.display = 'none';
                 if (statusDiv) statusDiv.style.display = 'none';
             }

@@ -297,20 +297,283 @@
                     });
                 }
 
-                // Inicializar formulario de subir diseño a galería y previsualización
-                const designForm = document.getElementById('add-design-form');
-                const designFileInput = document.getElementById('design-file-input');
-                const previewContainer = document.getElementById('design-preview-container');
-                const previewImg = document.getElementById('design-preview-img');
+                // Inicializar herramientas de borrado de fondo e IA
+                const removeBgBtn = document.getElementById('remove-bg-btn');
+                const smartCropBtn = document.getElementById('smart-crop-btn');
+                const undoBgBtn = document.getElementById('undo-bg-btn');
+                const invertBgBtn = document.getElementById('invert-bg-btn');
+                const statusDiv = document.getElementById('bg-remove-status');
+                const engineSelect = document.getElementById('bg-engine-select');
 
-                if (designFileInput && previewContainer && previewImg && !designFileInput.dataset.previewInit) {
+                let historyStack = [];
+                let originalFileForUndo = null;
+
+                if (designFileInput && !designFileInput.dataset.previewInit) {
                     designFileInput.dataset.previewInit = 'true';
                     designFileInput.addEventListener('change', (e) => {
                         const file = e.target.files[0];
                         if (file) {
+                            originalFileForUndo = file;
+                            historyStack = [];
+                            if (undoBgBtn) undoBgBtn.style.display = 'none';
+                            if (removeBgBtn) removeBgBtn.style.display = 'inline-flex';
+                            if (smartCropBtn) smartCropBtn.style.display = 'inline-flex';
+                            if (invertBgBtn) invertBgBtn.style.display = 'inline-flex';
+
                             const url = URL.createObjectURL(file);
                             previewImg.src = url;
                             previewContainer.style.display = 'flex';
+                            if (statusDiv) {
+                                statusDiv.style.display = 'block';
+                                statusDiv.textContent = 'Imagen lista para procesar.';
+                                statusDiv.style.color = 'var(--text-muted)';
+                            }
+                        } else {
+                            if (removeBgBtn) removeBgBtn.style.display = 'none';
+                            if (smartCropBtn) smartCropBtn.style.display = 'none';
+                            if (invertBgBtn) invertBgBtn.style.display = 'none';
+                            if (undoBgBtn) undoBgBtn.style.display = 'none';
+                            if (previewContainer) previewContainer.style.display = 'none';
+                            if (statusDiv) statusDiv.style.display = 'none';
+                        }
+                    });
+                }
+
+                if (removeBgBtn && !removeBgBtn.dataset.init) {
+                    removeBgBtn.dataset.init = 'true';
+                    removeBgBtn.addEventListener('click', async () => {
+                        if (!designFileInput.files || !designFileInput.files[0]) return;
+                        const file = designFileInput.files[0];
+                        const engine = engineSelect ? engineSelect.value : 'flood';
+
+                        try {
+                            removeBgBtn.disabled = true;
+                            if (statusDiv) {
+                                statusDiv.style.display = 'block';
+                                statusDiv.style.color = '#4ade80';
+                                statusDiv.textContent = `⚡ Procesando con motor [${engine.toUpperCase()}]...`;
+                            }
+
+                            const processedBlob = await new Promise((resolve, reject) => {
+                                const img = new Image();
+                                img.onload = () => {
+                                    const canvas = document.createElement('canvas');
+                                    canvas.width = img.width;
+                                    canvas.height = img.height;
+                                    const ctx = canvas.getContext('2d');
+                                    ctx.drawImage(img, 0, 0);
+
+                                    const width = canvas.width;
+                                    const height = canvas.height;
+                                    const imgData = ctx.getImageData(0, 0, width, height);
+                                    const data = imgData.data;
+
+                                    if (engine === 'flood') {
+                                        const tolerance = 40;
+                                        const visited = new Uint8Array(width * height);
+                                        const queue = [];
+                                        const r0 = data[0], g0 = data[1], b0 = data[2];
+
+                                        for (let x = 0; x < width; x++) { queue.push([x, 0]); queue.push([x, height - 1]); }
+                                        for (let y = 0; y < height; y++) { queue.push([0, y]); queue.push([width - 1, y]); }
+
+                                        while (queue.length > 0) {
+                                            const [x, y] = queue.pop();
+                                            if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                                            const idx = y * width + x;
+                                            if (visited[idx]) continue;
+                                            visited[idx] = 1;
+
+                                            const pIdx = idx * 4;
+                                            const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2];
+                                            const diff = Math.abs(r - r0) + Math.abs(g - g0) + Math.abs(b - b0);
+
+                                            if (diff <= tolerance * 3) {
+                                                data[pIdx + 3] = 0;
+                                                queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+                                            }
+                                        }
+                                    } else if (engine === 'chroma-white') {
+                                        for (let i = 0; i < data.length; i += 4) {
+                                            if (data[i] > 240 && data[i+1] > 240 && data[i+2] > 240) {
+                                                data[i + 3] = 0;
+                                            }
+                                        }
+                                    } else if (engine === 'chroma-black') {
+                                        for (let i = 0; i < data.length; i += 4) {
+                                            if (data[i] < 15 && data[i+1] < 15 && data[i+2] < 15) {
+                                                data[i + 3] = 0;
+                                            }
+                                        }
+                                    } else {
+                                        for (let i = 0; i < data.length; i += 4) {
+                                            if (data[i] > 240 && data[i+1] > 240 && data[i+2] > 240) {
+                                                data[i + 3] = 0;
+                                            }
+                                        }
+                                    }
+
+                                    ctx.putImageData(imgData, 0, 0);
+                                    canvas.toBlob(blob => {
+                                        if (blob) resolve(blob);
+                                        else reject(new Error('Error al procesar imagen.'));
+                                    }, 'image/png');
+                                };
+                                img.onerror = () => reject(new Error('No se pudo cargar la imagen.'));
+                                img.src = URL.createObjectURL(file);
+                            });
+
+                            historyStack.push(file);
+                            if (undoBgBtn) undoBgBtn.style.display = 'inline-flex';
+
+                            const newUrl = URL.createObjectURL(processedBlob);
+                            if (previewImg) previewImg.src = newUrl;
+
+                            const newFile = new File([processedBlob], file.name.replace(/\.[^/.]+$/, '') + '-nobg.png', { type: 'image/png' });
+                            const dt = new DataTransfer();
+                            dt.items.add(newFile);
+                            designFileInput.files = dt.files;
+
+                            removeBgBtn.disabled = false;
+                            if (statusDiv) {
+                                statusDiv.style.color = '#4ade80';
+                                statusDiv.textContent = '¡Fondo eliminado con éxito!';
+                            }
+                        } catch (err) {
+                            console.error('Error removing bg:', err);
+                            removeBgBtn.disabled = false;
+                            if (statusDiv) {
+                                statusDiv.style.color = '#ff4444';
+                                statusDiv.textContent = 'Error: ' + err.message;
+                            }
+                        }
+                    });
+                }
+
+                if (smartCropBtn && !smartCropBtn.dataset.init) {
+                    smartCropBtn.dataset.init = 'true';
+                    smartCropBtn.addEventListener('click', async () => {
+                        if (!designFileInput.files || !designFileInput.files[0]) return;
+                        const file = designFileInput.files[0];
+
+                        try {
+                            smartCropBtn.disabled = true;
+                            if (statusDiv) {
+                                statusDiv.style.display = 'block';
+                                statusDiv.style.color = '#38bdf8';
+                                statusDiv.textContent = '✂️ Centrando imagen...';
+                            }
+
+                            const croppedBlob = await new Promise((resolve, reject) => {
+                                const img = new Image();
+                                img.onload = () => {
+                                    const canvas = document.createElement('canvas');
+                                    canvas.width = img.width;
+                                    canvas.height = img.height;
+                                    const ctx = canvas.getContext('2d');
+                                    ctx.drawImage(img, 0, 0);
+
+                                    const imgData = ctx.getImageData(0, 0, img.width, img.height);
+                                    const data = imgData.data;
+
+                                    let minX = img.width, minY = img.height, maxX = 0, maxY = 0;
+                                    let found = false;
+
+                                    for (let y = 0; y < img.height; y++) {
+                                        for (let x = 0; x < img.width; x++) {
+                                            const alpha = data[(y * img.width + x) * 4 + 3];
+                                            if (alpha > 10) {
+                                                if (x < minX) minX = x;
+                                                if (x > maxX) maxX = x;
+                                                if (y < minY) minY = y;
+                                                if (y > maxY) maxY = y;
+                                                found = true;
+                                            }
+                                        }
+                                    }
+
+                                    if (!found) {
+                                        canvas.toBlob(blob => resolve(blob), 'image/png');
+                                        return;
+                                    }
+
+                                    const contentW = maxX - minX + 1;
+                                    const contentH = maxY - minY + 1;
+                                    const maxDim = Math.max(img.width, img.height);
+
+                                    const outCanvas = document.createElement('canvas');
+                                    outCanvas.width = maxDim;
+                                    outCanvas.height = maxDim;
+                                    const outCtx = outCanvas.getContext('2d');
+                                    outCtx.clearRect(0, 0, maxDim, maxDim);
+
+                                    const dx = (maxDim - contentW) / 2;
+                                    const dy = (maxDim - contentH) / 2;
+
+                                    outCtx.drawImage(canvas, minX, minY, contentW, contentH, dx, dy, contentW, contentH);
+                                    outCanvas.toBlob(blob => resolve(blob), 'image/png');
+                                };
+                                img.onerror = () => reject(new Error('Error al cargar imagen para centrar.'));
+                                img.src = URL.createObjectURL(file);
+                            });
+
+                            historyStack.push(file);
+                            if (undoBgBtn) undoBgBtn.style.display = 'inline-flex';
+
+                            const newUrl = URL.createObjectURL(croppedBlob);
+                            if (previewImg) previewImg.src = newUrl;
+
+                            const newFile = new File([croppedBlob], file.name.replace(/\.[^/.]+$/, '') + '-centered.png', { type: 'image/png' });
+                            const dt = new DataTransfer();
+                            dt.items.add(newFile);
+                            designFileInput.files = dt.files;
+                            smartCropBtn.disabled = false;
+
+                            if (statusDiv) {
+                                statusDiv.style.color = '#38bdf8';
+                                statusDiv.textContent = '¡Imagen centrada con éxito!';
+                            }
+                        } catch (err) {
+                            console.error('Error cropping:', err);
+                            smartCropBtn.disabled = false;
+                        }
+                    });
+                }
+
+                if (undoBgBtn && !undoBgBtn.dataset.init) {
+                    undoBgBtn.dataset.init = 'true';
+                    undoBgBtn.addEventListener('click', () => {
+                        if (historyStack.length === 0) return;
+                        const prevFile = historyStack.pop();
+                        if (historyStack.length === 0 && undoBgBtn) {
+                            undoBgBtn.style.display = 'none';
+                        }
+                        const url = URL.createObjectURL(prevFile);
+                        if (previewImg) previewImg.src = url;
+                        const dt = new DataTransfer();
+                        dt.items.add(prevFile);
+                        designFileInput.files = dt.files;
+                        if (statusDiv) {
+                            statusDiv.style.color = '#38bdf8';
+                            statusDiv.textContent = '↩️ Se ha deshecho el último cambio.';
+                        }
+                    });
+                }
+
+                if (invertBgBtn && !invertBgBtn.dataset.init) {
+                    invertBgBtn.dataset.init = 'true';
+                    invertBgBtn.addEventListener('click', () => {
+                        if (!originalFileForUndo) return;
+                        historyStack = [];
+                        if (undoBgBtn) undoBgBtn.style.display = 'none';
+                        const url = URL.createObjectURL(originalFileForUndo);
+                        if (previewImg) previewImg.src = url;
+                        const dt = new DataTransfer();
+                        dt.items.add(originalFileForUndo);
+                        designFileInput.files = dt.files;
+                        if (statusDiv) {
+                            statusDiv.style.color = 'var(--text-muted)';
+                            statusDiv.textContent = '↺ Restaurado a la imagen original.';
                         }
                     });
                 }

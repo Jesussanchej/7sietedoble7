@@ -4,14 +4,9 @@ import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getP
 window.handleAdminLogin = async function(e) {
     if (e) e.preventDefault();
     const passInput = document.getElementById('admin-password-input');
-    let pass = passInput ? (passInput.value || '') : '';
+    const pass = passInput ? passInput.value : '';
 
-    // Si el navegador autocompletó pero value está vacío, intentar leer el atributo o valor DOM
-    if (!pass && passInput) {
-        pass = passInput.value || passInput.getAttribute('value') || '';
-    }
-
-    if (pass.trim() === '7siete2026*') {
+    if (pass.trim() === 'admin123') {
         try {
             sessionStorage.setItem('s7_admin_auth', 'true');
         } catch (err) {
@@ -23,7 +18,7 @@ window.handleAdminLogin = async function(e) {
         if (content) content.style.display = 'block';
         await loadDashboard();
     } else {
-        alert('Contraseña incorrecta. Por favor, escribe de nuevo la contraseña (7siete2026*).');
+        alert('Contraseña incorrecta. La contraseña actual es: admin123');
         if (passInput) {
             passInput.value = '';
             passInput.focus();

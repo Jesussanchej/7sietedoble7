@@ -145,7 +145,7 @@
         <div class="admin-card" style="width: 100%; max-width: 420px; text-align: center;">
             <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Acceso Restringido</h2>
             <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 24px;">Introduce la contraseña de administración de 7SIETEDOBLE7.</p>
-            <form id="admin-login-form">
+            <form id="admin-login-form" onsubmit="window.handleAdminLogin(event)">
                 <div class="form-group" style="text-align: left;">
                     <label>Contraseña</label>
                     <input type="password" id="admin-password-input" required placeholder="••••••••••••">

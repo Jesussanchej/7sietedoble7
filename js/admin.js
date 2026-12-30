@@ -54,9 +54,22 @@ async function initAdminAuth() {
     }
 }
 
-window.logoutAdmin = function() {
-    sessionStorage.removeItem('s7_admin_auth');
-    location.reload();
+window.handleAdminLogin = async function(e) {
+    if (e) e.preventDefault();
+    const passInput = document.getElementById('admin-password-input');
+    const pass = passInput ? passInput.value : '';
+
+    if (pass.trim() === '7siete2026*') {
+        sessionStorage.setItem('s7_admin_auth', 'true');
+        const overlay = document.getElementById('admin-auth-overlay');
+        const content = document.getElementById('admin-dashboard-content');
+        if (overlay) overlay.style.display = 'none';
+        if (content) content.style.display = 'block';
+        await loadDashboard();
+    } else {
+        alert('Contraseña incorrecta. Acceso denegado.');
+        if (passInput) passInput.value = '';
+    }
 };
 
 async function loadDashboard() {

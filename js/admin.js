@@ -590,15 +590,209 @@ function initAdminDesignForm() {
             }
         });
 
-        // Varita Mágica / Cuentagotas en la imagen de previsualización
+    let historyStack = [];
+
+    function pushHistory(fileObj) {
+        if (!fileObj) return;
+        historyStack.push(fileObj);
+        if (historyStack.length > 10) historyStack.shift(); // Máximo 10 pasos atrás
+        const undoBtn = document.getElementById('undo-bg-btn');
+        if (undoBtn) undoBtn.style.display = 'block';
+    }
+
+    if (fileInput && removeBgBtn && smartCropBtn && invertBgBtn) {
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                originalFile = e.target.files[0];
+                historyStack = []; // Reiniciar historial
+                const undoBtn = document.getElementById('undo-bg-btn');
+                if (undoBtn) undoBtn.style.display = 'none';
+
+                const objectUrl = URL.createObjectURL(originalFile);
+                if (previewImg && previewContainer) {
+                    previewImg.src = objectUrl;
+                    previewContainer.style.display = 'flex';
+                }
+                removeBgBtn.style.display = 'block';
+                smartCropBtn.style.display = 'block';
+                const invertBtn = document.getElementById('invert-bg-btn');
+                if (invertBtn) invertBtn.style.display = 'block';
+                removeBgBtn.disabled = false;
+                removeBgBtn.textContent = '⚡ Quitar Fondo';
+                if (statusDiv) {
+                    statusDiv.style.display = 'block';
+                    statusDiv.textContent = 'Imagen lista. Usa las herramientas.';
+                    statusDiv.style.color = 'var(--text-muted)';
+                }
+            } else {
+                removeBgBtn.style.display = 'none';
+                smartCropBtn.style.display = 'none';
+                invertBgBtn.style.display = 'none';
+                const undoBtn = document.getElementById('undo-bg-btn');
+                if (undoBtn) undoBtn.style.display = 'none';
+                if (previewContainer) previewContainer.style.display = 'none';
+                if (statusDiv) statusDiv.style.display = 'none';
+            }
+        });
+
+        // Botón Deshacer (Paso atrás)
+        const undoBtn = document.getElementById('undo-bg-btn');
+        if (undoBtn) {
+            undoBtn.addEventListener('click', () => {
+                if (historyStack.length === 0) return;
+                const prevFile = historyStack.pop();
+                if (historyStack.length === 0) {
+                    undoBtn.style.display = 'none';
+                }
+
+                const objectUrl = URL.createObjectURL(prevFile);
+                if (previewImg) previewImg.src = objectUrl;
+                const dt = new DataTransfer();
+                dt.items.add(prevFile);
+                fileInput.files = dt.files;
+                statusDiv.style.color = '#38bdf8';
+                statusDiv.textContent = '↩️ Se ha deshecho el último cambio.';
+            });
+        }
+
+        removeBgBtn.addEventListener('click', async () => {
+            if (!fileInput.files || !fileInput.files[0]) return;
+            const currentFile = fileInput.files[0];
+            const engineSelect = document.getElementById('bg-engine-select');
+            const engine = engineSelect ? engineSelect.value : 'flood';
+
+            try {
+                removeBgBtn.disabled = true;
+                statusDiv.style.display = 'block';
+                statusDiv.style.color = '#4ade80';
+                statusDiv.textContent = `Procesando con [${engine.toUpperCase()}]...`;
+
+                const imageBlob = await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+
+                        const width = canvas.width;
+                        const height = canvas.height;
+                        const imgData = ctx.getImageData(0, 0, width, height);
+                        const data = imgData.data;
+
+                        if (engine === 'flood') {
+                            const tolerance = 40;
+                            const visited = new Uint8Array(width * height);
+                            const queue = [];
+                            const r0 = data[0], g0 = data[1], b0 = data[2];
+
+                            for (let x = 0; x < width; x++) { queue.push([x, 0]); queue.push([x, height - 1]); }
+                            for (let y = 0; y < height; y++) { queue.push([0, y]); queue.push([width - 1, y]); }
+
+                            while (queue.length > 0) {
+                                const [x, y] = queue.pop();
+                                if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                                const idx = y * width + x;
+                                if (visited[idx]) continue;
+                                visited[idx] = 1;
+
+                                const pIdx = idx * 4;
+                                const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2];
+                                const diff = Math.abs(r - r0) + Math.abs(g - g0) + Math.abs(b - b0);
+
+                                if (diff <= tolerance * 3) {
+                                    data[pIdx + 3] = 0;
+                                    queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+                                }
+                            }
+                        }
+                        else if (engine === 'dual-threshold') {
+                            const samplePoints = [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]];
+                            let bgR = 0, bgG = 0, bgB = 0;
+                            samplePoints.forEach(([x, y]) => {
+                                const idx = (y * width + x) * 4;
+                                bgR += data[idx]; bgG += data[idx+1]; bgB += data[idx+2];
+                            });
+                            bgR = Math.round(bgR / samplePoints.length);
+                            bgG = Math.round(bgG / samplePoints.length);
+                            bgB = Math.round(bgB / samplePoints.length);
+
+                            const innerTolerance = 25;
+                            const outerTolerance = 55;
+
+                            for (let i = 0; i < data.length; i += 4) {
+                                const r = data[i], g = data[i+1], b = data[i+2];
+                                const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+
+                                if (diff <= innerTolerance * 3) {
+                                    data[i+3] = 0;
+                                } else if (diff <= outerTolerance * 3) {
+                                    const alphaFactor = (diff - innerTolerance * 3) / ((outerTolerance - innerTolerance) * 3);
+                                    data[i+3] = Math.round(data[i+3] * alphaFactor);
+                                }
+                            }
+                        }
+                        else if (engine === 'chroma-white') {
+                            for (let i = 0; i < data.length; i += 4) {
+                                if (data[i] > 245 && data[i+1] > 245 && data[i+2] > 245) {
+                                    data[i + 3] = 0;
+                                }
+                            }
+                        }
+                        else if (engine === 'chroma-black') {
+                            for (let i = 0; i < data.length; i += 4) {
+                                if (data[i] < 10 && data[i+1] < 10 && data[i+2] < 10) {
+                                    data[i + 3] = 0;
+                                }
+                            }
+                        }
+
+                        ctx.putImageData(imgData, 0, 0);
+                        canvas.toBlob(blob => {
+                            if (blob) resolve(blob);
+                            else reject(new Error('Error al procesar.'));
+                        }, 'image/png');
+                    };
+                    img.onerror = () => reject(new Error('Error al cargar imagen.'));
+                    img.src = URL.createObjectURL(currentFile);
+                });
+
+                // Guardar estado actual en el historial antes de aplicar el cambio
+                pushHistory(currentFile);
+
+                removeBgBtn.textContent = '✅ ¡Fondo Borrado!';
+                statusDiv.textContent = `¡Método [${engine.toUpperCase()}] aplicado con éxito!`;
+
+                const transparentUrl = URL.createObjectURL(imageBlob);
+                if (previewImg) previewImg.src = transparentUrl;
+
+                const newFile = new File([imageBlob], currentFile.name.replace(/\.[^/.]+$/, '') + `-${engine}-processed.png`, { type: 'image/png' });
+                const dt = new DataTransfer();
+                dt.items.add(newFile);
+                fileInput.files = dt.files;
+
+                removeBgBtn.disabled = false;
+                removeBgBtn.textContent = '⚡ Quitar Fondo';
+
+            } catch (err) {
+                console.error('Error:', err);
+                removeBgBtn.disabled = false;
+                removeBgBtn.textContent = '⚡ Quitar Fondo';
+                statusDiv.style.color = '#ff4444';
+                statusDiv.textContent = `Error: ${err.message}`;
+            }
+        });
+
+        // Varita Mágica, Varita Restauradora o Cuentagotas en la imagen de previsualización
         if (previewImg) {
             previewImg.addEventListener('click', async (e) => {
                 const engineSelect = document.getElementById('bg-engine-select');
                 const engine = engineSelect ? engineSelect.value : 'flood';
-                if (engine !== 'magic-wand' && engine !== 'color-picker') return;
+                if (engine !== 'magic-wand' && engine !== 'magic-restore' && engine !== 'color-picker') return;
                 if (!fileInput.files || !fileInput.files[0]) return;
 
-                const file = fileInput.files[0];
+                const currentFile = fileInput.files[0];
                 const rect = previewImg.getBoundingClientRect();
 
                 const clickX = e.clientX - rect.left;
@@ -615,7 +809,7 @@ function initAdminDesignForm() {
                 const colorInfoText = document.getElementById('color-info-text');
 
                 try {
-                    const colorData = await new Promise((resolve, reject) => {
+                    const resultData = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
                             const canvas = document.createElement('canvas');
@@ -624,89 +818,120 @@ function initAdminDesignForm() {
                             const ctx = canvas.getContext('2d');
                             ctx.drawImage(img, 0, 0);
 
-                            const width = canvas.width;
-                            const height = canvas.height;
-                            const imgData = ctx.getImageData(0, 0, width, height);
-                            const data = imgData.data;
+                            // Necesitamos también la imagen original para la varita restauradora
+                            const origImg = new Image();
+                            origImg.onload = () => {
+                                const origCanvas = document.createElement('canvas');
+                                origCanvas.width = origImg.width;
+                                origCanvas.height = origImg.height;
+                                const origCtx = origCanvas.getContext('2d');
+                                origCtx.drawImage(origImg, 0, 0);
+                                const origData = origCtx.getImageData(0, 0, origCanvas.width, origCanvas.height).data;
 
-                            if (realX < 0 || realX >= width || realY < 0 || realY >= height) {
-                                reject(new Error('Clic fuera de los límites.'));
-                                return;
-                            }
+                                const width = canvas.width;
+                                const height = canvas.height;
+                                const imgData = ctx.getImageData(0, 0, width, height);
+                                const data = imgData.data;
 
-                            const targetIdx = (realY * width + realX) * 4;
-                            const r = data[targetIdx];
-                            const g = data[targetIdx + 1];
-                            const b = data[targetIdx + 2];
-                            const a = data[targetIdx + 3];
-
-                            if (engine === 'color-picker') {
-                                resolve({ type: 'color', r, g, b, a });
-                                return;
-                            }
-
-                            // Si es Varita Mágica
-                            statusDiv.style.display = 'block';
-                            statusDiv.style.color = '#38bdf8';
-                            statusDiv.textContent = `🪄 Varita mágica aplicada en (${realX}, ${realY}). Borrando zona...`;
-
-                            const tolerance = 45;
-                            const visited = new Uint8Array(width * height);
-                            const queue = [[realX, realY]];
-
-                            while (queue.length > 0) {
-                                const [x, y] = queue.pop();
-                                if (x < 0 || x >= width || y < 0 || y >= height) continue;
-                                const idx = y * width + x;
-                                if (visited[idx]) continue;
-                                visited[idx] = 1;
-
-                                const pIdx = idx * 4;
-                                const pxR = data[pIdx], pxG = data[pIdx+1], pxB = data[pIdx+2], pxA = data[pIdx+3];
-
-                                if (pxA === 0) continue;
-
-                                const diff = Math.abs(pxR - r) + Math.abs(pxG - g) + Math.abs(pxB - b);
-
-                                if (diff <= tolerance * 3) {
-                                    data[pIdx + 3] = 0;
-                                    queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+                                if (realX < 0 || realX >= width || realY < 0 || realY >= height) {
+                                    reject(new Error('Clic fuera de los límites.'));
+                                    return;
                                 }
-                            }
 
-                            ctx.putImageData(imgData, 0, 0);
-                            canvas.toBlob(blob => {
-                                if (blob) resolve({ type: 'wand', blob });
-                                else reject(new Error('Error al procesar varita.'));
-                            }, 'image/png');
+                                const targetIdx = (realY * width + realX) * 4;
+                                const r = data[targetIdx];
+                                const g = data[targetIdx + 1];
+                                const b = data[targetIdx + 2];
+                                const a = data[targetIdx + 3];
+
+                                if (engine === 'color-picker') {
+                                    resolve({ type: 'color', r, g, b, a });
+                                    return;
+                                }
+
+                                statusDiv.style.display = 'block';
+                                statusDiv.style.color = '#38bdf8';
+                                statusDiv.textContent = engine === 'magic-restore'
+                                    ? `🪄+ Varita restauradora en (${realX}, ${realY}). Devolviendo color...`
+                                    : `🪄 Varita mágica en (${realX}, ${realY}). Borrando zona...`;
+
+                                const tolerance = 45;
+                                const visited = new Uint8Array(width * height);
+                                const queue = [[realX, realY]];
+
+                                while (queue.length > 0) {
+                                    const [x, y] = queue.pop();
+                                    if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                                    const idx = y * width + x;
+                                    if (visited[idx]) continue;
+                                    visited[idx] = 1;
+
+                                    const pIdx = idx * 4;
+                                    const pxR = data[pIdx], pxG = data[pIdx+1], pxB = data[pIdx+2], pxA = data[pIdx+3];
+
+                                    if (engine === 'magic-wand') {
+                                        if (pxA === 0) continue;
+                                        const diff = Math.abs(pxR - r) + Math.abs(pxG - g) + Math.abs(pxB - b);
+                                        if (diff <= tolerance * 3) {
+                                            data[pIdx + 3] = 0; // Borrar
+                                            queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+                                        }
+                                    } else if (engine === 'magic-restore') {
+                                        // Devolver color desde la imagen original
+                                        const origR = origData[pIdx], origG = origData[pIdx+1], origB = origData[pIdx+2];
+                                        const diff = Math.abs(pxR - r) + Math.abs(pxG - g) + Math.abs(pxB - b);
+                                        // Restauramos si estaba transparente o cerca del color seleccionado
+                                        if (pxA < 100 || diff <= tolerance * 3) {
+                                            data[pIdx] = origR;
+                                            data[pIdx + 1] = origG;
+                                            data[pIdx + 2] = origB;
+                                            data[pIdx + 3] = 255; // Opaco total
+                                            queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+                                        }
+                                    }
+                                }
+
+                                ctx.putImageData(imgData, 0, 0);
+                                canvas.toBlob(blob => {
+                                    if (blob) resolve({ type: engine, blob });
+                                    else reject(new Error('Error al procesar.'));
+                                }, 'image/png');
+                            };
+                            origImg.src = URL.createObjectURL(originalFile);
                         };
                         img.onerror = () => reject(new Error('Error al cargar imagen.'));
-                        img.src = URL.createObjectURL(file);
+                        img.src = URL.createObjectURL(currentFile);
                     });
 
-                    if (colorData.type === 'color') {
-                        const { r, g, b, a } = colorData;
+                    if (resultData.type === 'color') {
+                        const { r, g, b, a } = resultData;
                         const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
                         if (inspectorBox && colorSwatch && colorInfoText) {
                             inspectorBox.style.display = 'flex';
                             colorSwatch.style.backgroundColor = hex;
                             colorInfoText.textContent = `Color seleccionado: RGB(${r}, ${g}, ${b}) | HEX: ${hex} | Alfa: ${a}`;
                         }
-                    } else if (colorData.type === 'wand') {
-                        const newUrl = URL.createObjectURL(colorData.blob);
+                    } else {
+                        // Guardar en historial antes de aplicar el cambio de varita
+                        pushHistory(currentFile);
+
+                        const newUrl = URL.createObjectURL(resultData.blob);
                         previewImg.src = newUrl;
 
-                        const newFile = new File([colorData.blob], file.name.replace(/\.[^/.]+$/, '') + '-wand.png', { type: 'image/png' });
+                        const suffix = resultData.type === 'magic-restore' ? '-restored.png' : '-wand.png';
+                        const newFile = new File([resultData.blob], currentFile.name.replace(/\.[^/.]+$/, '') + suffix, { type: 'image/png' });
                         const dt = new DataTransfer();
                         dt.items.add(newFile);
                         fileInput.files = dt.files;
 
                         statusDiv.style.color = '#4ade80';
-                        statusDiv.textContent = '✅ ¡Área borrada con varita mágica!';
+                        statusDiv.textContent = resultData.type === 'magic-restore'
+                            ? '✅ ¡Color devuelto con éxito!'
+                            : '✅ ¡Área borrada con varita mágica!';
                     }
 
                 } catch (err) {
-                    console.error('Picker/Wand error:', err);
+                    console.error('Picker/Wand/Restore error:', err);
                     statusDiv.style.color = '#ff4444';
                     statusDiv.textContent = `Error: ${err.message}`;
                 }

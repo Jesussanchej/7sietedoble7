@@ -324,6 +324,69 @@ function initAdminDesignForm() {
                             }
 
                             ctx.putImageData(imgData, 0, 0);
+
+                            // 2. Dual-Pass Inner Hole Detection: Detect enclosed background pockets (like inside O, A, B, D, Q, R, 0, 4, 6, 8, 9)
+                            const processedVisited = new Uint8Array(width * height);
+                            for (let y = 1; y < height - 1; y++) {
+                                for (let x = 1; x < width - 1; x++) {
+                                    const idx = y * width + x;
+                                    if (visited[idx] || processedVisited[idx]) continue;
+
+                                    const pIdx = idx * 4;
+                                    if (imgData.data[pIdx+3] > 50) continue; // Skip opaque design pixels
+
+                                    // Check if this transparent region is completely enclosed (inner hole)
+                                    const pocketQueue = [[x, y]];
+                                    const pocketPixels = [];
+                                    let touchesBorder = false;
+                                    const localVisited = new Uint8Array(width * height);
+                                    localVisited[idx] = 1;
+
+                                    let head = 0;
+                                    while (head < pocketQueue.length) {
+                                        const [cx, cy] = pocketQueue[head++];
+                                        if (cx <= 0 || cx >= width - 1 || cy <= 0 || cy >= height - 1) {
+                                            touchesBorder = true;
+                                            break;
+                                        }
+                                        pocketPixels.push(cy * width + cx);
+
+                                        const neighbors = [[cx+1, cy], [cx-1, cy], [cx, cy+1], [cx, cy-1]];
+                                        for (const [nx, ny] of neighbors) {
+                                            if (nx < 0 || nx >= width || ny < 0 || ny >= height) {
+                                                touchesBorder = true;
+                                                break;
+                                            }
+                                            const nIdx = ny * width + nx;
+                                            if (localVisited[nIdx]) continue;
+                                            localVisited[nIdx] = 1;
+
+                                            const npIdx = nIdx * 4;
+                                            const nr = imgData.data[npIdx], ng = imgData.data[npIdx+1], nb = imgData.data[npIdx+2];
+                                            const nAlpha = imgData.data[npIdx+3];
+                                            const nDiff = Math.abs(nr - bgR) + Math.abs(ng - bgG) + Math.abs(nb - bgB);
+
+                                            if (nAlpha < 50 || nDiff <= thresholdDist + 15) {
+                                                pocketQueue.push([nx, ny]);
+                                            }
+                                        }
+                                        if (touchesBorder) break;
+                                    }
+
+                                    for (const p of pocketPixels) {
+                                        processedVisited[p] = 1;
+                                    }
+
+                                    // If it does NOT touch the outer border, it is a genuine enclosed inner hole (e.g. inside O, A)
+                                    if (!touchesBorder && pocketPixels.length > 15 && pocketPixels.length < (width * height * 0.20)) {
+                                        for (const p of pocketPixels) {
+                                            imgData.data[p * 4 + 3] = 0; // Make transparent
+                                        }
+                                    }
+                                }
+                            }
+
+                            ctx.putImageData(imgData, 0, 0);
                             canvas.toBlob(blob => {
                                 if (blob) resolve(blob);
                                 else reject(new Error('Error al procesar la imagen.'));

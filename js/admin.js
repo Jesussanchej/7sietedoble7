@@ -229,7 +229,7 @@ function initAdminDesignForm() {
                 statusDiv.style.color = '#4ade80';
                 statusDiv.textContent = 'Esto puede tardar unos segundos la primera vez...';
 
-                // Advanced Intelligent Edge & Background Cleaner (Non-white preserving)
+                // Advanced Smart Flood-Fill Background Removal (Never touches inner white/bright content)
                 let imageBlob;
                 const removeFn = window.removeBackground || window.imglyRemoveBackground || (window.imageBackgroundRemoval && window.imageBackgroundRemoval.removeBackground);
 
@@ -241,7 +241,7 @@ function initAdminDesignForm() {
                         }
                     });
                 } else {
-                    statusDiv.textContent = 'Procesando recorte inteligente de contornos...';
+                    statusDiv.textContent = 'Procesando recorte inteligente por contornos externos...';
                     imageBlob = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
@@ -250,34 +250,51 @@ function initAdminDesignForm() {
                             canvas.height = img.height;
                             const ctx = canvas.getContext('2d');
                             ctx.drawImage(img, 0, 0);
-                            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                            const width = canvas.width;
+                            const height = canvas.height;
+                            const imgData = ctx.getImageData(0, 0, width, height);
                             const data = imgData.data;
 
-                            // Sample corners to detect predominant background color
-                            const corners = [
-                                [0, 0], [canvas.width - 1, 0],
-                                [0, canvas.height - 1], [canvas.width - 1, canvas.height - 1]
-                            ];
-                            let bgR = 0, bgG = 0, bgB = 0;
-                            corners.forEach(([x, y]) => {
-                                const idx = (y * canvas.width + x) * 4;
-                                bgR += data[idx];
-                                bgG += data[idx+1];
-                                bgB += data[idx+2];
-                            });
-                            bgR = Math.round(bgR / 4);
-                            bgG = Math.round(bgG / 4);
-                            bgB = Math.round(bgB / 4);
+                            // Sample background color from top-left corner
+                            const startR = data[0], startG = data[1], startB = data[2];
+                            const tolerance = 40;
 
-                            // Remove pixels matching background color with tolerance
-                            const tolerance = 35;
-                            for (let i = 0; i < data.length; i += 4) {
-                                const r = data[i], g = data[i+1], b = data[i+2];
-                                const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-                                if (diff < tolerance * 3) {
-                                    data[i+3] = 0; // Make transparent
+                            // Flood-fill algorithm starting exclusively from outer edges (prevents inner removal)
+                            const visited = new Uint8Array(width * height);
+                            const queue = [];
+
+                            // Add all border pixels to queue
+                            for (let x = 0; x < width; x++) {
+                                queue.push([x, 0]);
+                                queue.push([x, height - 1]);
+                            }
+                            for (let y = 0; y < height; y++) {
+                                queue.push([0, y]);
+                                queue.push([width - 1, y]);
+                            }
+
+                            while (queue.length > 0) {
+                                const [x, y] = queue.pop();
+                                if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                                const idx = y * width + x;
+                                if (visited[idx]) continue;
+                                visited[idx] = 1;
+
+                                const pIdx = idx * 4;
+                                const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2];
+
+                                // Check color similarity to background
+                                const diff = Math.abs(r - startR) + Math.abs(g - startG) + Math.abs(b - startB);
+                                if (diff <= tolerance * 3) {
+                                    data[pIdx+3] = 0; // Make transparent
+                                    // Push neighbors
+                                    queue.push([x + 1, y]);
+                                    queue.push([x - 1, y]);
+                                    queue.push([x, y + 1]);
+                                    queue.push([x, y - 1]);
                                 }
                             }
+
                             ctx.putImageData(imgData, 0, 0);
                             canvas.toBlob(blob => {
                                 if (blob) resolve(blob);

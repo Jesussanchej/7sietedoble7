@@ -237,7 +237,7 @@ function initAdminDesignForm() {
                 statusDiv.style.color = '#4ade80';
                 statusDiv.textContent = 'Esto puede tardar unos segundos la primera vez...';
 
-                // Advanced Smart Flood-Fill Background Removal with Internal Hole-Punching Detection
+                // Clean background removal strictly on external perimeter (No inner hole destruction)
                 let imageBlob;
                 const removeFn = window.removeBackground || window.imglyRemoveBackground || (window.imageBackgroundRemoval && window.imageBackgroundRemoval.removeBackground);
 
@@ -249,7 +249,7 @@ function initAdminDesignForm() {
                         }
                     });
                 } else {
-                    statusDiv.textContent = 'Procesando recorte inteligente (externo e interno)...';
+                    statusDiv.textContent = 'Procesando recorte inteligente de contorno exterior...';
                     imageBlob = await new Promise((resolve, reject) => {
                         const img = new Image();
                         img.onload = () => {
@@ -278,9 +278,9 @@ function initAdminDesignForm() {
                             bgG = Math.round(bgG / samplePoints.length);
                             bgB = Math.round(bgB / samplePoints.length);
 
-                            const tolerance = 45;
+                            const tolerance = 40;
 
-                            // 2. Flood-fill from outer edges to remove external background
+                            // 2. Strict Flood-fill from outer edges only (PROTECTS ALL INNER DETAILS 100%)
                             const visited = new Uint8Array(width * height);
                             const queue = [];
 
@@ -308,40 +308,6 @@ function initAdminDesignForm() {
                                     queue.push([x - 1, y]);
                                     queue.push([x, y + 1]);
                                     queue.push([x, y - 1]);
-                                }
-                            }
-
-                            // 3. SECOND PASS: Detect enclosed inner gaps (like inside O, A, letters)
-                            // If an enclosed area of background color is fully surrounded by design pixels, clear it too!
-                            for (let y = 1; y < height - 1; y++) {
-                                for (let x = 1; x < width - 1; x++) {
-                                    const idx = y * width + x;
-                                    const pIdx = idx * 4;
-                                    // If pixel is currently opaque and matches background color
-                                    if (data[pIdx+3] > 0) {
-                                        const r = data[pIdx], g = data[pIdx+1], b = data[pIdx+2];
-                                        const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-                                        if (diff <= tolerance * 2) {
-                                            // Check if it's trapped inside the design (surrounded horizontally & vertically by opaque non-bg pixels)
-                                            let hasLeft = false, hasRight = false, hasTop = false, hasBottom = false;
-                                            for (let lx = x - 1; lx >= 0; lx--) {
-                                                if (data[(y * width + lx) * 4 + 3] === 0) { hasLeft = true; break; }
-                                            }
-                                            for (let rx = x + 1; rx < width; rx++) {
-                                                if (data[(y * width + rx) * 4 + 3] === 0) { hasRight = true; break; }
-                                            }
-                                            for (let ty = y - 1; ty >= 0; ty--) {
-                                                if (data[(ty * width + x) * 4 + 3] === 0) { hasTop = true; break; }
-                                            }
-                                            for (let by = y + 1; by < height; by++) {
-                                                if (data[(by * width + x) * 4 + 3] === 0) { hasBottom = true; break; }
-                                            }
-                                            // If surrounded on all 4 sides by opaque design elements, it's an inner gap (like inside an 'O')
-                                            if (hasLeft && hasRight && hasTop && hasBottom) {
-                                                data[pIdx+3] = 0; // Make inner hole transparent
-                                            }
-                                        }
-                                    }
                                 }
                             }
 

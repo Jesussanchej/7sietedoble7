@@ -1,10 +1,7 @@
 async function fetchFromGitHub() {
   try {
-    console.log('Fetching store.json from server...');
     const res = await fetch('./data/store.json?' + Date.now());
-    if (!res.ok) throw new Error('Network response not ok: ' + res.status);
     const data = await res.json();
-    console.log('Successfully loaded store.json. Designs count:', data.designs ? data.designs.length : 0);
     return { data, sha: null };
   } catch (err) {
     console.error('Error fetching store.json:', err);
@@ -68,10 +65,6 @@ async function saveToGitHub(data, commitMessage) {
       const errJson = await res.json();
       throw new Error(errJson.message || 'GitHub update failed');
     }
-
-    try {
-      localStorage.setItem('s7_store_cache', JSON.stringify(data));
-    } catch(e) {}
 
     return true;
   } catch (err) {

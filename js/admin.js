@@ -1,29 +1,5 @@
 import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
-window.doLogin = async function() {
-    const passInput = document.getElementById('admin-password-input');
-    const pass = passInput ? passInput.value : '';
-
-    if (pass.trim() === 'admin123') {
-        try {
-            sessionStorage.setItem('s7_admin_auth', 'true');
-        } catch (err) {
-            console.warn('SessionStorage not available:', err);
-        }
-        const overlay = document.getElementById('admin-auth-overlay');
-        const content = document.getElementById('admin-dashboard-content');
-        if (overlay) overlay.style.display = 'none';
-        if (content) content.style.display = 'block';
-        await loadDashboard();
-    } else {
-        alert('Contraseña incorrecta. La contraseña actual es: admin123');
-        if (passInput) {
-            passInput.value = '';
-            passInput.focus();
-        }
-    }
-};
-
 document.addEventListener('DOMContentLoaded', async () => {
     initAdminAuth();
 });
@@ -31,30 +7,79 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function initAdminAuth() {
     const overlay = document.getElementById('admin-auth-overlay');
     const content = document.getElementById('admin-dashboard-content');
+    const loginForm = document.getElementById('admin-login-form');
 
-    let isAuthed = false;
-    try {
-        isAuthed = sessionStorage.getItem('s7_admin_auth') === 'true';
-    } catch (e) {
-        isAuthed = false;
-    }
-
+    const isAuthed = sessionStorage.getItem('s7_admin_auth') === 'true';
     if (isAuthed) {
         if (overlay) overlay.style.display = 'none';
         if (content) content.style.display = 'block';
         await loadDashboard();
         return;
     }
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const passInput = document.getElementById('admin-password-input');
+            const pass = passInput ? passInput.value : '';
+
+            if (pass.trim() === '7siete2026*') {
+                sessionStorage.setItem('s7_admin_auth', 'true');
+                if (overlay) overlay.style.display = 'none';
+                if (content) content.style.display = 'block';
+                await loadDashboard();
+            } else {
+                alert('Contraseña incorrecta. Acceso denegado.');
+                if (passInput) passInput.value = '';
+            }
+        });
+    } else {
+        // Fallback por si el form se carga dinámicamente o tarda en registrarse
+        document.addEventListener('submit', async (e) => {
+            if (e.target && e.target.id === 'admin-login-form') {
+                e.preventDefault();
+                const passInput = document.getElementById('admin-password-input');
+                const pass = passInput ? passInput.value : '';
+                if (pass.trim() === '7siete2026*') {
+                    sessionStorage.setItem('s7_admin_auth', 'true');
+                    if (overlay) overlay.style.display = 'none';
+                    if (content) content.style.display = 'block';
+                    await loadDashboard();
+                } else {
+                    alert('Contraseña incorrecta. Acceso denegado.');
+                    if (passInput) passInput.value = '';
+                }
+            }
+        });
+    }
 }
 
-window.loadDashboard = async function() {
+window.handleAdminLogin = async function(e) {
+    if (e) e.preventDefault();
+    const passInput = document.getElementById('admin-password-input');
+    const pass = passInput ? passInput.value : '';
+
+    if (pass.trim() === '7siete2026*') {
+        sessionStorage.setItem('s7_admin_auth', 'true');
+        const overlay = document.getElementById('admin-auth-overlay');
+        const content = document.getElementById('admin-dashboard-content');
+        if (overlay) overlay.style.display = 'none';
+        if (content) content.style.display = 'block';
+        await loadDashboard();
+    } else {
+        alert('Contraseña incorrecta. Acceso denegado.');
+        if (passInput) passInput.value = '';
+    }
+};
+
+async function loadDashboard() {
     await renderAdminDesigns();
     await renderAdminProducts();
     await renderCategoryDropdowns();
     initAdminDesignForm();
     initAdminProductForm();
     initCategoryForm();
-};
+}
 
 async function renderAdminProducts() {
     const tbody = document.getElementById('admin-products-tbody');
@@ -166,13 +191,11 @@ async function renderAdminDesigns() {
     const countEl = document.getElementById('admin-designs-count');
     if (!tbody) return;
 
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">Cargando diseños desde el servidor...</td></tr>`;
-
     const designs = await getDesigns();
     if (countEl) countEl.textContent = designs.length;
 
     if (designs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay diseños registrados o error al cargar store.json.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay diseños registrados.</td></tr>`;
         return;
     }
 

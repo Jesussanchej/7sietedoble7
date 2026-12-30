@@ -310,6 +310,29 @@ function initAdminDesignForm() {
                                     data[i+3] = Math.round(data[i+3] * Math.max(0, Math.min(1, alphaFactor)));
                                 }
                             }
+                        } else if (engine === 'chroma-white') {
+                            // Chroma Key Blanco Puro (sin tocar sombras interiores ni grises)
+                            for (let i = 0; i < data.length; i += 4) {
+                                if (data[i] > 245 && data[i+1] > 245 && data[i+2] > 245) {
+                                    data[i+3] = 0;
+                                }
+                            }
+                        } else if (engine === 'chroma-black') {
+                            // Chroma Key Negro Puro (sin tocar cabello u oscuros interiores que tengan matiz)
+                            for (let i = 0; i < data.length; i += 4) {
+                                if (data[i] < 10 && data[i+1] < 10 && data[i+2] < 10) {
+                                    data[i+3] = 0;
+                                }
+                            }
+                        } else if (engine === 'smart-lum') {
+                            // Filtro de Luminancia Inteligente (Pasa luz: convierte en semitransparente/trasparente los blancos y brillos pero preserva texturas)
+                            for (let i = 0; i < data.length; i += 4) {
+                                const r = data[i], g = data[i+1], b = data[i+2];
+                                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                                if (lum > 220) {
+                                    data[i+3] = Math.round(data[i+3] * (255 - lum) / 35);
+                                }
+                            }
                         } else {
                             // Motor Flood (Inundación) o Perimeter (Perimetral)
                             const isLightBg = (bgR + bgG + bgB) / 3 > 200;

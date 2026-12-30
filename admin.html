@@ -297,10 +297,75 @@
                     });
                 }
 
+                // Inicializar formulario de subir diseño a galería y previsualización
+                const designForm = document.getElementById('add-design-form');
+                const designFileInput = document.getElementById('design-file-input');
+                const previewContainer = document.getElementById('design-preview-container');
+                const previewImg = document.getElementById('design-preview-img');
+
+                if (designFileInput && previewContainer && previewImg && !designFileInput.dataset.previewInit) {
+                    designFileInput.dataset.previewInit = 'true';
+                    designFileInput.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            const url = URL.createObjectURL(file);
+                            previewImg.src = url;
+                            previewContainer.style.display = 'flex';
+                        }
+                    });
+                }
+
+                if (designForm && !designForm.dataset.initialized) {
+                    designForm.dataset.initialized = 'true';
+                    designForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const name = document.getElementById('design-name').value.trim();
+                        const category = document.getElementById('design-category').value;
+                        const urlInput = document.getElementById('design-image').value.trim();
+                        const desc = document.getElementById('design-desc').value.trim();
+                        const fileInput = document.getElementById('design-file-input');
+
+                        if (!name || !desc) {
+                            alert('Por favor completa el nombre y la descripción.');
+                            return;
+                        }
+
+                        let image = urlInput || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop';
+                        if (fileInput.files && fileInput.files[0]) {
+                            image = await new Promise((resolve) => {
+                                const reader = new FileReader();
+                                reader.onload = (evt) => resolve(evt.target.result);
+                                reader.readAsDataURL(fileInput.files[0]);
+                            });
+                        }
+
+                        const newDesign = {
+                            id: 's7-d-' + Date.now().toString().slice(-4),
+                            name: name.toUpperCase(),
+                            category,
+                            image,
+                            description: desc,
+                            featured: true
+                        };
+
+                        store.designs.unshift(newDesign);
+                        await saveStoreToGitHub(store, `feat: add design ${newDesign.name}`);
+                        designForm.reset();
+                        if (previewContainer) previewContainer.style.display = 'none';
+                    });
+                }
+
                 window.deleteProductInline = async function(id) {
                     if (confirm('¿Estás seguro de eliminar esta camiseta base?')) {
                         store.products = store.products.filter(p => p.id !== id);
                         await saveStoreToGitHub(store, `feat: delete product ${id}`);
+                    }
+                };
+
+                window.deleteDesignInline = async function(id) {
+                    if (confirm('¿Estás seguro de eliminar este diseño?')) {
+                        store.designs = store.designs.filter(d => d.id !== id);
+                        await saveStoreToGitHub(store, `feat: delete design ${id}`);
                     }
                 };
             } catch (err) {

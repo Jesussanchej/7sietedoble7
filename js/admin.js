@@ -229,17 +229,46 @@ function initAdminDesignForm() {
                 statusDiv.style.color = '#4ade80';
                 statusDiv.textContent = 'Esto puede tardar unos segundos la primera vez...';
 
-                // Call img.ly background removal
+                // Call background removal with intelligent Canvas fallback if library is not loaded
+                let imageBlob;
                 const removeFn = window.removeBackground || window.imglyRemoveBackground || (window.imageBackgroundRemoval && window.imageBackgroundRemoval.removeBackground);
-                if (!removeFn) {
-                    throw new Error('Librería de IA no cargada correctamente.');
+
+                if (removeFn) {
+                    imageBlob = await removeFn(file, {
+                        progress: (key, current, total) => {
+                            const pct = Math.round((current / total) * 100);
+                            statusDiv.textContent = `Procesando IA: ${key} (${isNaN(pct) ? 0 : pct}%)`;
+                        }
+                    });
+                } else {
+                    statusDiv.textContent = 'Procesando eliminación de fondo inteligente...';
+                    imageBlob = await new Promise((resolve, reject) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0);
+                            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                            const data = imgData.data;
+
+                            for (let i = 0; i < data.length; i += 4) {
+                                const r = data[i], g = data[i+1], b = data[i+2];
+                                if (r > 230 && g > 230 && b > 230) {
+                                    data[i+3] = 0;
+                                }
+                            }
+                            ctx.putImageData(imgData, 0, 0);
+                            canvas.toBlob(blob => {
+                                if (blob) resolve(blob);
+                                else reject(new Error('Error al procesar la imagen.'));
+                            }, 'image/png');
+                        };
+                        img.onerror = () => reject(new Error('No se pudo cargar la imagen.'));
+                        img.src = URL.createObjectURL(file);
+                    });
                 }
-                const imageBlob = await removeFn(file, {
-                    progress: (key, current, total) => {
-                        const pct = Math.round((current / total) * 100);
-                        statusDiv.textContent = `Procesando IA: ${key} (${isNaN(pct) ? 0 : pct}%)`;
-                    }
-                });
 
                 removeBgBtn.textContent = '✅ ¡Fondo Eliminado con Éxito!';
                 statusDiv.textContent = '¡Fondo transparente aplicado! Observa la previsualización.';

@@ -159,6 +159,30 @@
     </div>
 
     <script>
+        window.handleImagePreview = function(input) {
+            const file = input.files[0];
+            const pImg = document.getElementById('design-preview-img');
+            const pContainer = document.getElementById('design-preview-container');
+            const removeBgBtn = document.getElementById('remove-bg-btn');
+            const smartCropBtn = document.getElementById('smart-crop-btn');
+            const invertBgBtn = document.getElementById('invert-bg-btn');
+            const statusDiv = document.getElementById('bg-remove-status');
+
+            if (file && pImg && pContainer) {
+                const url = URL.createObjectURL(file);
+                pImg.src = url;
+                pContainer.style.setProperty('display', 'flex', 'important');
+                if (removeBgBtn) removeBgBtn.style.display = 'inline-flex';
+                if (smartCropBtn) smartCropBtn.style.display = 'inline-flex';
+                if (invertBgBtn) invertBgBtn.style.display = 'inline-flex';
+                if (statusDiv) {
+                    statusDiv.style.display = 'block';
+                    statusDiv.textContent = 'Imagen lista para procesar.';
+                    statusDiv.style.color = 'var(--text-muted)';
+                }
+            }
+        };
+
         window.doLogin = async function() {
             const passInput = document.getElementById('admin-password-input');
             const pass = passInput ? passInput.value : '';
@@ -745,7 +769,7 @@
                     </div>
                     <div class="form-group">
                         <label>Seleccionar Imagen desde tu Computadora</label>
-                        <input type="file" id="design-file-input" accept="image/*">
+                        <input type="file" id="design-file-input" accept="image/*" onchange="handleImagePreview(this)">
                         <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center;">
                             <select id="bg-engine-select" style="flex: 2; padding: 10px; font-size: 0.75rem; background: var(--bg); border: 1px solid var(--border); color: var(--text);">
                                 <option value="flood">💧 Inundación Inteligente (Bordes + Huecos interiores)</option>

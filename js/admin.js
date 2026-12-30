@@ -1,66 +1,17 @@
 import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
-document.addEventListener('DOMContentLoaded', async () => {
-    initAdminAuth();
-});
-
-async function initAdminAuth() {
-    const overlay = document.getElementById('admin-auth-overlay');
-    const content = document.getElementById('admin-dashboard-content');
-    const loginForm = document.getElementById('admin-login-form');
-
-    const isAuthed = sessionStorage.getItem('s7_admin_auth') === 'true';
-    if (isAuthed) {
-        if (overlay) overlay.style.display = 'none';
-        if (content) content.style.display = 'block';
-        await loadDashboard();
-        return;
-    }
-
-    if (loginForm) {
-        loginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const passInput = document.getElementById('admin-password-input');
-            const pass = passInput ? passInput.value : '';
-
-            if (pass.trim() === '7siete2026*') {
-                sessionStorage.setItem('s7_admin_auth', 'true');
-                if (overlay) overlay.style.display = 'none';
-                if (content) content.style.display = 'block';
-                await loadDashboard();
-            } else {
-                alert('Contraseña incorrecta. Acceso denegado.');
-                if (passInput) passInput.value = '';
-            }
-        });
-    } else {
-        // Fallback por si el form se carga dinámicamente o tarda en registrarse
-        document.addEventListener('submit', async (e) => {
-            if (e.target && e.target.id === 'admin-login-form') {
-                e.preventDefault();
-                const passInput = document.getElementById('admin-password-input');
-                const pass = passInput ? passInput.value : '';
-                if (pass.trim() === '7siete2026*') {
-                    sessionStorage.setItem('s7_admin_auth', 'true');
-                    if (overlay) overlay.style.display = 'none';
-                    if (content) content.style.display = 'block';
-                    await loadDashboard();
-                } else {
-                    alert('Contraseña incorrecta. Acceso denegado.');
-                    if (passInput) passInput.value = '';
-                }
-            }
-        });
-    }
-}
-
+// Definir handleAdminLogin globalmente de inmediato para evitar errores si el form se envía antes de DOMContentLoaded
 window.handleAdminLogin = async function(e) {
     if (e) e.preventDefault();
     const passInput = document.getElementById('admin-password-input');
     const pass = passInput ? passInput.value : '';
 
     if (pass.trim() === '7siete2026*') {
-        sessionStorage.setItem('s7_admin_auth', 'true');
+        try {
+            sessionStorage.setItem('s7_admin_auth', 'true');
+        } catch (err) {
+            console.warn('SessionStorage not available:', err);
+        }
         const overlay = document.getElementById('admin-auth-overlay');
         const content = document.getElementById('admin-dashboard-content');
         if (overlay) overlay.style.display = 'none';
@@ -72,7 +23,36 @@ window.handleAdminLogin = async function(e) {
     }
 };
 
-async function loadDashboard() {
+document.addEventListener('DOMContentLoaded', async () => {
+    initAdminAuth();
+});
+
+async function initAdminAuth() {
+    const overlay = document.getElementById('admin-auth-overlay');
+    const content = document.getElementById('admin-dashboard-content');
+    const loginForm = document.getElementById('admin-login-form');
+
+    let isAuthed = false;
+    try {
+        isAuthed = sessionStorage.getItem('s7_admin_auth') === 'true';
+    } catch (e) {
+        isAuthed = false;
+    }
+
+    if (isAuthed) {
+        if (overlay) overlay.style.display = 'none';
+        if (content) content.style.display = 'block';
+        await loadDashboard();
+        return;
+    }
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await window.handleAdminLogin(e);
+        });
+    }
+}
     await renderAdminDesigns();
     await renderAdminProducts();
     await renderCategoryDropdowns();

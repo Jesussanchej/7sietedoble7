@@ -397,6 +397,11 @@ async function renderDesignBatch(designs, searchQuery) {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
 
+    if (container.dataset.initialized === 'true') {
+        appendNewDesignCards(designs);
+        return;
+    }
+
     const pageScroll = window.scrollY;
     const scrollPositions = new Map();
     container.querySelectorAll('.category-horizontal-scroll').forEach(row => {
@@ -503,6 +508,7 @@ async function renderDesignBatch(designs, searchQuery) {
             </div>
         `;
     }).join('');
+    container.dataset.initialized = 'true';
 
     container.querySelectorAll('.category-horizontal-scroll').forEach(row => {
         const previousScroll = scrollPositions.get(row.id);
@@ -575,6 +581,52 @@ async function renderDesignBatch(designs, searchQuery) {
             updateCoverflow();
         });
     }, 100);
+}
+
+function appendNewDesignCards(designs) {
+    const container = document.getElementById('designs-categories-container');
+    if (!container) return;
+
+    const existingIds = new Set(
+        Array.from(container.querySelectorAll('.design-card[data-id]')).map(card => card.dataset.id)
+    );
+    const newDesigns = designs.filter(design => design && design.id && !existingIds.has(design.id));
+    if (newDesigns.length === 0) return;
+
+    newDesigns.forEach(design => {
+        const category = design.category || 'General';
+        let block = Array.from(container.querySelectorAll('.category-block')).find(item =>
+            item.querySelector('.category-title')?.textContent.startsWith(category)
+        );
+
+        if (!block) {
+            const section = document.createElement('div');
+            section.className = 'category-block';
+            section.innerHTML = `<div class="category-header-row"><h3 class="category-title">${category}</h3></div>
+                <div class="category-scroll-wrapper">
+                    <button class="scroll-arrow-btn scroll-arrow-left" onclick="window.scrollCategoryRow(0, -1)">&#10094;</button>
+                    <div class="category-horizontal-scroll"></div>
+                    <button class="scroll-arrow-btn scroll-arrow-right" onclick="window.scrollCategoryRow(0, 1)">&#10095;</button>
+                </div>`;
+            container.appendChild(section);
+            block = section;
+        }
+
+        const row = block.querySelector('.category-horizontal-scroll');
+        const card = document.createElement('div');
+        card.className = 'design-card';
+        card.dataset.id = design.id;
+        card.innerHTML = `
+            <div class="product-img-wrapper">
+                <span class="product-badge">${design.category || 'General'}</span>
+                <img src="${design.image}" alt="${design.name}" loading="lazy" decoding="async">
+            </div>
+            <div class="product-info">
+                <h3 class="product-name">${design.name}</h3>
+                <p class="product-desc">${design.description || ''}</p>
+            </div>`;
+        row.appendChild(card);
+    });
 }
 
 window.globalSearch = async function(query) {

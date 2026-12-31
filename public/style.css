@@ -115,11 +115,11 @@ html.lenis, html.lenis body {
 
   #design-cinema-card,
   #design-cinema-card > div:nth-child(3) {
-    min-height: 280px !important;
+    min-height: 390px !important;
   }
 
   #design-cinema-card > div:nth-child(3) {
-    padding: 30px 20px !important;
+    padding: 38px 20px !important;
   }
 }
 

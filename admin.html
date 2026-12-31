@@ -298,9 +298,7 @@
                     <div class="form-group" style="margin-bottom:14px;">
                         <label>Método de eliminación de fondo</label>
                         <select id="bg-method-select">
-                            <option value="ai">IA local (detección inteligente)</option>
-                            <option value="ai-precision">IA alta precisión (cabello y detalles)</option>
-                            <option value="ai-refine">IA conservadora + limpiar bordes</option>
+                            <option value="ai">IA profesional RMBG (máxima precisión)</option>
                             <option value="flood">Inundación desde los bordes</option>
                             <option value="flood-soft">Inundación suave desde los bordes</option>
                             <option value="white">Eliminar todo el blanco</option>
@@ -415,6 +413,7 @@
             let drawing = false;
             let selection = null;
             let pointerStart = null;
+            let proSegmenterPromise = null;
 
             document.querySelectorAll('.design-editor-controls button').forEach(button => {
                 button.style.minHeight = '38px';
@@ -480,48 +479,53 @@
                 return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
             }
 
-            async function removeBackground(file, precision = false) {
-                const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
-                const remove = module.default || module.removeBackground;
-                return remove(file, {
-                    model: precision ? 'isnet' : 'isnet_fp16',
-                    proxyToWorker: true,
-                    progress: (key, current, total) => {
-                        if (total) {
-                            const percent = Math.round((current / total) * 100);
-                            showStatus(`Procesando IA local: ${percent}% (${key})`);
-                        } else {
-                            showStatus(`Procesando IA local: ${key}`);
-                        }
-                    }
+            async function getProSegmenter() {
+                if (!proSegmenterPromise) {
+                    proSegmenterPromise = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm')
+                        .then(({ pipeline }) => pipeline('background-removal', 'briaai/RMBG-1.4', {
+                            dtype: 'fp32',
+                            progress_callback: (progress) => {
+                                if (progress && progress.progress) {
+                                    showStatus(`Descargando IA profesional: ${Math.round(progress.progress)}%`);
+                                }
+                            }
+                        }));
+                }
+                return proSegmenterPromise;
+            }
+
+            async function removeBackground(file) {
+                const segmenter = await getProSegmenter();
+                showStatus('Analizando sujeto y bordes con RMBG...');
+                const output = await segmenter(file);
+                const result = output && output[0];
+                if (!result || !result.data) throw new Error('La IA no pudo generar la máscara.');
+
+                const canvas = document.createElement('canvas');
+                canvas.width = result.width;
+                canvas.height = result.height;
+                const context = canvas.getContext('2d');
+                context.putImageData(new ImageData(new Uint8ClampedArray(result.data), result.width, result.height), 0, 0);
+                return new Promise((resolve, reject) => {
+                    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo generar la imagen procesada.')), 'image/png');
                 });
             }
 
             async function analyzeWithMask(file) {
-                const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
-                const remove = module.default || module.removeBackground;
-                const analyzed = await remove(file, {
-                    model: 'isnet',
-                    proxyToWorker: true,
-                    progress: (key, current, total) => {
-                        if (total) {
-                            showStatus(`Analizando imagen: ${Math.round(current / total * 100)}% (${key})`);
-                        } else {
-                            showStatus(`Analizando imagen: ${key}`);
-                        }
-                    }
-                });
+                const segmenter = await getProSegmenter();
+                showStatus('Analizando cada píxel con RMBG...');
+                const output = await segmenter(file);
+                const analyzed = output && output[0];
+                if (!analyzed || !analyzed.data) throw new Error('La IA no pudo analizar la imagen.');
 
                 const source = await canvasFromFile(file);
-                const mask = await canvasFromFile(analyzed);
                 const sourceContext = source.getContext('2d', { willReadFrequently: true });
-                const maskContext = mask.getContext('2d', { willReadFrequently: true });
                 const sourcePixels = sourceContext.getImageData(0, 0, source.width, source.height);
-                const maskPixels = maskContext.getImageData(0, 0, mask.width, mask.height);
-                const output = document.createElement('canvas');
-                output.width = source.width;
-                output.height = source.height;
-                const outputContext = output.getContext('2d');
+                const overlayCanvas = document.createElement('canvas');
+                overlayCanvas.width = source.width;
+                overlayCanvas.height = source.height;
+                const overlayContext = overlayCanvas.getContext('2d');
+                const maskPixels = overlayContext.createImageData(source.width, source.height);
 
                 let subjectPixels = 0;
                 let backgroundPixels = 0;
@@ -529,10 +533,9 @@
                 const total = source.width * source.height;
 
                 for (let index = 0; index < maskPixels.data.length; index += 4) {
-                    const alpha = maskPixels.data[index + 3];
-                    const red = sourcePixels.data[index];
-                    const green = sourcePixels.data[index + 1];
-                    const blue = sourcePixels.data[index + 2];
+                    const maskX = Math.min(analyzed.width - 1, Math.floor((index / 4) % source.width * analyzed.width / source.width));
+                    const maskY = Math.min(analyzed.height - 1, Math.floor((index / 4) / source.width * analyzed.height / source.height));
+                    const alpha = analyzed.data[(maskY * analyzed.width + maskX) * 4 + 3];
                     const outputIndex = index;
 
                     if (alpha > 220) {
@@ -556,17 +559,17 @@
                     }
                 }
 
-                outputContext.putImageData(maskPixels, 0, 0);
-                canvas.width = output.width;
-                canvas.height = output.height;
+                overlayContext.putImageData(maskPixels, 0, 0);
+                canvas.width = overlayCanvas.width;
+                canvas.height = overlayCanvas.height;
                 context.clearRect(0, 0, canvas.width, canvas.height);
-                context.drawImage(output, 0, 0);
+                context.drawImage(overlayCanvas, 0, 0);
 
                 const subjectPercent = Math.round(subjectPixels / total * 100);
                 const backgroundPercent = Math.round(backgroundPixels / total * 100);
                 const uncertainPercent = Math.round(uncertainPixels / total * 100);
                 showStatus(`Análisis visual: sujeto ${subjectPercent}% · fondo ${backgroundPercent}% · bordes inciertos ${uncertainPercent}%. Verde=conservar, rojo=eliminar, amarillo=revisar.`);
-                return output;
+                return overlayCanvas;
             }
 
             function canvasFromFile(file) {
@@ -975,17 +978,6 @@
                         showStatus('Eliminando fondo con IA local...');
                         const blob = await removeBackground(file);
                         setFile(new File([blob], file.name.replace(/\.[^.]+$/, '') + '-sin-fondo.png', { type: 'image/png' }));
-                    } else if (method === 'ai-precision') {
-                        showStatus('Procesando con IA de alta precisión...');
-                        const blob = await removeBackground(file, true);
-                        const protectedDetails = await preserveFineDetails(blob, tolerance);
-                        setFile(protectedDetails);
-                    } else if (method === 'ai-refine') {
-                        showStatus('Eliminando fondo con IA y limpiando bordes...');
-                        const blob = await removeBackground(file);
-                        const protectedDetails = await preserveFineDetails(blob, tolerance);
-                        const refined = await refineAiEdgesConservador(protectedDetails, tolerance);
-                        setFile(refined);
                     } else if (method === 'flood' || method === 'flood-soft') {
                         showStatus('Eliminando desde los bordes...');
                         const canvas = await canvasFromFile(file);

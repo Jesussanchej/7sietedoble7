@@ -619,14 +619,42 @@ function appendNewDesignCards(designs) {
         card.innerHTML = `
             <div class="product-img-wrapper">
                 <span class="product-badge">${design.category || 'General'}</span>
-                <img src="${design.image}" alt="${design.name}" loading="lazy" decoding="async">
+                <div class="image-skeleton"></div>
+                <img data-src="${design.image}" alt="${design.name}" loading="lazy" decoding="async">
             </div>
             <div class="product-info">
                 <h3 class="product-name">${design.name}</h3>
                 <p class="product-desc">${design.description || ''}</p>
             </div>`;
         row.appendChild(card);
+        observeDesignImage(card.querySelector('img'));
+        card.querySelector('img').addEventListener('load', () => {
+            card.querySelector('.image-skeleton')?.remove();
+        }, { once: true });
     });
+}
+
+const designImageObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const img = entry.target;
+            if (img.dataset.src) {
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+            }
+            designImageObserver.unobserve(img);
+        });
+    }, { rootMargin: '300px 0px', threshold: 0.01 })
+    : null;
+
+function observeDesignImage(img) {
+    if (!img) return;
+    if (designImageObserver) designImageObserver.observe(img);
+    else if (img.dataset.src) {
+        img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+    }
 }
 
 window.globalSearch = async function(query) {

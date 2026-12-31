@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npx vite build && powershell -Command \"Copy-Item -Path admin.html, login.html -Destination dist/ -Force; if (!(Test-Path dist/data)) { New-Item -ItemType Directory -Path dist/data }; Copy-Item -Path data/store.json -Destination dist/data/ -Force\"",
+  "buildCommand": "npx vite build",
   "outputDirectory": "dist",
   "devCommand": null,
   "installCommand": "npm install"

@@ -355,21 +355,29 @@ export async function renderCategorizedDesigns(searchQuery = '') {
 
         document.querySelectorAll('.category-horizontal-scroll').forEach(scrollRow => {
             const cards = scrollRow.querySelectorAll('.design-card');
+            const isMobile = window.matchMedia('(max-width: 768px)').matches;
 
             const updateCoverflow = () => {
+                if (scrollRow.dataset.coverflowBusy === 'true') return;
+                scrollRow.dataset.coverflowBusy = 'true';
+                requestAnimationFrame(() => {
+                    scrollRow.dataset.coverflowBusy = 'false';
                 const rowRect = scrollRow.getBoundingClientRect();
                 const rowCenter = rowRect.left + rowRect.width / 2;
+                    let closestCard = null;
+                    let closestDistance = Infinity;
 
                 cards.forEach(card => {
                     const cardRect = card.getBoundingClientRect();
                     const cardCenter = cardRect.left + cardRect.width / 2;
                     const distance = Math.abs(rowCenter - cardCenter);
-
-                    if (distance < cardRect.width * 0.5) {
-                        card.classList.add('coverflow-center');
-                    } else {
-                        card.classList.remove('coverflow-center');
-                    }
+                        if (distance < closestDistance) {
+                            closestDistance = distance;
+                            closestCard = card;
+                        }
+                });
+                    cards.forEach(card => card.classList.toggle('coverflow-center', card === closestCard));
+                    if (isMobile) scrollRow.dataset.coverflowReady = 'true';
                 });
             };
 
@@ -549,20 +557,28 @@ export async function renderProducts(searchQuery = '') {
         const scrollRow = document.getElementById('scroll-prod-row-0');
         if (scrollRow) {
             const cards = scrollRow.querySelectorAll('.design-card');
+            const isMobile = window.matchMedia('(max-width: 768px)').matches;
             const updateCoverflow = () => {
+                if (scrollRow.dataset.coverflowBusy === 'true') return;
+                scrollRow.dataset.coverflowBusy = 'true';
+                requestAnimationFrame(() => {
+                    scrollRow.dataset.coverflowBusy = 'false';
                 const rowRect = scrollRow.getBoundingClientRect();
                 const rowCenter = rowRect.left + rowRect.width / 2;
+                    let closestCard = null;
+                    let closestDistance = Infinity;
 
                 cards.forEach(card => {
                     const cardRect = card.getBoundingClientRect();
                     const cardCenter = cardRect.left + cardRect.width / 2;
                     const distance = Math.abs(rowCenter - cardCenter);
-
-                    if (distance < cardRect.width * 0.5) {
-                        card.classList.add('coverflow-center');
-                    } else {
-                        card.classList.remove('coverflow-center');
-                    }
+                        if (distance < closestDistance) {
+                            closestDistance = distance;
+                            closestCard = card;
+                        }
+                });
+                    cards.forEach(card => card.classList.toggle('coverflow-center', card === closestCard));
+                    if (isMobile) scrollRow.dataset.coverflowReady = 'true';
                 });
             };
 

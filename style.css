@@ -79,6 +79,25 @@ html.lenis, html.lenis body {
 
   .category-horizontal-scroll {
     scroll-behavior: auto;
+    contain: layout paint;
+    overscroll-behavior-inline: contain;
+  }
+
+  .category-horizontal-scroll .design-card {
+    contain: layout paint;
+  }
+
+  .category-horizontal-scroll .design-card img,
+  .category-horizontal-scroll .design-card .product-img-wrapper {
+    content-visibility: auto;
+  }
+
+  .category-horizontal-scroll .design-card:not(.coverflow-center) {
+    transform: none !important;
+  }
+
+  .category-horizontal-scroll .design-card.coverflow-center {
+    transform: translateZ(0) scale(1.01) !important;
   }
 
   .hero .hero-background,

@@ -46,7 +46,7 @@
 
     <div class="container">
         <!-- Dashboard Stats -->
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
             <div class="card" style="margin-bottom:0; padding: 20px;">
                 <div style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Total Diseños en Galería</div>
                 <div id="stat-designs-count" style="font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-top: 5px;">0</div>
@@ -55,11 +55,15 @@
                 <div style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Total Camisetas Base</div>
                 <div id="stat-products-count" style="font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-top: 5px;">0</div>
             </div>
+            <div class="card" style="margin-bottom:0; padding: 20px;">
+                <div style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Sincronización GitHub</div>
+                <div style="font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: #4ade80; margin-top: 10px;">● ACTIVO (API v3)</div>
+            </div>
         </div>
 
         <!-- Add Design Form -->
         <div class="card">
-            <h2>Subir Nuevo Diseño</h2>
+            <h2>Subir Nuevo Diseño y Sincronizar con GitHub</h2>
             <form id="design-form" onsubmit="handleAddDesign(event)">
                 <div class="form-group">
                     <label>Nombre del Diseño</label>
@@ -83,7 +87,7 @@
                     <label>Descripción Corta</label>
                     <textarea id="design-desc" rows="2" required placeholder="Homenaje minimalista..."></textarea>
                 </div>
-                <button type="submit">Publicar Diseño</button>
+                <button type="submit">Publicar y Guardar en GitHub</button>
             </form>
         </div>
 
@@ -110,7 +114,9 @@
     <script type="module">
         import { STORE_DATA } from './js/store-data.js';
 
-        // Get store data from localStorage or fallback to STORE_DATA
+        const GITHUB_REPO = 'Jesussanchej/7sietedoble7';
+        const FILE_PATH = 'data/store.json';
+
         function getStore() {
             try {
                 const saved = localStorage.getItem('s7_clean_store');
@@ -153,7 +159,62 @@
             `).join('');
         }
 
-        window.handleAddDesign = function(e) {
+        async function syncToGitHub(storeData, commitMsg) {
+            try {
+                let token = localStorage.getItem('7sd7_gh_token');
+                if (!token) {
+                    token = prompt('Introduce tu GitHub Personal Access Token (PAT) para sincronizar con GitHub:');
+                    if (token) {
+                        localStorage.setItem('7sd7_gh_token', token.trim());
+                    } else {
+                        throw new Error('Token requerido para guardar en GitHub.');
+                    }
+                }
+                token = token.trim();
+
+                // Get SHA
+                const metaRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+                });
+                if (!metaRes.ok) {
+                    localStorage.removeItem('7sd7_gh_token');
+                    throw new Error('Token inválido o sin permisos sobre el repositorio.');
+                }
+                const meta = await metaRes.json();
+                const sha = meta.sha;
+
+                const contentStr = JSON.stringify(storeData, null, 2);
+                const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
+
+                const putRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: commitMsg,
+                        content: contentBase64,
+                        sha: sha
+                    })
+                });
+
+                if (!putRes.ok) {
+                    const errJson = await putRes.json();
+                    throw new Error(errJson.message || 'Error al actualizar GitHub');
+                }
+
+                alert('¡Sincronizado con GitHub y Vercel con éxito!');
+                return true;
+            } catch (err) {
+                console.error('GitHub sync error:', err);
+                alert('Error al sincronizar con GitHub: ' + err.message);
+                return false;
+            }
+        }
+
+        window.handleAddDesign = async function(e) {
             e.preventDefault();
             const name = document.getElementById('design-name').value.trim().toUpperCase();
             const category = document.getElementById('design-category').value;
@@ -166,7 +227,7 @@
             }
 
             const reader = new FileReader();
-            reader.onload = function(evt) {
+            reader.onload = async function(evt) {
                 const base64Image = evt.target.result;
                 const store = getStore();
                 const newDesign = {
@@ -179,30 +240,36 @@
 
                 if (!store.designs) store.designs = [];
                 store.designs.unshift(newDesign);
-                saveStore(store);
 
-                document.getElementById('design-form').reset();
-                window.loadAdminData();
-                alert('¡Diseño añadido con éxito!');
+                // Sync with GitHub API
+                const success = await syncToGitHub(store, `feat: add design ${name}`);
+                if (success) {
+                    saveStore(store);
+                    document.getElementById('design-form').reset();
+                    window.loadAdminData();
+                }
             };
             reader.readAsDataURL(fileInput.files[0]);
         }
 
-        window.deleteDesignItem = function(id) {
-            if (confirm('¿Estás seguro de eliminar este diseño?')) {
+        window.deleteDesignItem = async function(id) {
+            if (confirm('¿Estás seguro de eliminar este diseño de la galería y de GitHub?')) {
                 const store = getStore();
+                const designToDelete = store.designs.find(d => d.id === id);
                 store.designs = (store.designs || []).filter(d => d.id !== id);
-                saveStore(store);
-                window.loadAdminData();
-                alert('Diseño eliminado.');
+
+                const success = await syncToGitHub(store, `feat: delete design ${designToDelete ? designToDelete.name : id}`);
+                if (success) {
+                    saveStore(store);
+                    window.loadAdminData();
+                    alert('Diseño eliminado y sincronizado.');
+                }
             }
         }
 
-        // Initialize on load
         document.addEventListener('DOMContentLoaded', () => {
             window.loadAdminData();
         });
-        // Also run immediately if DOM already loaded
         if (document.readyState === 'complete' || document.readyState === 'interactive') {
             window.loadAdminData();
         }

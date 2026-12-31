@@ -633,9 +633,11 @@ function appendNewDesignCards(designs) {
         const img = card.querySelector('img');
         img.src = design.image;
         img.addEventListener('load', () => {
+            img.classList.add('loaded');
             card.querySelector('.image-skeleton')?.remove();
         }, { once: true });
         img.addEventListener('error', () => {
+            img.classList.add('loaded');
             card.querySelector('.image-skeleton')?.remove();
             img.src = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop';
         }, { once: true });

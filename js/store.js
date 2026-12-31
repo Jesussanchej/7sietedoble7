@@ -1,18 +1,12 @@
-import { STORE_DATA } from './store-data.js';
-
 async function fetchFromGitHub() {
   try {
-    const localOverride = localStorage.getItem('s7_admin_store_cache');
-    if (localOverride) {
-      const parsed = JSON.parse(localOverride);
-      if (parsed && parsed.designs && parsed.designs.length > 0) {
-        return { data: parsed, sha: null };
-      }
-    }
-    return { data: STORE_DATA, sha: null };
+    const res = await fetch('/data/store.json?' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('Network response not ok: ' + res.status);
+    const data = await res.json();
+    return { data, sha: null };
   } catch (err) {
-    console.error('Error fetching store:', err);
-    return { data: STORE_DATA, sha: null };
+    console.error('Error reading store.json:', err);
+    return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
   }
 }
 
@@ -72,10 +66,6 @@ async function saveToGitHub(data, commitMessage) {
       const errJson = await res.json();
       throw new Error(errJson.message || 'GitHub update failed');
     }
-
-    try {
-      localStorage.setItem('s7_admin_store_cache', JSON.stringify(data));
-    } catch(e) {}
 
     return true;
   } catch (err) {

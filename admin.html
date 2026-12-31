@@ -112,25 +112,26 @@
     </div>
 
     <script type="module">
-        import { STORE_DATA } from './js/store-data.js';
-
         const GITHUB_REPO = 'Jesussanchej/7sietedoble7';
         const FILE_PATH = 'data/store.json';
 
-        function getStore() {
+        async function getStore() {
             try {
                 const saved = localStorage.getItem('s7_clean_store');
                 if (saved) return JSON.parse(saved);
             } catch (e) {}
-            return STORE_DATA;
+
+            const response = await fetch('./data/store.json');
+            if (!response.ok) throw new Error('No se pudo cargar data/store.json');
+            return response.json();
         }
 
         function saveStore(data) {
             localStorage.setItem('s7_clean_store', JSON.stringify(data));
         }
 
-        window.loadAdminData = function() {
-            const store = getStore();
+        window.loadAdminData = async function() {
+            const store = await getStore();
             const designs = store.designs || [];
             const products = store.products || [];
 
@@ -229,7 +230,7 @@
             const reader = new FileReader();
             reader.onload = async function(evt) {
                 const base64Image = evt.target.result;
-                const store = getStore();
+                const store = await getStore();
                 const newDesign = {
                     id: 'des-' + Date.now().toString().slice(-4),
                     name,
@@ -254,7 +255,7 @@
 
         window.deleteDesignItem = async function(id) {
             if (confirm('¿Estás seguro de eliminar este diseño de la galería y de GitHub?')) {
-                const store = getStore();
+                const store = await getStore();
                 const designToDelete = store.designs.find(d => d.id === id);
                 store.designs = (store.designs || []).filter(d => d.id !== id);
 

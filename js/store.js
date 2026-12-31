@@ -3,10 +3,18 @@ async function fetchFromGitHub() {
     const res = await fetch('/data/store.json?' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP error! status: ' + res.status);
     const data = await res.json();
-    console.log('store.json loaded successfully. Designs count:', data.designs ? data.designs.length : 0);
+    try {
+      localStorage.setItem('s7_admin_store_backup', JSON.stringify(data));
+    } catch(e) {}
     return { data, sha: null };
   } catch (err) {
-    console.error('Error reading /data/store.json:', err);
+    console.error('Error reading /data/store.json, using localStorage backup:', err);
+    try {
+      const backup = localStorage.getItem('s7_admin_store_backup');
+      if (backup) {
+        return { data: JSON.parse(backup), sha: null };
+      }
+    } catch(e) {}
     return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
   }
 }

@@ -1,279 +1,296 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="lenis lenis-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/jpeg" href="logo77.jpeg">
-    <title>Admin — 7SIETEDOBLE7</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <title>Admin Dashboard — 7SIETEDOBLE7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        body { background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 1px solid #222; background: #0f0f0f; }
-        .logo { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: #fff; text-decoration: none; }
-        .logo span { color: #f43f5e; }
-        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-        .card { background: #141414; border: 1px solid #262626; border-radius: 12px; padding: 30px; margin-bottom: 30px; }
-        h2 { font-family: 'Syne', sans-serif; font-size: 1.3rem; margin-bottom: 20px; border-bottom: 1px solid #222; padding-bottom: 10px; }
-        .form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
-        label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: #888; }
-        input, select, textarea { background: #0a0a0a; border: 1px solid #333; color: #fff; padding: 12px 16px; font-size: 0.95rem; border-radius: 6px; outline: none; }
-        input:focus, select:focus, textarea:focus { border-color: #f43f5e; }
-        button { background: #fff; color: #000; border: none; font-weight: 700; padding: 12px 20px; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; transition: 0.2s; }
-        button:hover { background: #ddd; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 14px; text-align: left; border-bottom: 1px solid #222; font-size: 0.9rem; }
-        th { color: #888; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
-        .thumb { width: 50px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #333; }
-        .btn-delete { background: transparent; border: 1px solid #ff4444; color: #ff4444; padding: 6px 12px; font-size: 0.7rem; border-radius: 4px; cursor: pointer; }
-        .btn-delete:hover { background: #ff4444; color: #fff; }
+        .admin-wrapper {
+            max-width: 1500px;
+            margin: 120px auto 80px;
+            padding: 0 56px;
+        }
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .stat-value {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .admin-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 36px;
+        }
+        .admin-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 28px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .form-group label {
+            font-size: 0.75rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 14px 18px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--accent);
+        }
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .inventory-table th, .inventory-table td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .inventory-table th {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+        .inventory-img {
+            width: 50px;
+            height: 60px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+        .delete-prod-btn {
+            background: transparent;
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 8px 16px;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .delete-prod-btn:hover {
+            background: #ff4444;
+            color: #fff;
+        }
+        @media(max-width: 968px) {
+            body { overflow-x: hidden; width: 100%; }
+            .admin-wrapper { padding: 0 10px; margin: 80px auto 30px; width: 100%; box-sizing: border-box; }
+            .admin-stats-grid { grid-template-columns: 1fr; gap: 12px; }
+            .admin-layout { grid-template-columns: 1fr !important; gap: 20px; width: 100%; box-sizing: border-box; }
+            .admin-card { padding: 16px; border-radius: 12px; width: 100%; box-sizing: border-box; overflow: hidden; }
+            #add-product-form { display: flex !important; flex-direction: column !important; gap: 14px !important; width: 100%; box-sizing: border-box; }
+            #add-product-form button { width: 100%; height: 46px; }
+            #add-product-form input, #add-design-form input, #add-design-form select, #add-design-form textarea, #add-category-form input { width: 100% !important; box-sizing: border-box !important; }
+            header { padding: 12px 16px; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; }
+            header nav.nav-links { gap: 16px; }
+            .inventory-table th, .inventory-table td { padding: 10px 6px; font-size: 0.75rem; }
+            .inventory-img { width: 32px; height: 40px; }
+            .delete-prod-btn { padding: 6px 8px; font-size: 0.6rem; }
+        }
     </style>
 </head>
 <body>
-    <script>
-        if (sessionStorage.getItem('s7_admin_auth') !== 'true') {
-            window.location.href = 'login.html';
-        }
-    </script>
 
-    <header>
-        <a href="index.html" class="logo">7SIETE<span>DOBLE</span>7 <span>/ ADMIN</span></a>
-        <div>
-            <a href="index.html" style="color: #888; text-decoration: none; margin-right: 20px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em;">Ver Tienda</a>
-            <button onclick="sessionStorage.removeItem('s7_admin_auth'); window.location.href='login.html';" style="background: transparent; border: 1px solid #ff4444; color: #ff4444; padding: 8px 14px; font-size: 0.75rem;">Cerrar Sesión</button>
-        </div>
-    </header>
-
-    <div class="container">
-        <!-- Dashboard Stats -->
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
-            <div class="card" style="margin-bottom:0; padding: 20px;">
-                <div style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Total Diseños en Galería</div>
-                <div id="stat-designs-count" style="font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-top: 5px;">0</div>
-            </div>
-            <div class="card" style="margin-bottom:0; padding: 20px;">
-                <div style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Total Camisetas Base</div>
-                <div id="stat-products-count" style="font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-top: 5px;">0</div>
-            </div>
-            <div class="card" style="margin-bottom:0; padding: 20px;">
-                <div style="font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.1em;">Sincronización GitHub</div>
-                <div style="font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: #4ade80; margin-top: 10px;">● ACTIVO (API v3)</div>
-            </div>
-        </div>
-
-        <!-- Add Design Form -->
-        <div class="card">
-            <h2>Subir Nuevo Diseño y Sincronizar con GitHub</h2>
-            <form id="design-form" onsubmit="handleAddDesign(event)">
-                <div class="form-group">
-                    <label>Nombre del Diseño</label>
-                    <input type="text" id="design-name" required placeholder="EJ: GOAT 10">
+    <!-- Secure Login Overlay -->
+    <div id="admin-auth-overlay" style="position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 24px;">
+        <div class="admin-card" style="width: 100%; max-width: 420px; text-align: center;">
+            <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Acceso Restringido</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 24px;">Introduce la contraseña de administración de 7SIETEDOBLE7.</p>
+            <form id="admin-login-form">
+                <div class="form-group" style="text-align: left;">
+                    <label>Contraseña</label>
+                    <input type="password" id="admin-password-input" required placeholder="••••••••••••">
                 </div>
-                <div class="form-group">
-                    <label>Categoría</label>
-                    <select id="design-category" required>
-                        <option value="FUTBOL">FUTBOL</option>
-                        <option value="SERIES">SERIES</option>
-                        <option value="CANTANTES">CANTANTES</option>
-                        <option value="COMIQUITAS">COMIQUITAS</option>
-                        <option value="URBAN">URBAN</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Imagen del Diseño (Archivo)</label>
-                    <input type="file" id="design-file" accept="image/*" required>
-                </div>
-                <div class="form-group">
-                    <label>Descripción Corta</label>
-                    <textarea id="design-desc" rows="2" required placeholder="Homenaje minimalista..."></textarea>
-                </div>
-                <button type="submit">Publicar y Guardar en GitHub</button>
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">Acceder al Panel</button>
             </form>
-        </div>
-
-        <!-- Designs Table -->
-        <div class="card">
-            <h2>Galería de Diseños</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Imagen</th>
-                        <th>Nombre / ID</th>
-                        <th>Categoría</th>
-                        <th>Descripción</th>
-                        <th>Acción</th>
-                    </tr>
-                </thead>
-                <tbody id="designs-tbody">
-                    <tr><td colspan="5" style="text-align: center; color: #888;">Cargando diseños...</td></tr>
-                </tbody>
-            </table>
+            <div style="margin-top: 20px;">
+                <a href="index.html" style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; transition: var(--transition);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">&larr; Volver a la Tienda</a>
+            </div>
         </div>
     </div>
 
-    <script type="module">
-        const GITHUB_REPO = 'Jesussanchej/7sietedoble7';
-        const FILE_PATH = 'data/store.json';
+    <!-- Protected Dashboard Content -->
+    <div id="admin-dashboard-content" style="display: none;">
+    <!-- Cinematic Header -->
+    <header>
+        <a href="index.html" class="logo">7SIETE<span>DOBLE</span>7 <span>/ ADMIN</span></a>
+        <nav class="nav-links">
+            <a href="index.html">Ver Tienda</a>
+            <a href="#" onclick="window.logoutAdmin(); return false;" style="color: #ff4444;">Cerrar Sesión</a>
+        </nav>
+        <div class="nav-actions">
+            <span style="font-size:0.8rem; color:var(--text-muted); letter-spacing: 0.1em;">SECURE DASHBOARD</span>
+        </div>
+    </header>
 
-        async function getStore() {
-            try {
-                const saved = localStorage.getItem('s7_clean_store');
-                if (saved) return JSON.parse(saved);
-            } catch (e) {}
+    <div class="admin-wrapper">
+        <!-- KPI Metrics -->
+        <div class="admin-stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Galería de Diseños</span>
+                <span class="stat-value" id="admin-designs-count">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Categorías Activas</span>
+                <span class="stat-value">5</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Estado de Sincronización</span>
+                <span class="stat-value" style="font-size: 1.4rem; color: #4ade80; display:flex; align-items:center; gap:8px;">● ACTIVO (LocalStorage)</span>
+            </div>
+        </div>
 
-            const response = await fetch('./data/store.json');
-            if (!response.ok) throw new Error('No se pudo cargar data/store.json');
-            return response.json();
-        }
+        <!-- Design Upload & Categories Section -->
+        <div class="admin-layout" style="grid-template-columns: 1fr; margin-bottom: 30px;">
+            <div class="admin-card">
+                <h2>Gestión de Camisetas Base (Catálogo)</h2>
+                <p style="color: var::(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">Sube o elimina las camisetas base que aparecen en la tienda principal.</p>
+                <form id="add-product-form" class="admin-product-form" style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Nombre de la Camiseta</label>
+                        <input type="text" id="prod-name" required placeholder="EJ: VOID OVERSIZED TEE">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Precio ($)</label>
+                        <input type="number" id="prod-price" step="0.01" required placeholder="68.00">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Imagen (Archivo PC o URL)</label>
+                        <input type="file" id="prod-file-input" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-primary" style="height: 51px;">Añadir Camiseta</button>
+                </form>
+                <div style="overflow-x: auto; margin-top: 30px;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Imagen</th>
+                                <th>Camiseta</th>
+                                <th>Precio</th>
+                                <th>Tallas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-products-tbody">
+                            <!-- Dynamic products -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-        function saveStore(data) {
-            localStorage.setItem('s7_clean_store', JSON.stringify(data));
-        }
+        <div class="admin-layout">
+            <div class="admin-card">
+                <h2>Subir Nuevo Diseño a Galería</h2>
+                <form id="add-design-form">
+                    <div class="form-group">
+                        <label>Nombre del Diseño</label>
+                        <input type="text" id="design-name" required placeholder="EJ: GOAT 10 / LEYENDA">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="design-category" required>
+                            <!-- Dynamic categories -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Seleccionar Imagen desde tu Computadora</label>
+                        <input type="file" id="design-file-input" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>O URL de Imagen (Opcional si subes archivo)</label>
+                        <input type="url" id="design-image" placeholder="https://images.unsplash.com/...">
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción Corta</label>
+                        <textarea id="design-desc" rows="3" required placeholder="Homenaje minimalista..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Publicar Diseño en Galería</button>
+                </form>
 
-        window.loadAdminData = async function() {
-            const store = await getStore();
-            const designs = store.designs || [];
-            const products = store.products || [];
+                <div style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 30px;">
+                    <h2 style="font-size: 1.1rem; margin-bottom: 20px;">Crear Nueva Categoría</h2>
+                    <form id="add-category-form">
+                        <div class="form-group">
+                            <label>Nombre de la Nueva Categoría</label>
+                            <input type="text" id="new-category-name" required placeholder="EJ: Edición Especial">
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; background: transparent; border: 1px solid var(--accent); color: var(--accent);">Añadir Categoría</button>
+                    </form>
+                </div>
+            </div>
 
-            document.getElementById('stat-designs-count').textContent = designs.length;
-            document.getElementById('stat-products-count').textContent = products.length;
+            <!-- Manage Designs Table -->
+            <div class="admin-card">
+                <h2>Diseños en Galería</h2>
+                <div style="overflow-x: auto;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Imagen</th>
+                                <th>Diseño</th>
+                                <th>Categoría</th>
+                                <th>Descripción</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-designs-tbody">
+                            <!-- Dynamic designs -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
-            const tbody = document.getElementById('designs-tbody');
-            if (designs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #888;">No hay diseños registrados.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = designs.map(d => `
-                <tr>
-                    <td><img src="${d.image}" class="thumb" onerror="this.src='logo77.jpeg'"></td>
-                    <td>
-                        <div style="font-weight: 700;">${d.name}</div>
-                        <div style="font-size: 0.75rem; color: #888;">${d.id}</div>
-                    </td>
-                    <td><span style="border: 1px solid #333; padding: 4px 8px; font-size: 0.75rem;">${d.category}</span></td>
-                    <td style="color: #aaa; font-size: 0.85rem; max-width: 300px;">${d.description}</td>
-                    <td>
-                        <button class="btn-delete" onclick="window.deleteDesignItem('${d.id}')">Eliminar</button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        async function syncToGitHub(storeData, commitMsg) {
-            try {
-                let token = localStorage.getItem('7sd7_gh_token');
-                if (!token) {
-                    token = prompt('Introduce tu GitHub Personal Access Token (PAT) para sincronizar con GitHub:');
-                    if (token) {
-                        localStorage.setItem('7sd7_gh_token', token.trim());
-                    } else {
-                        throw new Error('Token requerido para guardar en GitHub.');
-                    }
-                }
-                token = token.trim();
-
-                // Get SHA
-                const metaRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
-                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-                });
-                if (!metaRes.ok) {
-                    localStorage.removeItem('7sd7_gh_token');
-                    throw new Error('Token inválido o sin permisos sobre el repositorio.');
-                }
-                const meta = await metaRes.json();
-                const sha = meta.sha;
-
-                const contentStr = JSON.stringify(storeData, null, 2);
-                const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
-
-                const putRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/vnd.github.v3+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        message: commitMsg,
-                        content: contentBase64,
-                        sha: sha
-                    })
-                });
-
-                if (!putRes.ok) {
-                    const errJson = await putRes.json();
-                    throw new Error(errJson.message || 'Error al actualizar GitHub');
-                }
-
-                alert('¡Sincronizado con GitHub y Vercel con éxito!');
-                return true;
-            } catch (err) {
-                console.error('GitHub sync error:', err);
-                alert('Error al sincronizar con GitHub: ' + err.message);
-                return false;
-            }
-        }
-
-        window.handleAddDesign = async function(e) {
-            e.preventDefault();
-            const name = document.getElementById('design-name').value.trim().toUpperCase();
-            const category = document.getElementById('design-category').value;
-            const description = document.getElementById('design-desc').value.trim().toUpperCase();
-            const fileInput = document.getElementById('design-file');
-
-            if (!fileInput.files || !fileInput.files[0]) {
-                alert('Por favor selecciona una imagen.');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = async function(evt) {
-                const base64Image = evt.target.result;
-                const store = await getStore();
-                const newDesign = {
-                    id: 'des-' + Date.now().toString().slice(-4),
-                    name,
-                    category,
-                    image: base64Image,
-                    description
-                };
-
-                if (!store.designs) store.designs = [];
-                store.designs.unshift(newDesign);
-
-                // Sync with GitHub API
-                const success = await syncToGitHub(store, `feat: add design ${name}`);
-                if (success) {
-                    saveStore(store);
-                    document.getElementById('design-form').reset();
-                    window.loadAdminData();
-                }
-            };
-            reader.readAsDataURL(fileInput.files[0]);
-        }
-
-        window.deleteDesignItem = async function(id) {
-            if (confirm('¿Estás seguro de eliminar este diseño de la galería y de GitHub?')) {
-                const store = await getStore();
-                const designToDelete = store.designs.find(d => d.id === id);
-                store.designs = (store.designs || []).filter(d => d.id !== id);
-
-                const success = await syncToGitHub(store, `feat: delete design ${designToDelete ? designToDelete.name : id}`);
-                if (success) {
-                    saveStore(store);
-                    window.loadAdminData();
-                    alert('Diseño eliminado y sincronizado.');
-                }
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            window.loadAdminData();
-        });
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            window.loadAdminData();
-        }
-    </script>
+    <script type="module" src="js/admin.js"></script>
 </body>
 </html>

@@ -58,7 +58,25 @@
         }
         .design-editor-workspace {
             display: grid;
-            grid-template-columns: minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 24px;
+            align-items: start;
+        }
+        .design-preview-column {
+            min-width: 0;
+        }
+        .design-editor-controls {
+            max-height: 720px;
+            overflow-y: auto;
+            padding: 18px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+        .design-editor-controls .form-group {
+            margin-bottom: 14px;
+        }
+        .design-editor-controls input[type="range"] {
+            width: 100%;
         }
         #design-preview-container[style*="display: flex"] {
             min-height: 620px !important;
@@ -144,6 +162,8 @@
             .admin-stats-grid { grid-template-columns: 1fr; gap: 12px; }
             .admin-layout { grid-template-columns: 1fr !important; gap: 20px; width: 100%; box-sizing: border-box; }
             .design-editor-top-fields { grid-template-columns: 1fr; gap: 0; }
+            .design-editor-workspace { grid-template-columns: 1fr; }
+            .design-editor-controls { max-height: none; overflow: visible; }
             #design-preview-container[style*="display: flex"] { min-height: 360px !important; }
             .admin-card { padding: 16px; border-radius: 12px; width: 100%; box-sizing: border-box; overflow: hidden; }
             #add-product-form { display: flex !important; flex-direction: column !important; gap: 14px !important; width: 100%; box-sizing: border-box; }
@@ -267,12 +287,14 @@
                             <input type="file" id="design-file-input" accept="image/*">
                         </div>
                     </div>
-                    <div class="design-editor-workspace" style="width:100%;">
-                        <div id="design-preview-container" style="display:none; min-height:520px; margin:10px 0 18px; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); background-color:#303030; background-image:linear-gradient(45deg,#474747 25%,transparent 25%),linear-gradient(-45deg,#474747 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#474747 75%),linear-gradient(-45deg,transparent 75%,#474747 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0;">
-                            <canvas id="design-editor-canvas" style="max-width:100%; max-height:620px; touch-action:none; cursor:crosshair;"></canvas>
+                    <div class="design-editor-workspace">
+                        <div class="design-preview-column">
+                            <div id="design-preview-container" style="display:none; min-height:520px; margin:10px 0 18px; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); background-color:#303030; background-image:linear-gradient(45deg,#474747 25%,transparent 25%),linear-gradient(-45deg,#474747 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#474747 75%),linear-gradient(-45deg,transparent 75%,#474747 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0;">
+                                <canvas id="design-editor-canvas" style="max-width:100%; max-height:620px; touch-action:none; cursor:crosshair;"></canvas>
+                            </div>
+                            <div id="bg-remove-status" style="display:none; margin:8px 0 14px; color:var(--text-muted); font-size:.85rem;"></div>
                         </div>
-                    </div>
-                    <div id="bg-remove-status" style="display:none; margin:8px 0 14px; color:var(--text-muted); font-size:.85rem;"></div>
+                        <aside class="design-editor-controls">
                     <div class="form-group" style="margin-bottom:14px;">
                         <label>Método de eliminación de fondo</label>
                         <select id="bg-method-select">
@@ -317,6 +339,7 @@
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
                         <button type="button" id="remove-bg-btn" style="display:none;">Aplicar método</button>
+                        <button type="button" id="analyze-image-btn" style="display:none;">Analizar imagen</button>
                         <button type="button" id="brush-remove-btn" style="display:none;">Pincel borrar</button>
                         <button type="button" id="brush-restore-btn" style="display:none;">Pincel restaurar</button>
                         <button type="button" id="select-area-btn" style="display:none;">Seleccionar área</button>
@@ -326,6 +349,8 @@
                         <button type="button" id="undo-bg-btn" style="display:none;">Revertir</button>
                         <button type="button" id="invert-bg-btn" style="display:none;">Imagen original</button>
                         <button type="button" id="smart-crop-btn" style="display:none;">Centrar diseño</button>
+                    </div>
+                        </aside>
                     </div>
                     <div class="form-group">
                         <label>O URL de Imagen (Opcional si subes archivo)</label>
@@ -392,10 +417,10 @@
         (function initDesignTools() {
             const form = document.getElementById('add-design-form');
             const fileInput = document.getElementById('design-file-input');
-            const preview = document.getElementById('design-preview-img');
             const previewContainer = document.getElementById('design-preview-container');
             const status = document.getElementById('bg-remove-status');
             const removeBtn = document.getElementById('remove-bg-btn');
+            const analyzeBtn = document.getElementById('analyze-image-btn');
             const brushRemoveBtn = document.getElementById('brush-remove-btn');
             const brushRestoreBtn = document.getElementById('brush-restore-btn');
             const selectAreaBtn = document.getElementById('select-area-btn');
@@ -475,6 +500,78 @@
                         }
                     }
                 });
+            }
+
+            async function analyzeWithMask(file) {
+                const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
+                const remove = module.default || module.removeBackground;
+                const analyzed = await remove(file, {
+                    model: 'isnet_quint8',
+                    proxyToWorker: true,
+                    progress: (key, current, total) => {
+                        if (total) {
+                            showStatus(`Analizando imagen: ${Math.round(current / total * 100)}% (${key})`);
+                        } else {
+                            showStatus(`Analizando imagen: ${key}`);
+                        }
+                    }
+                });
+
+                const source = await canvasFromFile(file);
+                const mask = await canvasFromFile(analyzed);
+                const sourceContext = source.getContext('2d', { willReadFrequently: true });
+                const maskContext = mask.getContext('2d', { willReadFrequently: true });
+                const sourcePixels = sourceContext.getImageData(0, 0, source.width, source.height);
+                const maskPixels = maskContext.getImageData(0, 0, mask.width, mask.height);
+                const output = document.createElement('canvas');
+                output.width = source.width;
+                output.height = source.height;
+                const outputContext = output.getContext('2d');
+
+                let subjectPixels = 0;
+                let backgroundPixels = 0;
+                let uncertainPixels = 0;
+                const total = source.width * source.height;
+
+                for (let index = 0; index < maskPixels.data.length; index += 4) {
+                    const alpha = maskPixels.data[index + 3];
+                    const red = sourcePixels.data[index];
+                    const green = sourcePixels.data[index + 1];
+                    const blue = sourcePixels.data[index + 2];
+                    const outputIndex = index;
+
+                    if (alpha > 220) {
+                        subjectPixels += 1;
+                        maskPixels.data[outputIndex] = 38;
+                        maskPixels.data[outputIndex + 1] = 208;
+                        maskPixels.data[outputIndex + 2] = 112;
+                        maskPixels.data[outputIndex + 3] = 110;
+                    } else if (alpha < 35) {
+                        backgroundPixels += 1;
+                        maskPixels.data[outputIndex] = 244;
+                        maskPixels.data[outputIndex + 1] = 63;
+                        maskPixels.data[outputIndex + 2] = 94;
+                        maskPixels.data[outputIndex + 3] = 95;
+                    } else {
+                        uncertainPixels += 1;
+                        maskPixels.data[outputIndex] = 255;
+                        maskPixels.data[outputIndex + 1] = 190;
+                        maskPixels.data[outputIndex + 2] = 56;
+                        maskPixels.data[outputIndex + 3] = 145;
+                    }
+                }
+
+                outputContext.putImageData(maskPixels, 0, 0);
+                canvas.width = output.width;
+                canvas.height = output.height;
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(output, 0, 0);
+
+                const subjectPercent = Math.round(subjectPixels / total * 100);
+                const backgroundPercent = Math.round(backgroundPixels / total * 100);
+                const uncertainPercent = Math.round(uncertainPixels / total * 100);
+                showStatus(`Análisis visual: sujeto ${subjectPercent}% · fondo ${backgroundPercent}% · bordes inciertos ${uncertainPercent}%. Verde=conservar, rojo=eliminar, amarillo=revisar.`);
+                return output;
             }
 
             function canvasFromFile(file) {
@@ -681,6 +778,7 @@
                 previewContainer.style.display = 'flex';
                 displayCanvasFile(file);
                 removeBtn.style.display = 'inline-block';
+                analyzeBtn.style.display = 'inline-block';
                 applyEnhanceBtn.style.display = 'inline-block';
                 resetEnhanceBtn.style.display = 'inline-block';
                 brushRemoveBtn.style.display = 'inline-block';
@@ -917,6 +1015,20 @@
                     showStatus(error.message, true);
                 } finally {
                     removeBtn.disabled = false;
+                }
+            });
+
+            analyzeBtn.addEventListener('click', async () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return;
+                try {
+                    analyzeBtn.disabled = true;
+                    pushHistory();
+                    await analyzeWithMask(file);
+                } catch (error) {
+                    showStatus(error.message, true);
+                } finally {
+                    analyzeBtn.disabled = false;
                 }
             });
 

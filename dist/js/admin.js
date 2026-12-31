@@ -117,7 +117,8 @@ async function saveAndFinishProduct(name, price, image, form) {
         featured: true
     };
 
-    await saveProduct(newProd);
+    const savedProducts = await saveProduct(newProd);
+    if (!savedProducts) return;
     await renderAdminProducts();
     form.reset();
     alert('¡CAMISETA BASE AÑADIDA CON ÉXITO!');
@@ -125,7 +126,8 @@ async function saveAndFinishProduct(name, price, image, form) {
 
 window.removeAdminProduct = async function(id) {
     if (confirm('¿Estás seguro de eliminar esta camiseta base?')) {
-        await deleteProduct(id);
+        const remainingProducts = await deleteProduct(id);
+        if (!remainingProducts) return;
         await renderAdminProducts();
     }
 };
@@ -1003,7 +1005,8 @@ async function saveAndFinishDesign(name, category, image, description, form) {
         description: description.toUpperCase()
     };
 
-    await saveDesign(newDesign);
+    const savedDesigns = await saveDesign(newDesign);
+    if (!savedDesigns) return;
     await renderAdminDesigns();
     form.reset();
     await renderCategoryDropdowns();
@@ -1012,7 +1015,8 @@ async function saveAndFinishDesign(name, category, image, description, form) {
 
 window.removeAdminDesign = async function(id) {
     if (confirm('¿Estás seguro de eliminar este diseño de la galería?')) {
-        await deleteDesign(id);
+        const remainingDesigns = await deleteDesign(id);
+        if (!remainingDesigns) return;
         await renderAdminDesigns();
     }
 };

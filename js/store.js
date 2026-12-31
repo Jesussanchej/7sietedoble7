@@ -2,18 +2,27 @@ import { STORE_DATA } from './store-data.js';
 
 async function fetchFromGitHub() {
   try {
-    const localOverride = localStorage.getItem('s7_admin_store_cache');
-    if (localOverride) {
-      const parsed = JSON.parse(localOverride);
-      if (parsed && parsed.designs && parsed.designs.length > 0) {
-        return { data: parsed, sha: null };
+    const response = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${FILE_PATH}?t=${Date.now()}`, {
+      cache: 'no-store'
+    });
+    if (response.ok) {
+      const data = await response.json();
+      if (data && Array.isArray(data.designs) && Array.isArray(data.products)) {
+        return { data, sha: null };
       }
     }
-    return { data: STORE_DATA, sha: null };
   } catch (err) {
-    console.error('Error fetching store:', err);
-    return { data: STORE_DATA, sha: null };
+    console.error('Error fetching store from GitHub:', err);
   }
+
+  try {
+    const localOverride = localStorage.getItem('s7_admin_store_cache');
+    if (localOverride) return { data: JSON.parse(localOverride), sha: null };
+  } catch (err) {
+    console.error('Error reading local store cache:', err);
+  }
+
+  return { data: STORE_DATA, sha: null };
 }
 
 async function fetchShaFromGitHub(token) {
@@ -111,16 +120,17 @@ export async function saveProduct(product) {
   const success = await saveToGitHub(fullStore, `feat: update product ${product.name}`);
   if (success) {
     alert('¡Camiseta base guardada y sincronizada en GitHub con éxito! (Vercel la actualizará en segundos)');
+    return fullStore.products;
   }
-  return fullStore.products;
+  return null;
 }
 
 export async function deleteProduct(id) {
   let products = await getProducts();
   products = products.filter(p => p.id !== id);
   let fullStore = { products, designs: await getDesigns(), categories: await getCategories() };
-  await saveToGitHub(fullStore, `feat: delete product ${id}`);
-  return fullStore.products;
+  const success = await saveToGitHub(fullStore, `feat: delete product ${id}`);
+  return success ? fullStore.products : null;
 }
 
 export async function getDesigns() {
@@ -146,16 +156,17 @@ export async function saveDesign(design) {
   const success = await saveToGitHub(fullStore, `feat: update design ${design.name}`);
   if (success) {
     alert('¡Diseño publicado y sincronizado en GitHub con éxito! (Vercel la actualizará en segundos)');
+    return fullStore.designs;
   }
-  return fullStore.designs;
+  return null;
 }
 
 export async function deleteDesign(id) {
   let designs = await getDesigns();
   designs = designs.filter(d => d.id !== id);
   let fullStore = { products: await getProducts(), designs, categories: await getCategories() };
-  await saveToGitHub(fullStore, `feat: delete design ${id}`);
-  return fullStore.designs;
+  const success = await saveToGitHub(fullStore, `feat: delete design ${id}`);
+  return success ? fullStore.designs : null;
 }
 
 export async function getCategories() {

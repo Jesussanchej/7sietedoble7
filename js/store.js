@@ -1,6 +1,6 @@
 async function fetchFromGitHub() {
   try {
-    const res = await fetch('/data/store.json?' + Date.now(), { cache: 'no-store' });
+    const res = await fetch('./data/store.json?' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('Network response not ok: ' + res.status);
     const data = await res.json();
     return { data, sha: null };

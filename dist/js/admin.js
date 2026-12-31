@@ -1,5 +1,7 @@
 import { getDesigns, saveDesign, deleteDesign, getCategories, saveCategory, getProducts, saveProduct, deleteProduct } from './store.js';
 
+let formEditDesignId = null;
+
 document.addEventListener('DOMContentLoaded', async () => {
     initAdminAuth();
 });
@@ -189,6 +191,7 @@ async function renderAdminDesigns() {
             <td><span style="padding: 4px 8px; border: 1px solid var(--border); font-size: 0.75rem;">${d.category}</span></td>
             <td style="max-width: 250px; font-size: 0.85rem; color: var(--text-muted);">${d.description}</td>
             <td>
+                <button class="delete-prod-btn" style="border-color:#4ade80;color:#4ade80;margin-right:6px;" onclick="window.editAdminDesign('${d.id}')">Editar</button>
                 <button class="delete-prod-btn" onclick="window.removeAdminDesign('${d.id}')">Eliminar</button>
             </td>
         </tr>
@@ -1007,7 +1010,7 @@ function initAdminDesignForm() {
 
 async function saveAndFinishDesign(name, category, image, description, form) {
     const newDesign = {
-        id: 'des-' + Date.now().toString().slice(-4),
+        id: formEditDesignId || 'des-' + Date.now().toString().slice(-4),
         name: name.toUpperCase(),
         category: category.toUpperCase(),
         image,
@@ -1018,6 +1021,8 @@ async function saveAndFinishDesign(name, category, image, description, form) {
     if (!savedDesigns) return;
     await renderAdminDesigns();
     form.reset();
+    formEditDesignId = null;
+    document.querySelector('#add-design-form button[type="submit"]').textContent = 'Publicar Diseño en Galería';
     await renderCategoryDropdowns();
     alert('¡DISEÑO SUBIDO EXITOSAMENTE!');
 }
@@ -1037,4 +1042,36 @@ window.removeAdminDesign = async function(id) {
         console.error('Error eliminando diseño:', error);
         alert('Error al eliminar el diseño: ' + error.message);
     }
+};
+
+window.editAdminDesign = async function(id) {
+    const designs = await getDesigns();
+    const design = designs.find(item => item.id === id);
+    if (!design) {
+        alert('No se encontró el diseño.');
+        return;
+    }
+
+    document.getElementById('design-name').value = design.name || '';
+    document.getElementById('design-desc').value = design.description || '';
+    const categorySelect = document.getElementById('design-category');
+    if (categorySelect) categorySelect.value = design.category || categorySelect.value;
+    document.getElementById('design-image').value = '';
+    const fileInput = document.getElementById('design-file-input');
+    fileInput.value = '';
+
+    const canvas = document.getElementById('design-editor-canvas');
+    const previewContainer = document.getElementById('design-preview-container');
+    const image = new Image();
+    image.onload = () => {
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        previewContainer.style.display = 'flex';
+    };
+    image.src = design.image;
+    formEditDesignId = id;
+
+    document.querySelector('#add-design-form button[type="submit"]').textContent = 'Guardar cambios';
+    document.getElementById('add-design-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };

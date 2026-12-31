@@ -40,7 +40,7 @@ body,
 }
 
 #design-cinema-image {
-  left: 42%;
+  left: 0;
   width: 58%;
   background-position: center center !important;
   background-size: contain !important;
@@ -50,8 +50,10 @@ body,
 }
 
 #design-cinema-card > div:nth-child(3) {
+  margin-left: auto;
   max-width: 720px;
   padding-left: 52px;
+  padding-right: 52px;
   text-shadow: 0 3px 14px rgba(0, 0, 0, .95);
 }
 
@@ -166,6 +168,7 @@ html.lenis, html.lenis body {
   #design-cinema-card > div:nth-child(3) {
     z-index: 2 !important;
     justify-content: flex-end !important;
+    margin-left: 0 !important;
     max-width: none !important;
     padding: 38px 20px 24px !important;
   }

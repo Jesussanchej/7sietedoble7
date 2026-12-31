@@ -1,11 +1,10 @@
 async function fetchFromGitHub() {
   try {
-    const res = await fetch('/data/store.json?' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('Network response not ok: ' + res.status);
+    const res = await fetch('./data/store.json?' + Date.now());
     const data = await res.json();
     return { data, sha: null };
   } catch (err) {
-    console.error('Error reading store.json:', err);
+    console.error('Error fetching store.json:', err);
     return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
   }
 }

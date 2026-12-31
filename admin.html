@@ -299,8 +299,7 @@
                         <label>Método de eliminación de fondo</label>
                         <select id="bg-method-select">
                             <option value="ai">IA profesional RMBG (máxima precisión)</option>
-                            <option value="flood">Inundación desde los bordes</option>
-                            <option value="flood-soft">Inundación suave desde los bordes</option>
+                            <option value="flood">Inundación desde los bordes (más agresiva)</option>
                             <option value="white">Eliminar todo el blanco</option>
                             <option value="black">Eliminar todo el negro</option>
                             <option value="wand-remove">Barita por inundación: eliminar</option>
@@ -722,6 +721,7 @@
                     const index = (y * width + x) * 4;
                     return [data[index], data[index + 1], data[index + 2]];
                 });
+                const aggressiveTolerance = tolerance * 1.55;
 
                 let cursor = 0;
                 while (cursor < queue.length) {
@@ -732,7 +732,7 @@
                     const index = position * 4;
                     if (data[index + 3] === 0) continue;
                     const nearestSeedDistance = Math.min(...seedColors.map(color => colorDistance(data, index, color)));
-                    if (nearestSeedDistance > tolerance) continue;
+                    if (nearestSeedDistance > aggressiveTolerance) continue;
 
                     data[index + 3] = 0;
                     if (x > 0) queue.push([x - 1, y]);
@@ -752,8 +752,32 @@
                                 if (data[((y + oy) * width + x + ox) * 4 + 3] === 0) transparentNeighbors += 1;
                             }
                         }
-                        if (transparentNeighbors >= 6) {
-                            data[index + 3] = Math.max(0, data[index + 3] - 80);
+                        if (transparentNeighbors >= 4) {
+                            data[index + 3] = Math.max(0, data[index + 3] - 125);
+                        }
+                    }
+                }
+
+                for (let pass = 0; pass < 3; pass += 1) {
+                    for (let y = 0; y < height; y += 1) {
+                        for (let x = 0; x < width; x += 1) {
+                            const index = (y * width + x) * 4;
+                            if (data[index + 3] === 0 || data[index + 3] < 80) continue;
+                            let alphaNeighbors = 0;
+                            let transparentNeighbors = 0;
+                            for (let oy = -1; oy <= 1; oy += 1) {
+                                for (let ox = -1; ox <= 1; ox += 1) {
+                                    if (ox === 0 && oy === 0) continue;
+                                    const nx = x + ox, ny = y + oy;
+                                    if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+                                    const neighborAlpha = data[(ny * width + nx) * 4 + 3];
+                                    if (neighborAlpha === 0) transparentNeighbors += 1;
+                                    else alphaNeighbors += 1;
+                                }
+                            }
+                            if (transparentNeighbors >= 5 && alphaNeighbors <= 3) {
+                                data[index + 3] = 0;
+                            }
                         }
                     }
                 }
@@ -1005,13 +1029,13 @@
                         showStatus('Eliminando fondo con IA local...');
                         const blob = await removeBackground(file);
                         setFile(new File([blob], file.name.replace(/\.[^.]+$/, '') + '-sin-fondo.png', { type: 'image/png' }));
-                    } else if (method === 'flood' || method === 'flood-soft') {
+                    } else if (method === 'flood') {
                         showStatus('Eliminando desde los bordes...');
                         const canvas = await canvasFromFile(file);
                         const seeds = [
                             [0, 0], [canvas.width - 1, 0], [0, canvas.height - 1], [canvas.width - 1, canvas.height - 1]
                         ];
-                        floodRemove(canvas, method === 'flood-soft' ? tolerance * 1.35 : tolerance, seeds);
+                        floodRemove(canvas, tolerance, seeds);
                         setFile(await canvasToFile(canvas, file, '-inundacion'));
                     } else if (method === 'white' || method === 'black') {
                         showStatus(method === 'white' ? 'Eliminando blancos...' : 'Eliminando negros...');

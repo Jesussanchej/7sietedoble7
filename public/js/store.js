@@ -187,7 +187,13 @@ export async function deleteDesign(id) {
   designs = designs.filter(d => d.id !== id);
   let fullStore = { products: await getProducts(), designs, categories: await getCategories() };
   const success = await saveToGitHub(fullStore, `feat: delete design ${id}`);
-  return success ? fullStore.designs : null;
+  if (!success) return null;
+
+  try {
+    localStorage.setItem('s7_admin_store_cache', JSON.stringify(fullStore));
+  } catch (err) {}
+
+  return fullStore.designs;
 }
 
 export async function getCategories() {

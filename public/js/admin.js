@@ -1023,9 +1023,18 @@ async function saveAndFinishDesign(name, category, image, description, form) {
 }
 
 window.removeAdminDesign = async function(id) {
-    if (confirm('¿Estás seguro de eliminar este diseño de la galería?')) {
+    if (!confirm('¿Estás seguro de eliminar este diseño de la galería?')) return;
+
+    try {
         const remainingDesigns = await deleteDesign(id);
-        if (!remainingDesigns) return;
+        if (!remainingDesigns) {
+            alert('No se pudo eliminar el diseño. Revisa la sincronización con GitHub.');
+            return;
+        }
         await renderAdminDesigns();
+        alert('Diseño eliminado correctamente.');
+    } catch (error) {
+        console.error('Error eliminando diseño:', error);
+        alert('Error al eliminar el diseño: ' + error.message);
     }
 };

@@ -360,38 +360,19 @@
             }
 
             async function removeBackground(file) {
-                const image = await fileToBlob(file);
-                const canvas = document.createElement('canvas');
-                canvas.width = image.naturalWidth;
-                canvas.height = image.naturalHeight;
-                const context = canvas.getContext('2d', { willReadFrequently: true });
-                context.drawImage(image, 0, 0);
-                const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-                const data = pixels.data;
-                const points = [
-                    [0, 0], [canvas.width - 1, 0], [0, canvas.height - 1],
-                    [canvas.width - 1, canvas.height - 1]
-                ];
-                let background = [0, 0, 0];
-                points.forEach(([x, y]) => {
-                    const index = (y * canvas.width + x) * 4;
-                    background[0] += data[index];
-                    background[1] += data[index + 1];
-                    background[2] += data[index + 2];
-                });
-                background = background.map(channel => Math.round(channel / points.length));
-
-                for (let index = 0; index < data.length; index += 4) {
-                    const distance = Math.sqrt(
-                        Math.pow(data[index] - background[0], 2) +
-                        Math.pow(data[index + 1] - background[1], 2) +
-                        Math.pow(data[index + 2] - background[2], 2)
-                    );
-                    if (distance < 42) data[index + 3] = 0;
-                }
-                context.putImageData(pixels, 0, 0);
-                return new Promise((resolve, reject) => {
-                    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo crear la imagen transparente.')), 'image/png');
+                const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
+                const remove = module.default || module.removeBackground;
+                return remove(file, {
+                    model: 'isnet_quint8',
+                    proxyToWorker: true,
+                    progress: (key, current, total) => {
+                        if (total) {
+                            const percent = Math.round((current / total) * 100);
+                            showStatus(`Procesando IA local: ${percent}% (${key})`);
+                        } else {
+                            showStatus(`Procesando IA local: ${key}`);
+                        }
+                    }
                 });
             }
 

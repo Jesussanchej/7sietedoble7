@@ -1,21 +1,18 @@
+import { STORE_DATA } from './store-data.js';
+
 async function fetchFromGitHub() {
   try {
-    const res = await fetch('/data/store.json?' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP error! status: ' + res.status);
-    const data = await res.json();
-    try {
-      localStorage.setItem('s7_admin_store_backup', JSON.stringify(data));
-    } catch(e) {}
-    return { data, sha: null };
-  } catch (err) {
-    console.error('Error reading /data/store.json, using localStorage backup:', err);
-    try {
-      const backup = localStorage.getItem('s7_admin_store_backup');
-      if (backup) {
-        return { data: JSON.parse(backup), sha: null };
+    const localOverride = localStorage.getItem('s7_admin_store_cache');
+    if (localOverride) {
+      const parsed = JSON.parse(localOverride);
+      if (parsed && parsed.designs && parsed.designs.length > 0) {
+        return { data: parsed, sha: null };
       }
-    } catch(e) {}
-    return { data: { products: [], designs: [], categories: ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'] }, sha: null };
+    }
+    return { data: STORE_DATA, sha: null };
+  } catch (err) {
+    console.error('Error fetching store:', err);
+    return { data: STORE_DATA, sha: null };
   }
 }
 

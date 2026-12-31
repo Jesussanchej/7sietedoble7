@@ -1,0 +1,26 @@
+{
+  "lotSize": 10,
+  "lots": [
+    {
+      "file": "lot-000.json",
+      "count": 10
+    },
+    {
+      "file": "lot-001.json",
+      "count": 10
+    },
+    {
+      "file": "lot-002.json",
+      "count": 10
+    },
+    {
+      "file": "lot-003.json",
+      "count": 10
+    },
+    {
+      "file": "lot-004.json",
+      "count": 7
+    }
+  ],
+  "total": 47
+}

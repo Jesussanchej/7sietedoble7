@@ -1,4 +1,7 @@
-import { getProducts, getDesigns, saveProduct, deleteProduct, saveDesign, deleteDesign } from './store.js';
+import { getProducts, getDesigns, getInstantStore, getDesignIndex, getDesignLot, saveProduct, deleteProduct, saveDesign, deleteDesign } from './store.js';
+
+let loadedDesignPages = [];
+let designIndexCache = null;
 
 // Wishlist State & Functions
 let wishlist = JSON.parse(localStorage.getItem('7sd7_wishlist') || '[]');
@@ -127,7 +130,7 @@ function initDesignCinema() {
     }
 
     async function loadDesigns() {
-        const data = await getDesigns();
+        const data = await getDesignLot(0);
         const nextDesigns = (data || []).filter(design => design && design.image);
         if (nextDesigns.length === 0) return;
         designs = nextDesigns;
@@ -321,7 +324,41 @@ export async function renderCategorizedDesigns(searchQuery = '') {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
 
-    let designs = await getDesigns();
+    designIndexCache = await getDesignIndex();
+    loadedDesignPages = [await getDesignLot(0)];
+    const designs = loadedDesignPages.flat();
+    await renderDesignBatch(designs, searchQuery);
+
+    const loadMore = document.createElement('button');
+    loadMore.className = 'see-more-link';
+    loadMore.textContent = 'Cargar más diseños';
+    loadMore.style.margin = '24px auto';
+    loadMore.style.display = designIndexCache.lots.length > 1 ? 'block' : 'none';
+    loadMore.onclick = loadNextDesignPage;
+    container.appendChild(loadMore);
+}
+
+async function loadNextDesignPage() {
+    if (!designIndexCache) return;
+    const page = loadedDesignPages.length;
+    if (page >= designIndexCache.lots.length) return;
+    loadedDesignPages.push(await getDesignLot(page));
+    await renderDesignBatch(loadedDesignPages.flat(), '');
+    const container = document.getElementById('designs-categories-container');
+    if (container) {
+        const loadMore = document.createElement('button');
+        loadMore.className = 'see-more-link';
+        loadMore.textContent = 'Cargar más diseños';
+        loadMore.style.margin = '24px auto';
+        loadMore.style.display = loadedDesignPages.length < designIndexCache.lots.length ? 'block' : 'none';
+        loadMore.onclick = loadNextDesignPage;
+        container.appendChild(loadMore);
+    }
+}
+
+async function renderDesignBatch(designs, searchQuery) {
+    const container = document.getElementById('designs-categories-container');
+    if (!container) return;
 
     const query = searchQuery.toLowerCase().trim();
     if (query) {
@@ -349,8 +386,8 @@ export async function renderCategorizedDesigns(searchQuery = '') {
 
     container.innerHTML = categories.map((cat, catIndex) => {
         const catDesigns = categoriesMap[cat];
-        const limitedDesigns = catDesigns.slice(0, 15);
-        const extraDesigns = catDesigns.slice(15);
+        const limitedDesigns = catDesigns.slice(0, 6);
+        const extraDesigns = catDesigns.slice(6);
         const hasMore = extraDesigns.length > 0;
 
         return `
@@ -423,6 +460,18 @@ export async function renderCategorizedDesigns(searchQuery = '') {
             </div>
         `;
     }).join('');
+
+    if (categories.length > 0) {
+        requestIdleCallback(() => {
+            document.querySelectorAll('.category-horizontal-scroll').forEach(row => {
+                row.querySelectorAll('img').forEach(img => {
+                    if (!img.getAttribute('src')) return;
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                });
+            });
+        }, { timeout: 1500 });
+    }
 
     setTimeout(() => {
         document.querySelectorAll('.product-img-wrapper, .design-card .product-img-wrapper').forEach(wrapper => {

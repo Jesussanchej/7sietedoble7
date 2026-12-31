@@ -576,6 +576,7 @@
                 const start = (y * width + x) * 4;
                 const originalCanvas = await canvasFromFile(originalFile);
                 const originalData = originalCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
+                const tolerance = Number(document.getElementById('bg-tolerance').value);
                 const seed = restore
                     ? [originalData[start], originalData[start + 1], originalData[start + 2]]
                     : [data[start], data[start + 1], data[start + 2]];
@@ -593,13 +594,13 @@
                         if (data[index + 3] > 0) continue;
                         const originalAlpha = originalData[index + 3];
                         if (originalAlpha === 0) continue;
-                        if (colorDistance(originalData, index, seed) > 48) continue;
+                        if (colorDistance(originalData, index, seed) > tolerance) continue;
                         data[index] = originalData[index];
                         data[index + 1] = originalData[index + 1];
                         data[index + 2] = originalData[index + 2];
                         data[index + 3] = originalAlpha;
                     } else {
-                        if (data[index + 3] === 0 || colorDistance(data, index, seed) > 48) continue;
+                        if (data[index + 3] === 0 || colorDistance(data, index, seed) > tolerance) continue;
                         data[index + 3] = 0;
                     }
                     if (px > 0) queue.push([px - 1, py]);

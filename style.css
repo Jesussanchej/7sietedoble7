@@ -108,6 +108,19 @@ html.lenis, html.lenis body {
   * {
     -webkit-tap-highlight-color: transparent;
   }
+
+  #design-cinema {
+    padding: 0 10px 28px !important;
+  }
+
+  #design-cinema-card,
+  #design-cinema-card > div:nth-child(3) {
+    min-height: 190px !important;
+  }
+
+  #design-cinema-card > div:nth-child(3) {
+    padding: 24px 20px !important;
+  }
 }
 
 .lenis.lenis-smooth {

@@ -91,9 +91,84 @@ document.addEventListener('DOMContentLoaded', async () => {
     initLenisAndGSAP();
     await renderCategorizedDesigns();
     await renderProducts();
+    initDesignCinema();
     initStudio2D();
     updateWishlistUI();
 });
+
+function initDesignCinema() {
+    const card = document.getElementById('design-cinema-card');
+    const image = document.getElementById('design-cinema-image');
+    const title = document.getElementById('design-cinema-title');
+    const message = document.getElementById('design-cinema-message');
+    const progress = document.getElementById('design-cinema-progress');
+    if (!card || !image || !title || !message) return;
+
+    const messages = [
+        'Cada diseño cuenta una historia. Elige el que represente tu identidad.',
+        'Arte urbano, actitud propia y una camiseta hecha para destacar.',
+        'Tu próxima combinación favorita puede empezar con este diseño.',
+        'Diseños exclusivos. Personalidad sin límites.'
+    ];
+    let designs = [];
+    let currentIndex = -1;
+    let intervalId = null;
+    let progressFrame = null;
+
+    getDesigns().then(data => {
+        designs = (data || []).filter(design => design && design.image);
+        if (designs.length === 0) return;
+        showRandomDesign();
+        intervalId = window.setInterval(showRandomDesign, 6500);
+    });
+
+    function showRandomDesign() {
+        if (designs.length === 0) return;
+        let nextIndex = currentIndex;
+        if (designs.length > 1) {
+            while (nextIndex === currentIndex) {
+                nextIndex = Math.floor(Math.random() * designs.length);
+            }
+        } else {
+            nextIndex = 0;
+        }
+        currentIndex = nextIndex;
+        const design = designs[currentIndex];
+
+        image.style.opacity = '0';
+        image.style.transform = 'scale(1.08)';
+        window.setTimeout(() => {
+            image.style.backgroundImage = `url("${design.image}")`;
+            title.textContent = design.name || 'DISEÑO DESTACADO';
+            message.textContent = messages[Math.floor(Math.random() * messages.length)];
+            image.style.opacity = '.42';
+            image.style.transform = 'scale(1.03)';
+        }, 350);
+
+        if (progress) {
+            cancelAnimationFrame(progressFrame);
+            progress.style.width = '0';
+            const start = performance.now();
+            const animate = now => {
+                const elapsed = now - start;
+                progress.style.width = `${Math.min(100, elapsed / 6500 * 100)}%`;
+                if (elapsed < 6500) progressFrame = requestAnimationFrame(animate);
+            };
+            progressFrame = requestAnimationFrame(animate);
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && intervalId) {
+            clearInterval(intervalId);
+            intervalId = null;
+            cancelAnimationFrame(progressFrame);
+        } else if (!document.hidden && designs.length > 0 && !intervalId) {
+            showRandomDesign();
+            intervalId = window.setInterval(showRandomDesign, 6500);
+        }
+    });
+}
 
 function initStudio2D() {
     // Studio 2D Interactive Customizer Module (Refreshed)

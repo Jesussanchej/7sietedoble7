@@ -299,7 +299,8 @@
                         <label>Método de eliminación de fondo</label>
                         <select id="bg-method-select">
                             <option value="ai">IA local (detección inteligente)</option>
-                            <option value="ai-refine">IA local + limpiar bordes</option>
+                            <option value="ai-precision">IA alta precisión (cabello y detalles)</option>
+                            <option value="ai-refine">IA conservadora + limpiar bordes</option>
                             <option value="flood">Inundación desde los bordes</option>
                             <option value="flood-soft">Inundación suave desde los bordes</option>
                             <option value="white">Eliminar todo el blanco</option>
@@ -463,11 +464,11 @@
                 });
             }
 
-            async function removeBackground(file) {
+            async function removeBackground(file, precision = false) {
                 const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
                 const remove = module.default || module.removeBackground;
                 return remove(file, {
-                    model: 'isnet_quint8',
+                    model: precision ? 'isnet' : 'isnet_fp16',
                     proxyToWorker: true,
                     progress: (key, current, total) => {
                         if (total) {
@@ -484,7 +485,7 @@
                 const module = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm');
                 const remove = module.default || module.removeBackground;
                 const analyzed = await remove(file, {
-                    model: 'isnet_quint8',
+                    model: 'isnet',
                     proxyToWorker: true,
                     progress: (key, current, total) => {
                         if (total) {
@@ -598,6 +599,73 @@
 
                 context.putImageData(pixels, 0, 0);
                 return canvasToFile(canvas, new File([blob], 'ia.png'), '-refinado');
+            }
+
+            async function refineAiEdgesConservador(blob, tolerance) {
+                const canvas = await canvasFromFile(blob);
+                const context = canvas.getContext('2d', { willReadFrequently: true });
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+                const data = pixels.data;
+                const width = canvas.width;
+                const height = canvas.height;
+
+                for (let y = 1; y < height - 1; y += 1) {
+                    for (let x = 1; x < width - 1; x += 1) {
+                        const index = (y * width + x) * 4;
+                        if (data[index + 3] === 0) continue;
+                        let lowAlpha = 0;
+                        for (let oy = -1; oy <= 1; oy += 1) {
+                            for (let ox = -1; ox <= 1; ox += 1) {
+                                if (ox === 0 && oy === 0) continue;
+                                if (data[((y + oy) * width + x + ox) * 4 + 3] < 35) lowAlpha += 1;
+                            }
+                        }
+                        if (lowAlpha >= 6) {
+                            data[index + 3] = Math.max(70, data[index + 3] - Math.round(tolerance * 0.7));
+                        }
+                    }
+                }
+
+                context.putImageData(pixels, 0, 0);
+                return canvasToFile(canvas, blob, '-conservador');
+            }
+
+            async function preserveFineDetails(blob, tolerance) {
+                const canvas = await canvasFromFile(new File([blob], 'ia.png', { type: 'image/png' }));
+                const context = canvas.getContext('2d', { willReadFrequently: true });
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+                const data = pixels.data;
+                const width = canvas.width;
+                const height = canvas.height;
+                const feather = Math.max(1, Math.round(tolerance / 18));
+
+                for (let y = 0; y < height; y += 1) {
+                    for (let x = 0; x < width; x += 1) {
+                        const index = (y * width + x) * 4;
+                        if (data[index + 3] === 0) continue;
+
+                        let surroundingVisible = 0;
+                        let surroundingTransparent = 0;
+                        for (let oy = -feather; oy <= feather; oy += 1) {
+                            for (let ox = -feather; ox <= feather; ox += 1) {
+                                const nx = x + ox;
+                                const ny = y + oy;
+                                if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+                                const alpha = data[(ny * width + nx) * 4 + 3];
+                                if (alpha > 180) surroundingVisible += 1;
+                                if (alpha < 25) surroundingTransparent += 1;
+                            }
+                        }
+
+                        const edge = surroundingTransparent > 0 && surroundingVisible > 0;
+                        if (edge && data[index + 3] < 210) {
+                            data[index + 3] = Math.max(data[index + 3], 120);
+                        }
+                    }
+                }
+
+                context.putImageData(pixels, 0, 0);
+                return canvasToFile(canvas, new File([blob], 'ia.png'), '-detalle');
             }
 
             function canvasToFile(canvas, file, suffix) {
@@ -891,10 +959,16 @@
                         showStatus('Eliminando fondo con IA local...');
                         const blob = await removeBackground(file);
                         setFile(new File([blob], file.name.replace(/\.[^.]+$/, '') + '-sin-fondo.png', { type: 'image/png' }));
+                    } else if (method === 'ai-precision') {
+                        showStatus('Procesando con IA de alta precisión...');
+                        const blob = await removeBackground(file, true);
+                        const protectedDetails = await preserveFineDetails(blob, tolerance);
+                        setFile(protectedDetails);
                     } else if (method === 'ai-refine') {
                         showStatus('Eliminando fondo con IA y limpiando bordes...');
                         const blob = await removeBackground(file);
-                        const refined = await refineAiEdges(blob, tolerance);
+                        const protectedDetails = await preserveFineDetails(blob, tolerance);
+                        const refined = await refineAiEdgesConservador(protectedDetails, tolerance);
                         setFile(refined);
                     } else if (method === 'flood' || method === 'flood-soft') {
                         showStatus('Eliminando desde los bordes...');

@@ -721,7 +721,7 @@
                     const index = (y * width + x) * 4;
                     return [data[index], data[index + 1], data[index + 2]];
                 });
-                const aggressiveTolerance = tolerance * 2.1;
+                const aggressiveTolerance = tolerance * 1.65;
 
                 let cursor = 0;
                 while (cursor < queue.length) {
@@ -753,12 +753,12 @@
                             }
                         }
                         if (transparentNeighbors >= 4) {
-                            data[index + 3] = Math.max(0, data[index + 3] - 170);
+                            data[index + 3] = Math.max(0, data[index + 3] - 135);
                         }
                     }
                 }
 
-                for (let pass = 0; pass < 5; pass += 1) {
+                for (let pass = 0; pass < 3; pass += 1) {
                     for (let y = 0; y < height; y += 1) {
                         for (let x = 0; x < width; x += 1) {
                             const index = (y * width + x) * 4;
@@ -775,7 +775,7 @@
                                     else alphaNeighbors += 1;
                                 }
                             }
-                            if (transparentNeighbors >= 4 && alphaNeighbors <= 4) {
+                            if (transparentNeighbors >= 5 && alphaNeighbors <= 3) {
                                 data[index + 3] = 0;
                             }
                         }

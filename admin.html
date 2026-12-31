@@ -709,18 +709,21 @@
 
             brushRemoveBtn.addEventListener('click', () => {
                 editMode = 'brush-remove';
+                delete canvas.dataset.wandMode;
                 canvas.style.cursor = 'crosshair';
                 showStatus('Pincel activo: arrastra sobre el fondo para borrarlo.');
             });
 
             brushRestoreBtn.addEventListener('click', () => {
                 editMode = 'brush-restore';
+                delete canvas.dataset.wandMode;
                 canvas.style.cursor = 'crosshair';
                 showStatus('Pincel activo: arrastra para devolver color.');
             });
 
             selectAreaBtn.addEventListener('click', () => {
                 editMode = 'select';
+                delete canvas.dataset.wandMode;
                 selection = null;
                 cropSelectedBtn.style.display = 'none';
                 showStatus('Arrastra sobre la imagen para seleccionar el área.');
@@ -776,9 +779,10 @@
                         clearByColor(canvas, method);
                         setFile(await canvasToFile(canvas, file, method === 'white' ? '-sin-blanco' : '-sin-negro'));
                     } else {
-                        showStatus('Haz clic sobre la parte que deseas modificar con la barita.');
+                        showStatus('Barita activa. Haz clic varias veces sobre las zonas que deseas modificar.');
                         canvas.style.cursor = 'crosshair';
                         canvas.dataset.wandMode = method;
+                        canvas.dataset.wandPersistent = 'true';
                         return;
                     }
                     showStatus('Fondo procesado correctamente.');
@@ -806,9 +810,8 @@
                     pushHistory();
                     const edited = await wandProcess(file, x, y, mode === 'wand-restore');
                     setFile(edited);
-                    delete canvas.dataset.wandMode;
-                    canvas.style.cursor = 'default';
-                    showStatus('Zona modificada correctamente.');
+                    canvas.style.cursor = 'crosshair';
+                    showStatus('Zona modificada. Puedes hacer otro clic para seguir por inundación.');
                 } catch (error) {
                     showStatus(error.message, true);
                 }

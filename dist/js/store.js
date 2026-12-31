@@ -210,6 +210,12 @@ export async function saveCategory(categoryName) {
   }
 
   let fullStore = { products: await getProducts(), designs: await getDesigns(), categories };
-  await saveToGitHub(fullStore, `feat: add category ${upperCat}`);
+  const success = await saveToGitHub(fullStore, `feat: add category ${upperCat}`);
+  if (!success) return null;
+
+  try {
+    localStorage.setItem('s7_admin_store_cache', JSON.stringify(fullStore));
+  } catch (err) {}
+
   return fullStore.categories;
 }

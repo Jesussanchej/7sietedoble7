@@ -151,8 +151,14 @@ function initCategoryForm() {
         const catName = input.value.trim().toUpperCase();
         if (!catName) return;
 
-        await saveCategory(catName);
-        await renderCategoryDropdowns();
+        const savedCategories = await saveCategory(catName);
+        if (!savedCategories) return;
+
+        const select = document.getElementById('design-category');
+        if (select) {
+            select.innerHTML = savedCategories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            select.value = catName;
+        }
         input.value = '';
         alert(`¡Categoría "${catName}" añadida y lista para usarse!`);
     });

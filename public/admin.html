@@ -316,27 +316,6 @@
                         <label>Tamaño del pincel: <span id="brush-size-value">24 px</span></label>
                         <input type="range" id="brush-size" min="4" max="80" value="24">
                     </div>
-                    <div class="form-group" style="margin-bottom:14px;">
-                        <label>Mejorar imagen</label>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                            <div>
-                                <label>Brillo: <span id="enhance-brightness-value">100%</span></label>
-                                <input type="range" id="enhance-brightness" min="70" max="140" value="100">
-                            </div>
-                            <div>
-                                <label>Contraste: <span id="enhance-contrast-value">100%</span></label>
-                                <input type="range" id="enhance-contrast" min="70" max="150" value="100">
-                            </div>
-                            <div>
-                                <label>Saturación: <span id="enhance-saturation-value">100%</span></label>
-                                <input type="range" id="enhance-saturation" min="0" max="180" value="100">
-                            </div>
-                            <div>
-                                <label>Nitidez: <span id="enhance-sharpness-value">0</span></label>
-                                <input type="range" id="enhance-sharpness" min="0" max="100" value="0">
-                            </div>
-                        </div>
-                    </div>
                     <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
                         <button type="button" id="remove-bg-btn" style="display:none;">Aplicar método</button>
                         <button type="button" id="analyze-image-btn" style="display:none;">Analizar imagen</button>
@@ -344,8 +323,6 @@
                         <button type="button" id="brush-restore-btn" style="display:none;">Pincel restaurar</button>
                         <button type="button" id="select-area-btn" style="display:none;">Seleccionar área</button>
                         <button type="button" id="crop-selected-btn" style="display:none;">Recortar selección</button>
-                        <button type="button" id="apply-enhance-btn" style="display:none;">Aplicar mejoras</button>
-                        <button type="button" id="reset-enhance-btn" style="display:none;">Restablecer mejoras</button>
                         <button type="button" id="undo-bg-btn" style="display:none;">Revertir</button>
                         <button type="button" id="invert-bg-btn" style="display:none;">Imagen original</button>
                         <button type="button" id="smart-crop-btn" style="display:none;">Centrar diseño</button>
@@ -431,18 +408,19 @@
             const canvas = document.getElementById('design-editor-canvas');
             const context = canvas.getContext('2d');
             const brushSize = document.getElementById('brush-size');
-            const brightness = document.getElementById('enhance-brightness');
-            const contrast = document.getElementById('enhance-contrast');
-            const saturation = document.getElementById('enhance-saturation');
-            const sharpness = document.getElementById('enhance-sharpness');
-            const applyEnhanceBtn = document.getElementById('apply-enhance-btn');
-            const resetEnhanceBtn = document.getElementById('reset-enhance-btn');
             let originalFile = null;
             let history = [];
             let editMode = 'none';
             let drawing = false;
             let selection = null;
             let pointerStart = null;
+
+            document.querySelectorAll('.design-editor-controls button').forEach(button => {
+                button.style.minHeight = '38px';
+                button.style.padding = '9px 12px';
+                button.style.fontSize = '0.72rem';
+                button.style.whiteSpace = 'nowrap';
+            });
 
             function displayCanvasFile(file) {
                 const url = URL.createObjectURL(file);
@@ -779,8 +757,6 @@
                 displayCanvasFile(file);
                 removeBtn.style.display = 'inline-block';
                 analyzeBtn.style.display = 'inline-block';
-                applyEnhanceBtn.style.display = 'inline-block';
-                resetEnhanceBtn.style.display = 'inline-block';
                 brushRemoveBtn.style.display = 'inline-block';
                 brushRestoreBtn.style.display = 'inline-block';
                 selectAreaBtn.style.display = 'inline-block';
@@ -902,76 +878,6 @@
                 document.getElementById('brush-size-value').textContent = `${event.target.value} px`;
             });
 
-            function updateEnhanceLabels() {
-                document.getElementById('enhance-brightness-value').textContent = `${brightness.value}%`;
-                document.getElementById('enhance-contrast-value').textContent = `${contrast.value}%`;
-                document.getElementById('enhance-saturation-value').textContent = `${saturation.value}%`;
-                document.getElementById('enhance-sharpness-value').textContent = sharpness.value;
-            }
-
-            [brightness, contrast, saturation, sharpness].forEach(control => {
-                control.addEventListener('input', updateEnhanceLabels);
-            });
-
-            applyEnhanceBtn.addEventListener('click', async () => {
-                const file = fileInput.files && fileInput.files[0];
-                if (!file) return;
-                try {
-                    applyEnhanceBtn.disabled = true;
-                    showStatus('Aplicando mejoras a la imagen...');
-                    pushHistory();
-                    const source = await canvasFromFile(file);
-                    const output = document.createElement('canvas');
-                    output.width = source.width;
-                    output.height = source.height;
-                    const outputContext = output.getContext('2d', { willReadFrequently: true });
-                    outputContext.filter = `brightness(${brightness.value}%) contrast(${contrast.value}%) saturate(${saturation.value}%)`;
-                    outputContext.drawImage(source, 0, 0);
-                    outputContext.filter = 'none';
-
-                    const amount = Number(sharpness.value);
-                    if (amount > 0) {
-                        const imageData = outputContext.getImageData(0, 0, output.width, output.height);
-                        const original = new Uint8ClampedArray(imageData.data);
-                        const data = imageData.data;
-                        const factor = amount / 100;
-                        const width = output.width;
-                        const height = output.height;
-                        for (let y = 1; y < height - 1; y += 1) {
-                            for (let x = 1; x < width - 1; x += 1) {
-                                const index = (y * width + x) * 4;
-                                for (let channel = 0; channel < 3; channel += 1) {
-                                    const center = original[index + channel];
-                                    const neighbors =
-                                        original[((y - 1) * width + x) * 4 + channel] +
-                                        original[((y + 1) * width + x) * 4 + channel] +
-                                        original[(y * width + x - 1) * 4 + channel] +
-                                        original[(y * width + x + 1) * 4 + channel];
-                                    data[index + channel] = Math.max(0, Math.min(255, center + (center * 5 - neighbors) * factor * 0.16));
-                                }
-                            }
-                        }
-                        outputContext.putImageData(imageData, 0, 0);
-                    }
-
-                    const blob = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
-                    setFile(new File([blob], file.name.replace(/\.[^.]+$/, '') + '-mejorada.png', { type: 'image/png' }));
-                    showStatus('Imagen mejorada correctamente.');
-                } catch (error) {
-                    showStatus(error.message, true);
-                } finally {
-                    applyEnhanceBtn.disabled = false;
-                }
-            });
-
-            resetEnhanceBtn.addEventListener('click', () => {
-                brightness.value = 100;
-                contrast.value = 100;
-                saturation.value = 100;
-                sharpness.value = 0;
-                updateEnhanceLabels();
-                showStatus('Controles de mejora restablecidos.');
-            });
 
             removeBtn.addEventListener('click', async () => {
                 const file = fileInput.files && fileInput.files[0];

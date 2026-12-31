@@ -306,6 +306,48 @@
             document.getElementById('admin-auth-overlay').style.display = 'none';
             document.getElementById('admin-dashboard-content').style.display = 'block';
         });
+
+        document.getElementById('add-design-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('design-name').value.trim();
+            const category = document.getElementById('design-category').value;
+            const description = document.getElementById('design-desc').value.trim();
+            const imageUrl = document.getElementById('design-image').value.trim();
+            const fileInput = document.getElementById('design-file-input');
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!name || !description) {
+                alert('Por favor completa el nombre y la descripción.');
+                return;
+            }
+            if (!file && !imageUrl) {
+                alert('Por favor selecciona una imagen o ingresa una URL.');
+                return;
+            }
+
+            const readFile = () => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+                reader.readAsDataURL(file);
+            });
+
+            try {
+                const image = file ? await readFile() : imageUrl;
+                const { saveDesign } = await import('./js/store.js');
+                const saved = await saveDesign({
+                    id: 'des-' + Date.now().toString().slice(-4),
+                    name: name.toUpperCase(),
+                    category: category.toUpperCase(),
+                    image,
+                    description: description.toUpperCase()
+                });
+                if (saved) window.location.reload();
+            } catch (error) {
+                alert('Error al publicar el diseño: ' + error.message);
+            }
+        });
     </script>
     <script type="module" src="js/admin.js"></script>
 </body>

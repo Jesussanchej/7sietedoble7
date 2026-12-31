@@ -245,12 +245,23 @@
                         <label>Seleccionar Imagen desde tu Computadora</label>
                         <input type="file" id="design-file-input" accept="image/*">
                     </div>
-                    <div id="design-preview-container" style="display:none; width:100%; min-height:260px; margin:10px 0 18px; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); background-color:#fff; background-image:linear-gradient(45deg,#171717 25%,transparent 25%),linear-gradient(-45deg,#171717 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#171717 75%),linear-gradient(-45deg,transparent 75%,#171717 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0;">
+                    <div id="design-preview-container" style="display:none; width:100%; min-height:260px; margin:10px 0 18px; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); background-color:#303030; background-image:linear-gradient(45deg,#474747 25%,transparent 25%),linear-gradient(-45deg,#474747 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#474747 75%),linear-gradient(-45deg,transparent 75%,#474747 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0;">
                         <img id="design-preview-img" alt="Vista previa del diseño" style="max-width:100%; max-height:320px; object-fit:contain;">
                     </div>
                     <div id="bg-remove-status" style="display:none; margin:8px 0 14px; color:var(--text-muted); font-size:.85rem;"></div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label>Método de eliminación de fondo</label>
+                        <select id="bg-method-select">
+                            <option value="ai">IA local (detección inteligente)</option>
+                            <option value="flood">Inundación desde los bordes</option>
+                            <option value="white">Eliminar todo el blanco</option>
+                            <option value="black">Eliminar todo el negro</option>
+                            <option value="wand-remove">Barita por inundación: eliminar</option>
+                            <option value="wand-restore">Barita por inundación: devolver color</option>
+                        </select>
+                    </div>
                     <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
-                        <button type="button" id="remove-bg-btn" style="display:none;">Eliminar fondo</button>
+                        <button type="button" id="remove-bg-btn" style="display:none;">Aplicar método</button>
                         <button type="button" id="undo-bg-btn" style="display:none;">Revertir</button>
                         <button type="button" id="invert-bg-btn" style="display:none;">Imagen original</button>
                         <button type="button" id="smart-crop-btn" style="display:none;">Centrar diseño</button>
@@ -376,6 +387,127 @@
                 });
             }
 
+            function canvasFromFile(file) {
+                return fileToBlob(file).then(image => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = image.naturalWidth;
+                    canvas.height = image.naturalHeight;
+                    canvas.getContext('2d').drawImage(image, 0, 0);
+                    return canvas;
+                });
+            }
+
+            function canvasToFile(canvas, file, suffix) {
+                return new Promise((resolve, reject) => {
+                    canvas.toBlob(blob => {
+                        if (!blob) return reject(new Error('No se pudo crear la imagen editada.'));
+                        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '') + suffix + '.png', { type: 'image/png' }));
+                    }, 'image/png');
+                });
+            }
+
+            function colorDistance(data, index, target) {
+                return Math.sqrt(
+                    Math.pow(data[index] - target[0], 2) +
+                    Math.pow(data[index + 1] - target[1], 2) +
+                    Math.pow(data[index + 2] - target[2], 2)
+                );
+            }
+
+            function floodRemove(canvas, tolerance, seedPoints) {
+                const context = canvas.getContext('2d', { willReadFrequently: true });
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+                const data = pixels.data;
+                const width = canvas.width;
+                const height = canvas.height;
+                const visited = new Uint8Array(width * height);
+                const queue = [];
+
+                seedPoints.forEach(([x, y]) => {
+                    if (x < 0 || y < 0 || x >= width || y >= height) return;
+                    queue.push([x, y]);
+                });
+
+                let cursor = 0;
+                while (cursor < queue.length) {
+                    const [x, y] = queue[cursor++];
+                    const position = y * width + x;
+                    if (visited[position]) continue;
+                    visited[position] = 1;
+                    const index = position * 4;
+                    if (data[index + 3] === 0) continue;
+                    const seedIndex = seedPoints.length ? (seedPoints[0][1] * width + seedPoints[0][0]) * 4 : index;
+                    if (colorDistance(data, index, [data[seedIndex], data[seedIndex + 1], data[seedIndex + 2]]) > tolerance) continue;
+
+                    data[index + 3] = 0;
+                    if (x > 0) queue.push([x - 1, y]);
+                    if (x < width - 1) queue.push([x + 1, y]);
+                    if (y > 0) queue.push([x, y - 1]);
+                    if (y < height - 1) queue.push([x, y + 1]);
+                }
+
+                context.putImageData(pixels, 0, 0);
+            }
+
+            function clearByColor(canvas, mode) {
+                const context = canvas.getContext('2d', { willReadFrequently: true });
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+                const data = pixels.data;
+                for (let index = 0; index < data.length; index += 4) {
+                    const r = data[index], g = data[index + 1], b = data[index + 2];
+                    const isWhite = r > 238 && g > 238 && b > 238;
+                    const isBlack = r < 18 && g < 18 && b < 18;
+                    if ((mode === 'white' && isWhite) || (mode === 'black' && isBlack)) data[index + 3] = 0;
+                }
+                context.putImageData(pixels, 0, 0);
+            }
+
+            async function wandProcess(file, x, y, restore) {
+                const canvas = await canvasFromFile(file);
+                const context = canvas.getContext('2d', { willReadFrequently: true });
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+                const data = pixels.data;
+                const width = canvas.width;
+                const height = canvas.height;
+                const start = (y * width + x) * 4;
+                const originalCanvas = await canvasFromFile(originalFile);
+                const originalData = originalCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
+                const seed = restore
+                    ? [originalData[start], originalData[start + 1], originalData[start + 2]]
+                    : [data[start], data[start + 1], data[start + 2]];
+                const visited = new Uint8Array(width * height);
+                const queue = [[x, y]];
+                let cursor = 0;
+
+                while (cursor < queue.length) {
+                    const [px, py] = queue[cursor++];
+                    const position = py * width + px;
+                    if (visited[position]) continue;
+                    visited[position] = 1;
+                    const index = position * 4;
+                    if (restore) {
+                        if (data[index + 3] > 0) continue;
+                        const originalAlpha = originalData[index + 3];
+                        if (originalAlpha === 0) continue;
+                        if (colorDistance(originalData, index, seed) > 48) continue;
+                        data[index] = originalData[index];
+                        data[index + 1] = originalData[index + 1];
+                        data[index + 2] = originalData[index + 2];
+                        data[index + 3] = originalAlpha;
+                    } else {
+                        if (data[index + 3] === 0 || colorDistance(data, index, seed) > 48) continue;
+                        data[index + 3] = 0;
+                    }
+                    if (px > 0) queue.push([px - 1, py]);
+                    if (px < width - 1) queue.push([px + 1, py]);
+                    if (py > 0) queue.push([px, py - 1]);
+                    if (py < height - 1) queue.push([px, py + 1]);
+                }
+
+                context.putImageData(pixels, 0, 0);
+                return canvasToFile(canvas, file, restore ? '-color-restaurado' : '-barita');
+            }
+
             async function centerDesign(file) {
                 const image = await fileToBlob(file);
                 const canvas = document.createElement('canvas');
@@ -430,15 +562,57 @@
                 if (!file) return;
                 try {
                     removeBtn.disabled = true;
-                    showStatus('Eliminando fondo localmente...');
                     pushHistory();
-                    const blob = await removeBackground(file);
-                    setFile(new File([blob], file.name.replace(/\.[^.]+$/, '') + '-sin-fondo.png', { type: 'image/png' }));
-                    showStatus('Fondo eliminado correctamente.');
+                    const method = document.getElementById('bg-method-select').value;
+                    if (method === 'ai') {
+                        showStatus('Eliminando fondo con IA local...');
+                        const blob = await removeBackground(file);
+                        setFile(new File([blob], file.name.replace(/\.[^.]+$/, '') + '-sin-fondo.png', { type: 'image/png' }));
+                    } else if (method === 'flood') {
+                        showStatus('Eliminando desde los bordes...');
+                        const canvas = await canvasFromFile(file);
+                        const seeds = [
+                            [0, 0], [canvas.width - 1, 0], [0, canvas.height - 1], [canvas.width - 1, canvas.height - 1]
+                        ];
+                        floodRemove(canvas, 42, seeds);
+                        setFile(await canvasToFile(canvas, file, '-inundacion'));
+                    } else if (method === 'white' || method === 'black') {
+                        showStatus(method === 'white' ? 'Eliminando blancos...' : 'Eliminando negros...');
+                        const canvas = await canvasFromFile(file);
+                        clearByColor(canvas, method);
+                        setFile(await canvasToFile(canvas, file, method === 'white' ? '-sin-blanco' : '-sin-negro'));
+                    } else {
+                        showStatus('Haz clic sobre la parte que deseas modificar con la barita.');
+                        preview.style.cursor = 'crosshair';
+                        preview.dataset.wandMode = method;
+                        return;
+                    }
+                    showStatus('Fondo procesado correctamente.');
                 } catch (error) {
                     showStatus(error.message, true);
                 } finally {
                     removeBtn.disabled = false;
+                }
+            });
+
+            preview.addEventListener('click', async event => {
+                const mode = preview.dataset.wandMode;
+                if (!mode || !originalFile || !fileInput.files[0]) return;
+                const rect = preview.getBoundingClientRect();
+                const file = fileInput.files[0];
+                const image = await fileToBlob(file);
+                const x = Math.max(0, Math.min(image.naturalWidth - 1, Math.round((event.clientX - rect.left) * image.naturalWidth / rect.width)));
+                const y = Math.max(0, Math.min(image.naturalHeight - 1, Math.round((event.clientY - rect.top) * image.naturalHeight / rect.height)));
+                try {
+                    showStatus(mode === 'wand-remove' ? 'Eliminando zona por inundación...' : 'Devolviendo color por inundación...');
+                    pushHistory();
+                    const edited = await wandProcess(file, x, y, mode === 'wand-restore');
+                    setFile(edited);
+                    delete preview.dataset.wandMode;
+                    preview.style.cursor = 'default';
+                    showStatus('Zona modificada correctamente.');
+                } catch (error) {
+                    showStatus(error.message, true);
                 }
             });
 

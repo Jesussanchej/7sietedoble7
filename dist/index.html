@@ -7,7 +7,7 @@
     />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/jpeg" href="/assets/logo77-DLU-sugJ.jpeg">
+    <link rel="icon" type="image/jpeg" href="logo77.jpeg">
     <title>7SIETEDOBLE7</title>
     <meta
       name="description"
@@ -41,15 +41,111 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="style.css" />
     <!-- GSAP, Lenis, Lucide Icons & Canvas Confetti CDNs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <style>.design-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:16px;flex-direction:column;width:100%;transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s;display:flex;overflow:hidden}.design-card .product-img-wrapper{background:radial-gradient(circle,#242424 0%,#0c0c0c 65%,#020202 100%);border-top-left-radius:16px;border-top-right-radius:16px;justify-content:center;align-items:center;width:100%;height:380px;display:flex;position:relative;overflow:hidden}.design-card .product-img-wrapper img{object-fit:contain;filter:drop-shadow(0 15px 30px #ffffff2e)contrast(115%);width:85%;height:85%;transition:transform .6s cubic-bezier(.16,1,.3,1)}.design-card:hover .product-img-wrapper img{filter:drop-shadow(0 20px 35px #ffffff47)contrast(120%);transform:scale(1.08)}.glass-panel{-webkit-backdrop-filter:blur(20px);background:#080808bf;border:1px solid #ffffff1a}.glow-effect{position:relative}.glow-effect:after{content:"";border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(45deg,#fff3,#0000,#ffffff1a);position:absolute;inset:-1px}.category-block{margin-bottom:80px}.category-header-row{border-bottom:1px solid var(--border);justify-content:space-between;align-items:flex-end;margin-bottom:28px;padding-bottom:20px;display:flex}.category-title{letter-spacing:-.03em;text-transform:uppercase;border-bottom:none;align-items:center;gap:14px;margin-bottom:0;padding-bottom:0;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;display:flex}.category-title:before{content:"";background:var(--accent);border-radius:50%;width:10px;height:10px}</style>
-    <script type="module" crossorigin src="/assets/index-C9FomlrS.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-RcXFxt_J.css">
+    <style>
+      .design-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition:
+          transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 0.3s ease;
+        width: 100%;
+      }
+      .design-card .product-img-wrapper {
+        position: relative;
+        width: 100%;
+        height: 380px;
+        overflow: hidden;
+        background: radial-gradient(
+          circle at center,
+          #242424 0%,
+          #0c0c0c 65%,
+          #020202 100%
+        );
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .design-card .product-img-wrapper img {
+        width: 85%;
+        height: 85%;
+        object-fit: contain;
+        filter: drop-shadow(0 15px 30px rgba(255, 255, 255, 0.18))
+          contrast(115%);
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .design-card:hover .product-img-wrapper img {
+        transform: scale(1.08);
+        filter: drop-shadow(0 20px 35px rgba(255, 255, 255, 0.28))
+          contrast(120%);
+      }
+      /* Glassmorphism & Advanced UI Glow Effects */
+      .glass-panel {
+        background: rgba(8, 8, 8, 0.75);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .glow-effect {
+        position: relative;
+      }
+      .glow-effect::after {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        background: linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.2),
+          transparent,
+          rgba(255, 255, 255, 0.1)
+        );
+        border-radius: inherit;
+        z-index: -1;
+        pointer-events: none;
+      }
+      .category-block {
+        margin-bottom: 80px;
+      }
+      .category-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 28px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+      }
+      .category-title {
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-transform: uppercase;
+      }
+      .category-title::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        background: var(--accent);
+        border-radius: 50%;
+      }
+    </style>
   </head>
   <body>
     <!-- Cinematic Header -->
@@ -63,6 +159,15 @@
         <a href="#customizer">Studio 2D</a>
       </nav>
       <div class="nav-actions">
+        <button
+          id="theme-toggle"
+          class="admin-link-btn"
+          type="button"
+          aria-label="Cambiar a modo claro"
+          title="Cambiar tema"
+        >
+          ☀️ Claro
+        </button>
         <input
           type="text"
           id="desktop-search-input"
@@ -112,6 +217,14 @@
       </div>
       <!-- Mobile Dropdown Menu Container -->
       <div id="mobile-dropdown-menu" class="mobile-dropdown-menu">
+        <button
+          id="theme-toggle-mobile"
+          class="admin-link-btn"
+          type="button"
+          style="width:100%; text-align:center;"
+        >
+          ☀️ Modo claro
+        </button>
         <button
           onclick="
             window.toggleWishlistDrawer();
@@ -196,7 +309,7 @@
     <!-- Hero Section with Maria as Model -->
     <section class="hero">
       <img
-        src="/assets/maria-DDjts9wG.jpeg"
+        src="maria.jpeg"
         alt="7SIETEDOBLE7 Hero"
         class="hero-bg-image"
         id="hero-bg"
@@ -234,6 +347,19 @@
         <span>✨ STUDIO 2D ACTIVO: PERSONALIZA TU CAMISETA HOY</span>
       </div>
     </div>
+
+    <section id="design-cinema" aria-label="Diseños destacados" style="padding:0 32px 44px;">
+      <div id="design-cinema-card" style="position:relative; min-height:220px; overflow:hidden; border:1px solid var(--border); background:var(--bg-surface);">
+        <div id="design-cinema-image" style="position:absolute; inset:0; background-position:center; background-size:cover; filter:saturate(1.12) contrast(1.12) brightness(1.15); opacity:.78; transition:opacity .7s ease, transform 1.2s ease; transform:scale(1.03);"></div>
+        <div style="position:absolute; inset:0; background:linear-gradient(90deg,rgba(3,3,3,.88) 0%,rgba(3,3,3,.48) 48%,rgba(3,3,3,.08) 100%),linear-gradient(0deg,rgba(3,3,3,.38),transparent);"></div>
+        <div style="position:relative; z-index:1; min-height:220px; display:flex; flex-direction:column; justify-content:center; padding:32px 38px; max-width:720px;">
+          <div style="font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; color:rgba(255,255,255,.62); margin-bottom:10px;">Diseño destacado // edición aleatoria</div>
+          <h3 id="design-cinema-title" style="font-family:var(--font-heading); font-size:clamp(1.6rem,4vw,3.2rem); line-height:.95; margin-bottom:12px;">TU ESTILO, EN MOVIMIENTO</h3>
+          <p id="design-cinema-message" style="color:rgba(255,255,255,.72); font-size:.88rem; max-width:520px; line-height:1.6;">Cada diseño cuenta una historia. Elige el que represente tu identidad.</p>
+        </div>
+        <div id="design-cinema-progress" style="position:absolute; left:0; bottom:0; height:3px; width:0; background:var(--accent); z-index:2;"></div>
+      </div>
+    </section>
 
     <!-- Catalog Section -->
     <section id="catalog">
@@ -315,7 +441,7 @@
           >
             <img
               id="preview-shirt-img"
-              src="/assets/overzise_negra-CZVTiL9l.jpeg"
+              src="overzise_negra.jpeg"
               alt="Camiseta Base"
               style="
                 max-height: 420px;
@@ -559,7 +685,7 @@
           "
         >
           <img
-            src="/assets/roger-CuF6P-x4.png"
+            src="roger.png"
             alt="Roger - 7SIETEDOBLE7"
             style="
               max-height: 640px;
@@ -811,6 +937,7 @@
       </div>
     </div>
 
+    <script type="module" src="js/app.js"></script>
 
     <!-- Floating WhatsApp Button -->
     <a

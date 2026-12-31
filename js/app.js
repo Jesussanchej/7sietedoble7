@@ -141,7 +141,7 @@ function initDesignCinema() {
             image.style.backgroundImage = `url("${design.image}")`;
             title.textContent = design.name || 'DISEÑO DESTACADO';
             message.textContent = messages[Math.floor(Math.random() * messages.length)];
-            image.style.opacity = '.42';
+            image.style.opacity = window.matchMedia('(max-width: 768px)').matches ? '.68' : '.78';
             image.style.transform = 'scale(1.03)';
         }, 350);
 

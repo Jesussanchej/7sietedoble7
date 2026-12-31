@@ -13,6 +13,9 @@ async function initAdminAuth() {
     if (isAuthed) {
         if (overlay) overlay.style.display = 'none';
         if (content) content.style.display = 'block';
+        initAdminDesignForm();
+        initAdminProductForm();
+        initCategoryForm();
         await loadDashboard();
         return;
     }
@@ -27,6 +30,9 @@ async function initAdminAuth() {
                 sessionStorage.setItem('s7_admin_auth', 'true');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
+                initAdminDesignForm();
+                initAdminProductForm();
+                initCategoryForm();
                 await loadDashboard();
             } else {
                 alert('Contraseña incorrecta. Acceso denegado.');
@@ -45,9 +51,6 @@ async function loadDashboard() {
     await renderAdminDesigns();
     await renderAdminProducts();
     await renderCategoryDropdowns();
-    initAdminDesignForm();
-    initAdminProductForm();
-    initCategoryForm();
 }
 
 async function renderAdminProducts() {

@@ -307,6 +307,31 @@
             document.getElementById('admin-dashboard-content').style.display = 'block';
         });
 
+        async function waitForPublishedDesign(designId) {
+            for (let attempt = 0; attempt < 12; attempt += 1) {
+                try {
+                    const response = await fetch(
+                        'https://api.github.com/repos/Jesussanchej/7sietedoble7/contents/data/store.json?attempt=' + attempt,
+                        { cache: 'no-store' }
+                    );
+                    if (response.ok) {
+                        const metadata = await response.json();
+                        const json = decodeURIComponent(
+                            atob(metadata.content.replace(/\s/g, '')).split('').map(
+                                char => '%' + char.charCodeAt(0).toString(16).padStart(2, '0')
+                            ).join('')
+                        );
+                        const store = JSON.parse(json);
+                        if ((store.designs || []).some(design => design.id === designId)) return true;
+                    }
+                } catch (error) {
+                    console.warn('Esperando publicación del diseño:', error);
+                }
+                await new Promise(resolve => setTimeout(resolve, 1500));
+            }
+            return false;
+        }
+
         document.getElementById('add-design-form').addEventListener('submit', async function(event) {
             event.preventDefault();
 
@@ -336,14 +361,18 @@
             try {
                 const image = file ? await readFile() : imageUrl;
                 const { saveDesign } = await import('./js/store.js');
-                const saved = await saveDesign({
+                const newDesign = {
                     id: 'des-' + Date.now().toString().slice(-4),
                     name: name.toUpperCase(),
                     category: category.toUpperCase(),
                     image,
                     description: description.toUpperCase()
-                });
-                if (saved) window.location.reload();
+                };
+                const saved = await saveDesign(newDesign);
+                if (saved) {
+                    await waitForPublishedDesign(newDesign.id);
+                    window.location.reload();
+                }
             } catch (error) {
                 alert('Error al publicar el diseño: ' + error.message);
             }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Admin — 7SIETEDOBLE7</title>
+    <link rel="icon" type="image/jpeg" href="logo77.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-box {
+            background: #141414;
+            border: 1px solid #262626;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        p {
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #888;
+            display: block;
+            margin-bottom: 8px;
+        }
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #fff;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            border-radius: 6px;
+        }
+        input:focus {
+            border-color: #fff;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #fff;
+            color: #000;
+            border: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #ccc;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #888;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .back-link:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>Acceso Restringido</h2>
+        <p>Introduce la contraseña de administración de 7SIETEDOBLE7.</p>
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="login-pass" required placeholder="••••••••••••" autofocus>
+            </div>
+            <button type="submit">Acceder al Panel</button>
+        </form>
+        <a href="index.html" class="back-link">&larr; Volver a la Tienda</a>
+    </div>
+
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('login-pass').value;
+            if (pass.trim() === '7siete2026*') {
+                sessionStorage.setItem('s7_admin_auth', 'true');
+                window.location.href = 'admin.html';
+            } else {
+                alert('Contraseña incorrecta. Acceso denegado.');
+                document.getElementById('login-pass').value = '';
+                document.getElementById('login-pass').focus();
+            }
+        }
+    </script>
+</body>
+</html>

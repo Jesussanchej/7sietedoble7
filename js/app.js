@@ -324,18 +324,14 @@ export async function renderCategorizedDesigns(searchQuery = '') {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
 
-    designIndexCache = await getDesignIndex();
-    loadedDesignPages = [await getDesignLot(0)];
-    const designs = loadedDesignPages.flat();
-    await renderDesignBatch(designs, searchQuery);
+    if (searchQuery) {
+        const index = await getDesignIndex();
+        const pages = await Promise.all(index.lots.map((_, page) => getDesignLot(page)));
+        await renderDesignBatch(pages.flat(), searchQuery);
+        return;
+    }
 
-    const loadMore = document.createElement('button');
-    loadMore.className = 'see-more-link';
-    loadMore.textContent = 'Cargar más diseños';
-    loadMore.style.margin = '24px auto';
-    loadMore.style.display = designIndexCache.lots.length > 1 ? 'block' : 'none';
-    loadMore.onclick = loadNextDesignPage;
-    container.appendChild(loadMore);
+    await renderInitialDesignPage();
 }
 
 async function loadNextDesignPage() {
@@ -345,15 +341,55 @@ async function loadNextDesignPage() {
     loadedDesignPages.push(await getDesignLot(page));
     await renderDesignBatch(loadedDesignPages.flat(), '');
     const container = document.getElementById('designs-categories-container');
-    if (container) {
-        const loadMore = document.createElement('button');
-        loadMore.className = 'see-more-link';
-        loadMore.textContent = 'Cargar más diseños';
-        loadMore.style.margin = '24px auto';
-        loadMore.style.display = loadedDesignPages.length < designIndexCache.lots.length ? 'block' : 'none';
-        loadMore.onclick = loadNextDesignPage;
-        container.appendChild(loadMore);
+    const loadMore = container?.querySelector('#load-more-designs');
+    if (loadMore) loadMore.remove();
+    if (loadedDesignPages.length < designIndexCache.lots.length) {
+        const nextButton = document.createElement('button');
+        nextButton.id = 'load-more-designs';
+        nextButton.className = 'see-more-link';
+        nextButton.textContent = 'Cargar más diseños';
+        nextButton.style.margin = '24px auto';
+        nextButton.style.display = 'block';
+        nextButton.onclick = loadNextDesignPage;
+        container.appendChild(nextButton);
     }
+}
+
+async function loadRemainingDesignPages() {
+    if (!designIndexCache) return;
+    for (let page = 1; page < designIndexCache.lots.length; page += 1) {
+        if (page < loadedDesignPages.length) continue;
+        await getDesignLot(page);
+        loadedDesignPages.push(await getDesignLot(page));
+        await new Promise(resolve => setTimeout(resolve, 600));
+    }
+}
+
+async function startProgressiveDesignLoading() {
+    await loadRemainingDesignPages();
+    const container = document.getElementById('designs-categories-container');
+    const loadMore = container?.querySelector('#load-more-designs');
+    if (loadMore) loadMore.remove();
+}
+
+async function renderInitialDesignPage() {
+    const container = document.getElementById('designs-categories-container');
+    if (!container) return;
+
+    designIndexCache = await getDesignIndex();
+    loadedDesignPages = [await getDesignLot(0)];
+    await renderDesignBatch(loadedDesignPages.flat(), '');
+
+    const loadMore = document.createElement('button');
+    loadMore.id = 'load-more-designs';
+    loadMore.className = 'see-more-link';
+    loadMore.textContent = 'Cargar más diseños';
+    loadMore.style.margin = '24px auto';
+    loadMore.style.display = designIndexCache.lots.length > 1 ? 'block' : 'none';
+    loadMore.onclick = loadNextDesignPage;
+    container.appendChild(loadMore);
+
+    startProgressiveDesignLoading();
 }
 
 async function renderDesignBatch(designs, searchQuery) {

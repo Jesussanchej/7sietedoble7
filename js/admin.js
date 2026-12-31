@@ -992,6 +992,8 @@ function initAdminDesignForm() {
     });
 }
 
+}
+
 async function saveAndFinishDesign(name, category, image, description, form) {
     const newDesign = {
         id: 'des-' + Date.now().toString().slice(-4),

@@ -291,6 +291,22 @@
         </div>
     </div>
 
+    <script>
+        document.getElementById('admin-login-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const password = document.getElementById('admin-password-input').value;
+
+            if (password !== '7siete2026*') {
+                alert('Contraseña incorrecta. Acceso denegado.');
+                document.getElementById('admin-password-input').value = '';
+                return;
+            }
+
+            sessionStorage.setItem('s7_admin_auth', 'true');
+            document.getElementById('admin-auth-overlay').style.display = 'none';
+            document.getElementById('admin-dashboard-content').style.display = 'block';
+        });
+    </script>
     <script type="module" src="js/admin.js"></script>
 </body>
 </html>

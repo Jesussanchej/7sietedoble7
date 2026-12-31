@@ -616,20 +616,28 @@ function appendNewDesignCards(designs) {
         const card = document.createElement('div');
         card.className = 'design-card';
         card.dataset.id = design.id;
+        const safeName = (design.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const safeDescription = (design.description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const safeCategory = (design.category || 'General').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         card.innerHTML = `
             <div class="product-img-wrapper">
-                <span class="product-badge">${design.category || 'General'}</span>
+                <span class="product-badge">${safeCategory}</span>
                 <div class="image-skeleton"></div>
-                <img data-src="${design.image}" alt="${design.name}" loading="lazy" decoding="async">
+                <img alt="${safeName}" loading="eager" decoding="async">
             </div>
             <div class="product-info">
-                <h3 class="product-name">${design.name}</h3>
-                <p class="product-desc">${design.description || ''}</p>
+                <h3 class="product-name">${safeName}</h3>
+                <p class="product-desc">${safeDescription}</p>
             </div>`;
         row.appendChild(card);
-        observeDesignImage(card.querySelector('img'));
-        card.querySelector('img').addEventListener('load', () => {
+        const img = card.querySelector('img');
+        img.src = design.image;
+        img.addEventListener('load', () => {
             card.querySelector('.image-skeleton')?.remove();
+        }, { once: true });
+        img.addEventListener('error', () => {
+            card.querySelector('.image-skeleton')?.remove();
+            img.src = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop';
         }, { once: true });
     });
 }

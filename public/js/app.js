@@ -167,6 +167,18 @@ function initStudio2D() {
 
 // Initialize Lenis Smooth Scroll & GSAP ScrollTrigger
 function initLenisAndGSAP() {
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (isMobile || reduceMotion) {
+        document.documentElement.classList.remove('lenis', 'lenis-smooth');
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
+        gsap.set('.section-title, .category-title', { clearProps: 'all' });
+        gsap.set('#hero-bg', { clearProps: 'all' });
+        return;
+    }
+
     if (typeof Lenis !== 'undefined' && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
         gsap.registerPlugin(ScrollTrigger);
 

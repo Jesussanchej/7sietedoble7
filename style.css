@@ -59,6 +59,38 @@ html.lenis, html.lenis body {
   height: auto;
 }
 
+@media (max-width: 768px) {
+  html.lenis,
+  html.lenis body,
+  html.lenis-smooth,
+  html.lenis-smooth body {
+    scroll-behavior: auto !important;
+  }
+
+  .site-header {
+    backdrop-filter: none;
+  }
+
+  .product-card,
+  .design-card,
+  .category-horizontal-scroll {
+    will-change: auto;
+  }
+
+  .category-horizontal-scroll {
+    scroll-behavior: auto;
+  }
+
+  .hero .hero-background,
+  .hero-bg {
+    transform: none !important;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }

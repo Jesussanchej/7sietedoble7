@@ -121,6 +121,31 @@ html.lenis, html.lenis body {
   #design-cinema-card > div:nth-child(3) {
     padding: 38px 20px !important;
   }
+
+  #design-cinema-card {
+    border-color: rgba(255,255,255,.25) !important;
+  }
+
+  #design-cinema-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.48) 62%, rgba(0,0,0,.18) 100%);
+  }
+
+  #design-cinema-card > div:nth-child(3) {
+    z-index: 2 !important;
+  }
+
+  #design-cinema-title {
+    font-size: clamp(1.8rem, 8vw, 2.5rem) !important;
+  }
+
+  #design-cinema-message {
+    font-size: .92rem !important;
+  }
 }
 
 .lenis.lenis-smooth {

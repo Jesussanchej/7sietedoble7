@@ -13,6 +13,7 @@ async function initAdminAuth() {
     if (isAuthed) {
         if (overlay) overlay.style.display = 'none';
         if (content) content.style.display = 'block';
+        initAdminDesignForm();
         initAdminProductForm();
         initCategoryForm();
         await loadDashboard();
@@ -29,6 +30,7 @@ async function initAdminAuth() {
                 sessionStorage.setItem('s7_admin_auth', 'true');
                 if (overlay) overlay.style.display = 'none';
                 if (content) content.style.display = 'block';
+                initAdminDesignForm();
                 initAdminProductForm();
                 initCategoryForm();
                 await loadDashboard();

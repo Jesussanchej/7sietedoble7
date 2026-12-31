@@ -53,9 +53,11 @@ async function loadDashboard() {
 
 async function renderAdminProducts() {
     const tbody = document.getElementById('admin-products-tbody');
+    const countEl = document.getElementById('admin-products-count');
     if (!tbody) return;
 
     const products = await getProducts();
+    if (countEl) countEl.textContent = products.length;
     if (products.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No hay camisetas base registradas. Sube la primera arriba.</td></tr>`;
         return;

@@ -361,6 +361,7 @@ async function loadRemainingDesignPages() {
         if (page < loadedDesignPages.length) continue;
         loadedDesignPages.push(await getDesignLot(page));
         await renderDesignBatch(loadedDesignPages.flat(), '');
+        await new Promise(resolve => requestAnimationFrame(resolve));
         await new Promise(resolve => setTimeout(resolve, 3000));
     }
 }
@@ -395,6 +396,12 @@ async function renderInitialDesignPage() {
 async function renderDesignBatch(designs, searchQuery) {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
+
+    const pageScroll = window.scrollY;
+    const scrollPositions = new Map();
+    container.querySelectorAll('.category-horizontal-scroll').forEach(row => {
+        scrollPositions.set(row.id, row.scrollLeft);
+    });
 
     const query = searchQuery.toLowerCase().trim();
     if (query) {
@@ -496,6 +503,12 @@ async function renderDesignBatch(designs, searchQuery) {
             </div>
         `;
     }).join('');
+
+    container.querySelectorAll('.category-horizontal-scroll').forEach(row => {
+        const previousScroll = scrollPositions.get(row.id);
+        if (previousScroll !== undefined) row.scrollLeft = previousScroll;
+    });
+    window.scrollTo({ top: pageScroll, behavior: 'auto' });
 
     if (categories.length > 0) {
         requestIdleCallback(() => {

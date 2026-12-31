@@ -441,7 +441,7 @@ async function renderDesignBatch(designs, searchQuery) {
         return `
             <div class="category-block">
                 <div class="category-header-row">
-                    <h3 class="category-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">${cat} (${catDesigns.length})</h3>
+                    <h3 class="category-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">${cat}</h3>
                     ${hasMore ? `<button class="see-more-link" onclick="window.toggleSeeMore('${cat}', ${catIndex})" id="see-more-btn-${catIndex}">Ver más de esta categoría (${extraDesigns.length} más)</button>` : ''}
                 </div>
                 <div class="category-scroll-wrapper">
@@ -476,7 +476,7 @@ async function renderDesignBatch(designs, searchQuery) {
                 </div>
                 ${hasMore ? `
                     <div id="extra-row-${catIndex}" style="display: none; margin-top: 24px;">
-                        <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">// Diseños adicionales (${extraDesigns.length})</h4>
+                        <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">Diseños adicionales</h4>
                         <div class="product-grid">
                             ${extraDesigns.map((d, index) => {
                                 const isLiked = wishlist.some(item => item.id === d.id);
@@ -642,6 +642,33 @@ function appendNewDesignCards(designs) {
             img.src = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1000&auto=format&fit=crop';
         }, { once: true });
     });
+
+    container.querySelectorAll('.category-horizontal-scroll').forEach(row => {
+        updateCoverflowForRow(row);
+        if (!row.dataset.coverflowBound) {
+            row.addEventListener('scroll', () => updateCoverflowForRow(row), { passive: true });
+            row.dataset.coverflowBound = 'true';
+        }
+    });
+}
+
+function updateCoverflowForRow(row) {
+    if (!row) return;
+    const cards = Array.from(row.querySelectorAll('.design-card'));
+    if (cards.length === 0) return;
+    const rect = row.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    let closest = null;
+    let closestDistance = Infinity;
+    cards.forEach(card => {
+        const cardRect = card.getBoundingClientRect();
+        const distance = Math.abs(cardRect.left + cardRect.width / 2 - center);
+        if (distance < closestDistance) {
+            closest = card;
+            closestDistance = distance;
+        }
+    });
+    cards.forEach(card => card.classList.toggle('coverflow-center', card === closest));
 }
 
 const designImageObserver = 'IntersectionObserver' in window
@@ -775,7 +802,7 @@ export async function renderProducts(searchQuery = '') {
             </div>
             ${hasMore ? `
                 <div id="extra-prod-row-0" style="display: none; margin-top: 24px;">
-                    <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">// Camisetas adicionales (${extraProducts.length})</h4>
+                    <h4 style="font-size: 0.9rem; letter-spacing: 0.15em; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase;">Camisetas adicionales</h4>
                     <div class="product-grid">
                         ${extraProducts.map((p, index) => {
                             const usdPrice = parseFloat(p.price) || 0;

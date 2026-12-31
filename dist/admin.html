@@ -246,7 +246,7 @@
                         <input type="file" id="design-file-input" accept="image/*">
                     </div>
                     <div id="design-preview-container" style="display:none; width:100%; min-height:260px; margin:10px 0 18px; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); background-color:#303030; background-image:linear-gradient(45deg,#474747 25%,transparent 25%),linear-gradient(-45deg,#474747 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#474747 75%),linear-gradient(-45deg,transparent 75%,#474747 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0;">
-                        <img id="design-preview-img" alt="Vista previa del diseño" style="max-width:100%; max-height:320px; object-fit:contain;">
+                        <canvas id="design-editor-canvas" style="max-width:100%; max-height:420px; touch-action:none; cursor:crosshair;"></canvas>
                     </div>
                     <div id="bg-remove-status" style="display:none; margin:8px 0 14px; color:var(--text-muted); font-size:.85rem;"></div>
                     <div class="form-group" style="margin-bottom:14px;">
@@ -266,8 +266,16 @@
                         <label>Tolerancia: <span id="bg-tolerance-value">42</span></label>
                         <input type="range" id="bg-tolerance" min="12" max="90" value="42">
                     </div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label>Tamaño del pincel: <span id="brush-size-value">24 px</span></label>
+                        <input type="range" id="brush-size" min="4" max="80" value="24">
+                    </div>
                     <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
                         <button type="button" id="remove-bg-btn" style="display:none;">Aplicar método</button>
+                        <button type="button" id="brush-remove-btn" style="display:none;">Pincel borrar</button>
+                        <button type="button" id="brush-restore-btn" style="display:none;">Pincel restaurar</button>
+                        <button type="button" id="select-area-btn" style="display:none;">Seleccionar área</button>
+                        <button type="button" id="crop-selected-btn" style="display:none;">Recortar selección</button>
                         <button type="button" id="undo-bg-btn" style="display:none;">Revertir</button>
                         <button type="button" id="invert-bg-btn" style="display:none;">Imagen original</button>
                         <button type="button" id="smart-crop-btn" style="display:none;">Centrar diseño</button>
@@ -341,11 +349,34 @@
             const previewContainer = document.getElementById('design-preview-container');
             const status = document.getElementById('bg-remove-status');
             const removeBtn = document.getElementById('remove-bg-btn');
+            const brushRemoveBtn = document.getElementById('brush-remove-btn');
+            const brushRestoreBtn = document.getElementById('brush-restore-btn');
+            const selectAreaBtn = document.getElementById('select-area-btn');
+            const cropSelectedBtn = document.getElementById('crop-selected-btn');
             const revertBtn = document.getElementById('undo-bg-btn');
             const originalBtn = document.getElementById('invert-bg-btn');
             const centerBtn = document.getElementById('smart-crop-btn');
+            const canvas = document.getElementById('design-editor-canvas');
+            const context = canvas.getContext('2d');
+            const brushSize = document.getElementById('brush-size');
             let originalFile = null;
             let history = [];
+            let editMode = 'none';
+            let drawing = false;
+            let selection = null;
+            let pointerStart = null;
+
+            function displayCanvasFile(file) {
+                const url = URL.createObjectURL(file);
+                const image = new Image();
+                image.onload = () => {
+                    canvas.width = image.naturalWidth;
+                    canvas.height = image.naturalHeight;
+                    context.clearRect(0, 0, canvas.width, canvas.height);
+                    context.drawImage(image, 0, 0);
+                };
+                image.src = url;
+            }
 
             function showStatus(message, error) {
                 status.style.display = 'block';
@@ -357,7 +388,7 @@
                 const transfer = new DataTransfer();
                 transfer.items.add(file);
                 fileInput.files = transfer.files;
-                preview.src = URL.createObjectURL(file);
+                displayCanvasFile(file);
             }
 
             function pushHistory() {
@@ -594,11 +625,124 @@
                 history = [];
                 revertBtn.style.display = 'none';
                 previewContainer.style.display = 'flex';
-                preview.src = URL.createObjectURL(file);
+                displayCanvasFile(file);
                 removeBtn.style.display = 'inline-block';
+                brushRemoveBtn.style.display = 'inline-block';
+                brushRestoreBtn.style.display = 'inline-block';
+                selectAreaBtn.style.display = 'inline-block';
                 originalBtn.style.display = 'inline-block';
                 centerBtn.style.display = 'inline-block';
                 showStatus('Imagen cargada. Puedes editarla antes de publicar.');
+            });
+
+            function canvasPoint(event) {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: Math.round((event.clientX - rect.left) * canvas.width / rect.width),
+                    y: Math.round((event.clientY - rect.top) * canvas.height / rect.height)
+                };
+            }
+
+            function paintAt(point, restore) {
+                const size = Number(brushSize.value);
+                const radius = size / 2;
+                context.save();
+                context.beginPath();
+                context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+                context.clip();
+                if (restore) {
+                    const originalUrl = URL.createObjectURL(originalFile);
+                    const original = new Image();
+                    original.onload = () => {
+                        context.drawImage(original, 0, 0, canvas.width, canvas.height);
+                        context.restore();
+                    };
+                    original.src = originalUrl;
+                } else {
+                    context.clearRect(point.x - radius, point.y - radius, size, size);
+                    context.restore();
+                }
+            }
+
+            canvas.addEventListener('pointerdown', event => {
+                const point = canvasPoint(event);
+                if (editMode === 'brush-remove' || editMode === 'brush-restore') {
+                    drawing = true;
+                    pushHistory();
+                    canvas.setPointerCapture(event.pointerId);
+                    paintAt(point, editMode === 'brush-restore');
+                } else if (editMode === 'select') {
+                    pointerStart = point;
+                    selection = { x: point.x, y: point.y, width: 0, height: 0 };
+                }
+            });
+
+            canvas.addEventListener('pointermove', event => {
+                const point = canvasPoint(event);
+                if (drawing && (editMode === 'brush-remove' || editMode === 'brush-restore')) {
+                    paintAt(point, editMode === 'brush-restore');
+                } else if (pointerStart && editMode === 'select') {
+                    selection = {
+                        x: Math.min(pointerStart.x, point.x),
+                        y: Math.min(pointerStart.y, point.y),
+                        width: Math.abs(point.x - pointerStart.x),
+                        height: Math.abs(point.y - pointerStart.y)
+                    };
+                    displayCanvasFile(fileInput.files[0]);
+                    context.save();
+                    context.strokeStyle = '#ff3f82';
+                    context.lineWidth = Math.max(2, canvas.width / 500);
+                    context.setLineDash([10, 6]);
+                    context.strokeRect(selection.x, selection.y, selection.width, selection.height);
+                    context.restore();
+                }
+            });
+
+            canvas.addEventListener('pointerup', event => {
+                drawing = false;
+                if (pointerStart) {
+                    pointerStart = null;
+                    cropSelectedBtn.style.display = selection && selection.width > 10 && selection.height > 10 ? 'inline-block' : 'none';
+                    showStatus('Área seleccionada. Pulsa Recortar selección.');
+                }
+            });
+
+            brushRemoveBtn.addEventListener('click', () => {
+                editMode = 'brush-remove';
+                canvas.style.cursor = 'crosshair';
+                showStatus('Pincel activo: arrastra sobre el fondo para borrarlo.');
+            });
+
+            brushRestoreBtn.addEventListener('click', () => {
+                editMode = 'brush-restore';
+                canvas.style.cursor = 'crosshair';
+                showStatus('Pincel activo: arrastra para devolver color.');
+            });
+
+            selectAreaBtn.addEventListener('click', () => {
+                editMode = 'select';
+                selection = null;
+                cropSelectedBtn.style.display = 'none';
+                showStatus('Arrastra sobre la imagen para seleccionar el área.');
+            });
+
+            cropSelectedBtn.addEventListener('click', async () => {
+                if (!selection || selection.width < 10 || selection.height < 10) return;
+                pushHistory();
+                const cropped = document.createElement('canvas');
+                cropped.width = selection.width;
+                cropped.height = selection.height;
+                cropped.getContext('2d').drawImage(canvas, selection.x, selection.y, selection.width, selection.height, 0, 0, selection.width, selection.height);
+                const blob = await new Promise(resolve => cropped.toBlob(resolve, 'image/png'));
+                setFile(new File([blob], 'diseño-recortado.png', { type: 'image/png' }));
+                selection = null;
+                editMode = 'none';
+                cropSelectedBtn.style.display = 'none';
+                showStatus('Área recortada correctamente.');
+            });
+
+            brushSize.addEventListener('input', event => {
+                document.getElementById('brush-size-value').textContent = `${event.target.value} px`;
             });
 
             removeBtn.addEventListener('click', async () => {
@@ -633,8 +777,8 @@
                         setFile(await canvasToFile(canvas, file, method === 'white' ? '-sin-blanco' : '-sin-negro'));
                     } else {
                         showStatus('Haz clic sobre la parte que deseas modificar con la barita.');
-                        preview.style.cursor = 'crosshair';
-                        preview.dataset.wandMode = method;
+                        canvas.style.cursor = 'crosshair';
+                        canvas.dataset.wandMode = method;
                         return;
                     }
                     showStatus('Fondo procesado correctamente.');
@@ -649,10 +793,10 @@
                 document.getElementById('bg-tolerance-value').textContent = event.target.value;
             });
 
-            preview.addEventListener('click', async event => {
-                const mode = preview.dataset.wandMode;
+            canvas.addEventListener('click', async event => {
+                const mode = canvas.dataset.wandMode;
                 if (!mode || !originalFile || !fileInput.files[0]) return;
-                const rect = preview.getBoundingClientRect();
+                const rect = canvas.getBoundingClientRect();
                 const file = fileInput.files[0];
                 const image = await fileToBlob(file);
                 const x = Math.max(0, Math.min(image.naturalWidth - 1, Math.round((event.clientX - rect.left) * image.naturalWidth / rect.width)));
@@ -662,8 +806,8 @@
                     pushHistory();
                     const edited = await wandProcess(file, x, y, mode === 'wand-restore');
                     setFile(edited);
-                    delete preview.dataset.wandMode;
-                    preview.style.cursor = 'default';
+                    delete canvas.dataset.wandMode;
+                    canvas.style.cursor = 'default';
                     showStatus('Zona modificada correctamente.');
                 } catch (error) {
                     showStatus(error.message, true);

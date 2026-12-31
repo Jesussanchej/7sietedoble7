@@ -28,6 +28,7 @@ async function fetchFromGitHub() {
 async function fetchShaFromGitHub(token) {
   try {
     const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+      cache: 'no-store',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Accept': 'application/vnd.github.v3+json'
@@ -54,7 +55,7 @@ async function saveToGitHub(data, commitMessage) {
     }
 
     token = token.trim();
-    const sha = await fetchShaFromGitHub(token);
+    let sha = await fetchShaFromGitHub(token);
     if (!sha) {
       localStorage.removeItem('7sd7_gh_token');
       throw new Error('Token inválido o sin permisos sobre el repositorio.');
@@ -63,7 +64,7 @@ async function saveToGitHub(data, commitMessage) {
     const contentStr = JSON.stringify(data, null, 2);
     const contentBase64 = btoa(unescape(encodeURIComponent(contentStr)));
 
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+    let res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
       method: 'PUT',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -76,6 +77,26 @@ async function saveToGitHub(data, commitMessage) {
         sha: sha
       })
     });
+
+    if (res.status === 409) {
+      const freshSha = await fetchShaFromGitHub(token);
+      if (!freshSha) throw new Error('GitHub cambió el archivo, pero no se pudo obtener su versión actual.');
+
+      sha = freshSha;
+      res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: commitMessage,
+          content: contentBase64,
+          sha
+        })
+      });
+    }
 
     if (!res.ok) {
       const errJson = await res.json();

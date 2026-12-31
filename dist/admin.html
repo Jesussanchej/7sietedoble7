@@ -763,9 +763,14 @@
                 const originalCanvas = await canvasFromFile(originalFile);
                 const originalData = originalCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height).data;
                 const tolerance = Number(document.getElementById('bg-tolerance').value);
+                const currentPixelAlpha = data[start + 3];
                 const seed = restore
-                    ? [originalData[start], originalData[start + 1], originalData[start + 2]]
+                    ? [currentPixelAlpha === 0 ? originalData[start] : data[start], currentPixelAlpha === 0 ? originalData[start + 1] : data[start + 1], currentPixelAlpha === 0 ? originalData[start + 2] : data[start + 2]]
                     : [data[start], data[start + 1], data[start + 2]];
+                const restoreStartAlpha = restore ? originalData[start + 3] : 255;
+                if (restore && restoreStartAlpha === 0) {
+                    throw new Error('Ese punto no tiene color original recuperable.');
+                }
                 const visited = new Uint8Array(width * height);
                 const queue = [[x, y]];
                 let cursor = 0;

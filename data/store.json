@@ -75,6 +75,7 @@
       "description": "FAST AND FURIOUS"
     },
     {
+<<<<<<< HEAD
       "id": "des-8257",
       "name": "MAX VERSTAPPEN",
       "category": "RED BULL",
@@ -82,6 +83,8 @@
       "description": "#1"
     },
     {
+=======
+>>>>>>> c75b10ec333f46e75551cc43df0b285ca51a7c85
       "id": "des-1419",
       "name": "DENJI",
       "category": "ANIME",

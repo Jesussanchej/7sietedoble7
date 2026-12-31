@@ -111,29 +111,43 @@ function initDesignCinema() {
         'Diseños exclusivos. Personalidad sin límites.'
     ];
     let designs = [];
+    let shuffledDesigns = [];
     let currentIndex = -1;
     let intervalId = null;
     let progressFrame = null;
+    let refreshTimer = null;
 
-    getDesigns().then(data => {
-        designs = (data || []).filter(design => design && design.image);
-        if (designs.length === 0) return;
+    function shuffle(items) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+    }
+
+    async function loadDesigns() {
+        const data = await getDesigns();
+        const nextDesigns = (data || []).filter(design => design && design.image);
+        if (nextDesigns.length === 0) return;
+        designs = nextDesigns;
+        shuffledDesigns = shuffle(designs);
+        currentIndex = -1;
         showRandomDesign();
-        intervalId = window.setInterval(showRandomDesign, 6500);
-    });
+    }
+
+    loadDesigns();
+    intervalId = window.setInterval(showRandomDesign, 6500);
+    refreshTimer = window.setInterval(loadDesigns, 5 * 60 * 1000);
 
     function showRandomDesign() {
         if (designs.length === 0) return;
-        let nextIndex = currentIndex;
-        if (designs.length > 1) {
-            while (nextIndex === currentIndex) {
-                nextIndex = Math.floor(Math.random() * designs.length);
-            }
-        } else {
-            nextIndex = 0;
+        currentIndex += 1;
+        if (currentIndex >= shuffledDesigns.length) {
+            shuffledDesigns = shuffle(designs);
+            currentIndex = 0;
         }
-        currentIndex = nextIndex;
-        const design = designs[currentIndex];
+        const design = shuffledDesigns[currentIndex];
 
         image.style.opacity = '0';
         image.style.transform = 'scale(1.08)';
@@ -163,9 +177,12 @@ function initDesignCinema() {
             clearInterval(intervalId);
             intervalId = null;
             cancelAnimationFrame(progressFrame);
+            clearInterval(refreshTimer);
+            refreshTimer = null;
         } else if (!document.hidden && designs.length > 0 && !intervalId) {
             showRandomDesign();
             intervalId = window.setInterval(showRandomDesign, 6500);
+            refreshTimer = window.setInterval(loadDesigns, 5 * 60 * 1000);
         }
     });
 }

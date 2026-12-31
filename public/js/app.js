@@ -359,8 +359,8 @@ async function loadRemainingDesignPages() {
     if (!designIndexCache) return;
     for (let page = 1; page < designIndexCache.lots.length; page += 1) {
         if (page < loadedDesignPages.length) continue;
-        await getDesignLot(page);
         loadedDesignPages.push(await getDesignLot(page));
+        await renderDesignBatch(loadedDesignPages.flat(), '');
         await new Promise(resolve => setTimeout(resolve, 600));
     }
 }

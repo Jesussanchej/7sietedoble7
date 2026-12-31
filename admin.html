@@ -45,6 +45,24 @@
             gap: 40px;
             margin-bottom: 40px;
         }
+        .design-editor-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .design-editor-card {
+            width: 100%;
+        }
+        .design-editor-top-fields {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr 1fr;
+            gap: 18px;
+        }
+        .design-editor-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+        #design-preview-container[style*="display: flex"] {
+            min-height: 620px !important;
+        }
         .admin-card {
             background: var(--bg-surface);
             border: 1px solid var(--border);
@@ -125,6 +143,8 @@
             .admin-wrapper { padding: 0 10px; margin: 80px auto 30px; width: 100%; box-sizing: border-box; }
             .admin-stats-grid { grid-template-columns: 1fr; gap: 12px; }
             .admin-layout { grid-template-columns: 1fr !important; gap: 20px; width: 100%; box-sizing: border-box; }
+            .design-editor-top-fields { grid-template-columns: 1fr; gap: 0; }
+            #design-preview-container[style*="display: flex"] { min-height: 360px !important; }
             .admin-card { padding: 16px; border-radius: 12px; width: 100%; box-sizing: border-box; overflow: hidden; }
             #add-product-form { display: flex !important; flex-direction: column !important; gap: 14px !important; width: 100%; box-sizing: border-box; }
             #add-product-form button { width: 100%; height: 46px; }
@@ -227,26 +247,30 @@
             </div>
         </div>
 
-        <div class="admin-layout">
-            <div class="admin-card">
+        <div class="admin-layout design-editor-layout" style="grid-template-columns:minmax(0,1fr);">
+            <div class="admin-card design-editor-card">
                 <h2>Subir Nuevo Diseño a Galería</h2>
                 <form id="add-design-form" onsubmit="event.preventDefault()">
-                    <div class="form-group">
-                        <label>Nombre del Diseño</label>
-                        <input type="text" id="design-name" required placeholder="EJ: GOAT 10 / LEYENDA">
+                    <div class="design-editor-top-fields">
+                        <div class="form-group">
+                            <label>Nombre del Diseño</label>
+                            <input type="text" id="design-name" required placeholder="EJ: GOAT 10 / LEYENDA">
+                        </div>
+                        <div class="form-group">
+                            <label>Categoría</label>
+                            <select id="design-category" required>
+                                <!-- Dynamic categories -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Seleccionar Imagen desde tu Computadora</label>
+                            <input type="file" id="design-file-input" accept="image/*">
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Categoría</label>
-                        <select id="design-category" required>
-                            <!-- Dynamic categories -->
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Seleccionar Imagen desde tu Computadora</label>
-                        <input type="file" id="design-file-input" accept="image/*">
-                    </div>
-                    <div id="design-preview-container" style="display:none; width:100%; min-height:260px; margin:10px 0 18px; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); background-color:#303030; background-image:linear-gradient(45deg,#474747 25%,transparent 25%),linear-gradient(-45deg,#474747 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#474747 75%),linear-gradient(-45deg,transparent 75%,#474747 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0;">
-                        <canvas id="design-editor-canvas" style="max-width:100%; max-height:420px; touch-action:none; cursor:crosshair;"></canvas>
+                    <div class="design-editor-workspace" style="width:100%;">
+                        <div id="design-preview-container" style="display:none; min-height:520px; margin:10px 0 18px; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); background-color:#303030; background-image:linear-gradient(45deg,#474747 25%,transparent 25%),linear-gradient(-45deg,#474747 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#474747 75%),linear-gradient(-45deg,transparent 75%,#474747 75%); background-size:28px 28px; background-position:0 0,0 14px,14px -14px,-14px 0;">
+                            <canvas id="design-editor-canvas" style="max-width:100%; max-height:620px; touch-action:none; cursor:crosshair;"></canvas>
+                        </div>
                     </div>
                     <div id="bg-remove-status" style="display:none; margin:8px 0 14px; color:var(--text-muted); font-size:.85rem;"></div>
                     <div class="form-group" style="margin-bottom:14px;">

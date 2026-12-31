@@ -582,3 +582,33 @@ window.toggleSeeMoreProduct = function(categoryName, catIndex) {
         }
     }
 };
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('7sd7_theme', theme);
+  const dark = theme === 'dark';
+  const buttons = [
+    document.getElementById('theme-toggle'),
+    document.getElementById('theme-toggle-mobile')
+  ];
+  buttons.forEach(button => {
+    if (!button) return;
+    button.textContent = dark ? '☀️ Claro' : '🌙 Oscuro';
+    button.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+  });
+}
+
+function initThemeToggle() {
+  const saved = localStorage.getItem('7sd7_theme');
+  const initial = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  applyTheme(initial);
+
+  ['theme-toggle', 'theme-toggle-mobile'].forEach(id => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+  });
+}
+
+initThemeToggle();

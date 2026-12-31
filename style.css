@@ -12,6 +12,33 @@
   --transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+html[data-theme="light"] {
+  --bg: #f2f2f0;
+  --bg-surface: #ffffff;
+  --bg-glass: rgba(242, 242, 240, 0.88);
+  --text: #111111;
+  --text-muted: #666666;
+  --accent: #111111;
+  --border: rgba(0, 0, 0, 0.14);
+  --border-hover: rgba(0, 0, 0, 0.45);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body,
+.site-header,
+.admin-card,
+.product-card,
+.design-card,
+.cart-drawer,
+.wishlist-drawer,
+.customizer-panel {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

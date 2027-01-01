@@ -250,7 +250,12 @@ function initStudio2D() {
         modelSelect.addEventListener('change', (e) => {
             const selectedOpt = modelSelect.options[modelSelect.selectedIndex];
             selectedModelName = selectedOpt.text;
-            previewShirtImg.src = e.target.value;
+            const selectedImage = e.target.value;
+            previewShirtImg.onerror = () => {
+                previewShirtImg.onerror = null;
+                previewShirtImg.src = 'camisa-blanca.jpeg';
+            };
+            previewShirtImg.src = selectedImage;
             calculatePrice(selectedModelName);
             updateWhatsAppLink();
         });

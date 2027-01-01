@@ -60,11 +60,11 @@ async function putGitHubFile(path, data, commitMessage) {
 
   token = token.trim();
   let sha = await fetchShaFromGitHub(path, token);
-  if (!sha) {
-    throw new Error('No se pudo obtener la versión actual de GitHub. Revisa el token y los permisos del repositorio.');
-  }
 
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+  const body = { message: commitMessage, content };
+  if (sha) body.sha = sha;
+
   let response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`, {
     method: 'PUT',
     headers: {
@@ -72,12 +72,13 @@ async function putGitHubFile(path, data, commitMessage) {
       Accept: 'application/vnd.github.v3+json',
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ message: commitMessage, content, sha })
+    body: JSON.stringify(body)
   });
 
   if (response.status === 409) {
     sha = await fetchShaFromGitHub(path, token);
     if (!sha) throw new Error('GitHub cambió el archivo, pero no se pudo obtener su versión actual.');
+    body.sha = sha;
     response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`, {
       method: 'PUT',
       headers: {
@@ -85,7 +86,7 @@ async function putGitHubFile(path, data, commitMessage) {
         Accept: 'application/vnd.github.v3+json',
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ message: commitMessage, content, sha })
+      body: JSON.stringify(body)
     });
   }
 
@@ -291,8 +292,9 @@ export async function deleteDesign(id) {
     index.lots[targetLot].count = filtered.length;
     index.total = Math.max(0, index.total - 1);
     if (filtered.length === 0 && targetLot === index.lots.length - 1) {
+      const emptyLotPath = `${DESIGN_LOTS_PATH}/${index.lots[targetLot].file}`;
       index.lots.pop();
-      await deleteGitHubFile(`${DESIGN_LOTS_PATH}/${index.lots[targetLot]?.file || `lot-${String(targetLot).padStart(3, '0')}.json`}`, `feat: delete empty design lot ${targetLot}`);
+      await deleteGitHubFile(emptyLotPath, `feat: delete empty design lot ${targetLot}`);
     }
     await putGitHubFile(`${DESIGN_LOTS_PATH}/index.json`, index, `feat: update designs index`);
     try {

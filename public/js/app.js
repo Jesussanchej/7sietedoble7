@@ -397,7 +397,7 @@ async function renderDesignBatch(designs, searchQuery) {
     const container = document.getElementById('designs-categories-container');
     if (!container) return;
 
-    if (container.dataset.initialized === 'true') {
+    if (container.dataset.initialized === 'true' && !searchQuery) {
         appendNewDesignCards(designs);
         return;
     }

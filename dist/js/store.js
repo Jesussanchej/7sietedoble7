@@ -10,9 +10,19 @@ let designIndexRequest = null;
 const designLotRequests = new Map();
 
 async function fetchJson(url) {
-  const response = await fetch(url, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`No se pudo cargar ${url}`);
-  return response.json();
+  let lastError = null;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      const separator = url.includes('?') ? '&' : '?';
+      const response = await fetch(`${url}${separator}t=${Date.now()}`, { cache: 'no-store' });
+      if (response.ok) return response.json();
+      lastError = new Error(`No se pudo cargar ${url}`);
+    } catch (err) {
+      lastError = err;
+    }
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  throw lastError || new Error(`No se pudo cargar ${url}`);
 }
 
 async function fetchGitHubFile(path, token = '') {
@@ -154,6 +164,16 @@ async function fetchDesignLot(lot) {
   if (designLotRequests.has(key)) return designLotRequests.get(key);
 
   const request = fetchJson(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${DESIGN_LOTS_PATH}/${key}`)
+    .catch(async () => {
+      try {
+        const metadata = await fetchGitHubFile(`${DESIGN_LOTS_PATH}/${key}`);
+        return JSON.parse(atob(metadata.content.replace(/\s/g, '')));
+      } catch (err) {
+        const cached = localStorage.getItem(`s7_design_lot_${key}`);
+        if (cached) return JSON.parse(cached);
+        throw new Error(`No se pudo cargar ${key}`);
+      }
+    })
     .then(data => {
       try {
         localStorage.setItem(`s7_design_lot_${key}`, JSON.stringify(data));

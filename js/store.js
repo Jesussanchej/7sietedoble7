@@ -10,7 +10,7 @@ let designIndexRequest = null;
 const designLotRequests = new Map();
 
 async function fetchJson(url) {
-  const response = await fetch(url, { cache: 'force-cache' });
+  const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) throw new Error(`No se pudo cargar ${url}`);
   return response.json();
 }
@@ -116,14 +116,6 @@ async function fetchStoreFromGitHub() {
 async function fetchDesignIndex() {
   if (designIndexRequest) return designIndexRequest;
   designIndexRequest = (async () => {
-    try {
-      const cached = localStorage.getItem('s7_design_lots_index');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (parsed && Array.isArray(parsed.lots)) return parsed;
-      }
-    } catch (err) {}
-
     const index = await fetchJson(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${DESIGN_LOTS_PATH}/index.json`);
     try {
       localStorage.setItem('s7_design_lots_index', JSON.stringify(index));
@@ -138,11 +130,6 @@ async function fetchDesignLot(lot) {
   if (designLotRequests.has(key)) return designLotRequests.get(key);
 
   const request = fetchJson(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${DESIGN_LOTS_PATH}/${key}`)
-    .catch(async () => {
-      const cached = localStorage.getItem(`s7_design_lot_${key}`);
-      if (cached) return JSON.parse(cached);
-      throw new Error(`No se pudo cargar ${key}`);
-    })
     .then(data => {
       try {
         localStorage.setItem(`s7_design_lot_${key}`, JSON.stringify(data));
@@ -212,10 +199,10 @@ async function saveDesignLots(designs, commitMessage) {
     total: designs.length
   };
 
-  await putGitHubFile(`${DESIGN_LOTS_PATH}/index.json`, index, commitMessage);
   for (let i = 0; i < chunks.length; i += 1) {
     await putGitHubFile(`${DESIGN_LOTS_PATH}/${index.lots[i].file}`, chunks[i], commitMessage);
   }
+  await putGitHubFile(`${DESIGN_LOTS_PATH}/index.json`, index, commitMessage);
 
   try {
     localStorage.setItem('s7_design_lots_index', JSON.stringify(index));

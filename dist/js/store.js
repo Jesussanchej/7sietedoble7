@@ -15,20 +15,25 @@ async function fetchJson(url) {
   return response.json();
 }
 
-async function fetchGitHubFile(path) {
+async function fetchGitHubFile(path, token = '') {
   const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`, {
     cache: 'no-store',
     headers: {
-      Accept: 'application/vnd.github.v3+json'
+      Accept: 'application/vnd.github.v3+json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
     }
   });
-  if (!response.ok) throw new Error(`No se pudo leer ${path}`);
+  if (!response.ok) {
+    const error = new Error(`No se pudo leer ${path}`);
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
-async function fetchShaFromGitHub(path) {
+async function fetchShaFromGitHub(path, token = '') {
   try {
-    const metadata = await fetchGitHubFile(path);
+    const metadata = await fetchGitHubFile(path, token);
     return metadata.sha;
   } catch (err) {
     return null;
@@ -44,10 +49,9 @@ async function putGitHubFile(path, data, commitMessage) {
   }
 
   token = token.trim();
-  let sha = await fetchShaFromGitHub(path);
+  let sha = await fetchShaFromGitHub(path, token);
   if (!sha) {
-    localStorage.removeItem('7sd7_gh_token');
-    throw new Error('Token inválido o sin permisos sobre el repositorio.');
+    throw new Error('No se pudo obtener la versión actual de GitHub. Revisa el token y los permisos del repositorio.');
   }
 
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
@@ -62,7 +66,7 @@ async function putGitHubFile(path, data, commitMessage) {
   });
 
   if (response.status === 409) {
-    sha = await fetchShaFromGitHub(path);
+    sha = await fetchShaFromGitHub(path, token);
     if (!sha) throw new Error('GitHub cambió el archivo, pero no se pudo obtener su versión actual.');
     response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`, {
       method: 'PUT',
@@ -86,7 +90,7 @@ async function putGitHubFile(path, data, commitMessage) {
 async function deleteGitHubFile(path, commitMessage) {
   let token = localStorage.getItem('7sd7_gh_token');
   if (!token) throw new Error('Token requerido para eliminar.');
-  const sha = await fetchShaFromGitHub(path);
+  const sha = await fetchShaFromGitHub(path, token);
   if (!sha) throw new Error(`No se pudo obtener la versión de ${path}.`);
   const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`, {
     method: 'DELETE',

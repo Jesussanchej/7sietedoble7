@@ -619,15 +619,26 @@ function appendNewDesignCards(designs) {
         const safeName = (design.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const safeDescription = (design.description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const safeCategory = (design.category || 'General').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const safeNameJs = (design.name || '').replace(/'/g, "\\'");
+        const safeCategoryJs = (design.category || 'General').replace(/'/g, "\\'");
+        const safeDescriptionJs = (design.description || '').replace(/'/g, "\\'");
+        const safeImageJs = (design.image || '').replace(/'/g, "\\'");
+        const isLiked = wishlist.some(item => item.id === design.id);
         card.innerHTML = `
             <div class="product-img-wrapper">
                 <span class="product-badge">${safeCategory}</span>
+                <button class="wishlist-heart-btn ${isLiked ? 'active' : ''}" data-wishlist-id="${design.id}" onclick="window.toggleWishlist('${design.id}', '${safeNameJs}', '${safeCategoryJs}', '${safeImageJs}', '${safeDescriptionJs}', event)" title="Guardar en Favoritos">
+                    <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                </button>
                 <div class="image-skeleton"></div>
                 <img alt="${safeName}" loading="eager" decoding="async">
             </div>
             <div class="product-info">
                 <h3 class="product-name">${safeName}</h3>
                 <p class="product-desc">${safeDescription}</p>
+                <div class="product-footer" style="flex-wrap: wrap; gap: 12px;">
+                    <button class="add-to-cart-btn" onclick="window.addDesignToShirt('${safeNameJs}', '${safeImageJs}')" style="width: 100%; justify-content: center; border-color: var(--accent); color: var(--accent); padding: 12px; font-weight: 700;">Ver en Studio 2D &rarr;</button>
+                </div>
             </div>`;
         row.appendChild(card);
         const img = card.querySelector('img');

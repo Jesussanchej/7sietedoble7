@@ -1022,7 +1022,9 @@ async function saveAndFinishDesign(name, category, image, description, form) {
     await renderAdminDesigns();
     form.reset();
     formEditDesignId = null;
-    document.querySelector('#add-design-form button[type="submit"]').textContent = 'Publicar Diseño en Galería';
+    const submitButton = document.querySelector('#add-design-form button[type="submit"]');
+    submitButton.textContent = 'Publicar Diseño en Galería';
+    submitButton.dataset.editing = 'false';
     await renderCategoryDropdowns();
     alert('¡DISEÑO SUBIDO EXITOSAMENTE!');
 }
@@ -1072,6 +1074,8 @@ window.editAdminDesign = async function(id) {
     image.src = design.image;
     formEditDesignId = id;
 
-    document.querySelector('#add-design-form button[type="submit"]').textContent = 'Guardar cambios';
+    const submitButton = document.querySelector('#add-design-form button[type="submit"]');
+    submitButton.textContent = 'Guardar cambios';
+    submitButton.dataset.editing = 'true';
     document.getElementById('add-design-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };

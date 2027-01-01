@@ -83,6 +83,26 @@ async function putGitHubFile(path, data, commitMessage) {
   return true;
 }
 
+async function deleteGitHubFile(path, commitMessage) {
+  let token = localStorage.getItem('7sd7_gh_token');
+  if (!token) throw new Error('Token requerido para eliminar.');
+  const sha = await fetchShaFromGitHub(path);
+  if (!sha) throw new Error(`No se pudo obtener la versión de ${path}.`);
+  const response = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github.v3+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ message: commitMessage, sha })
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.message || 'No se pudo eliminar el archivo.');
+  }
+}
+
 async function fetchStoreFromGitHub() {
   if (storeRequest) return storeRequest;
   storeRequest = (async () => {
@@ -187,43 +207,42 @@ export async function getCategories() {
   return data.categories || ['FUTBOL', 'SERIES', 'CANTANTES', 'COMIQUITAS', 'URBAN'];
 }
 
-async function saveDesignLots(designs, commitMessage) {
-  const chunks = [];
-  for (let i = 0; i < designs.length; i += LOT_SIZE) {
-    chunks.push(designs.slice(i, i + LOT_SIZE));
-  }
-
-  const index = {
-    lotSize: LOT_SIZE,
-    lots: chunks.map((chunk, i) => ({ file: `lot-${String(i).padStart(3, '0')}.json`, count: chunk.length })),
-    total: designs.length
-  };
-
-  for (let i = 0; i < chunks.length; i += 1) {
-    await putGitHubFile(`${DESIGN_LOTS_PATH}/${index.lots[i].file}`, chunks[i], commitMessage);
-  }
-  await putGitHubFile(`${DESIGN_LOTS_PATH}/index.json`, index, commitMessage);
-
-  try {
-    localStorage.setItem('s7_design_lots_index', JSON.stringify(index));
-    index.lots.forEach((lot, i) => {
-      localStorage.setItem(`s7_design_lot_${lot.file}`, JSON.stringify(chunks[i]));
-    });
-  } catch (err) {}
-
-  designIndexRequest = Promise.resolve(index);
-  designLotRequests.clear();
-  return index;
-}
-
 export async function saveDesign(design) {
   const designs = await getDesigns();
   const index = designs.findIndex(d => d.id === design.id);
-  if (index >= 0) designs[index] = design;
-  else designs.unshift(design);
+  const lotIndex = await fetchDesignIndex();
+  let targetLot = 0;
+  let targetList = [];
 
   try {
-    await saveDesignLots(designs, `feat: update design ${design.name}`);
+    if (index >= 0) {
+      targetLot = Math.floor(index / LOT_SIZE);
+      targetList = await fetchDesignLot(lotIndex.lots[targetLot]);
+      const localIndex = targetList.findIndex(d => d.id === design.id);
+      if (localIndex >= 0) targetList[localIndex] = design;
+      await putGitHubFile(`${DESIGN_LOTS_PATH}/${lotIndex.lots[targetLot].file}`, targetList, `feat: update design ${design.name}`);
+    } else {
+      const lastLotNumber = Math.max(0, lotIndex.lots.length - 1);
+      targetLot = lastLotNumber;
+      targetList = await fetchDesignLot(lotIndex.lots[targetLot]);
+      if (targetList.length >= LOT_SIZE) {
+        targetLot = lotIndex.lots.length;
+        targetList = [design];
+        lotIndex.lots.push({ file: `lot-${String(targetLot).padStart(3, '0')}.json`, count: 1 });
+      } else {
+        targetList.push(design);
+        lotIndex.lots[targetLot].count = targetList.length;
+      }
+      await putGitHubFile(`${DESIGN_LOTS_PATH}/${lotIndex.lots[targetLot].file}`, targetList, `feat: add design ${design.name}`);
+      lotIndex.total = lotIndex.total + 1;
+      await putGitHubFile(`${DESIGN_LOTS_PATH}/index.json`, lotIndex, `feat: update designs index`);
+    }
+    try {
+      localStorage.setItem('s7_design_lots_index', JSON.stringify(lotIndex));
+      localStorage.setItem(`s7_design_lot_${lotIndex.lots[targetLot].file}`, JSON.stringify(targetList));
+    } catch (err) {}
+    designIndexRequest = Promise.resolve(lotIndex);
+    designLotRequests.clear();
     alert('¡Diseño publicado y sincronizado en GitHub con éxito!');
     return designs;
   } catch (err) {
@@ -234,10 +253,29 @@ export async function saveDesign(design) {
 }
 
 export async function deleteDesign(id) {
-  const designs = (await getDesigns()).filter(d => d.id !== id);
+  const designs = await getDesigns();
+  const designIndex = designs.findIndex(d => d.id === id);
+  if (designIndex < 0) return designs;
+  const index = await fetchDesignIndex();
+  const targetLot = Math.floor(designIndex / LOT_SIZE);
+  const targetList = await fetchDesignLot(index.lots[targetLot]);
+  const filtered = targetList.filter(d => d.id !== id);
   try {
-    await saveDesignLots(designs, `feat: delete design ${id}`);
-    return designs;
+    await putGitHubFile(`${DESIGN_LOTS_PATH}/${index.lots[targetLot].file}`, filtered, `feat: delete design ${id}`);
+    index.lots[targetLot].count = filtered.length;
+    index.total = Math.max(0, index.total - 1);
+    if (filtered.length === 0 && targetLot === index.lots.length - 1) {
+      index.lots.pop();
+      await deleteGitHubFile(`${DESIGN_LOTS_PATH}/lot-${String(targetLot).padStart(3, '0')}.json`, `feat: delete empty design lot ${targetLot}`);
+    }
+    await putGitHubFile(`${DESIGN_LOTS_PATH}/index.json`, index, `feat: update designs index`);
+    try {
+      localStorage.setItem('s7_design_lots_index', JSON.stringify(index));
+      if (filtered.length > 0) localStorage.setItem(`s7_design_lot_${index.lots[targetLot].file}`, JSON.stringify(filtered));
+    } catch (err) {}
+    designIndexRequest = Promise.resolve(index);
+    designLotRequests.clear();
+    return designs.filter(d => d.id !== id);
   } catch (err) {
     console.error(err);
     alert('Error al eliminar el diseño: ' + err.message);

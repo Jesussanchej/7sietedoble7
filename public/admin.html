@@ -1145,6 +1145,7 @@
 
             form.addEventListener('submit', async event => {
                 event.preventDefault();
+                const submitButton = form.querySelector('button[type="submit"]');
                 const name = document.getElementById('design-name').value.trim();
                 const category = document.getElementById('design-category').value;
                 const description = document.getElementById('design-desc').value.trim();
@@ -1155,6 +1156,8 @@
                     return;
                 }
                 try {
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Optimizando y publicando...';
                     const processedFile = file ? await optimizeForStore(file) : null;
                     const image = processedFile ? await new Promise((resolve, reject) => {
                         const reader = new FileReader();
@@ -1173,6 +1176,9 @@
                     if (saved) window.location.reload();
                 } catch (error) {
                     alert('Error al publicar el diseño: ' + error.message);
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.textContent = submitButton.dataset.editing === 'true' ? 'Guardar cambios' : 'Publicar Diseño en Galería';
                 }
             });
         })();
